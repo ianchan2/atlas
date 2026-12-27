@@ -1,20 +1,11 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+This bring-up revision exercises the Tiny Tapeout interface. It adds the unsigned bytes A on ui and B on uio. The low eight bits of the sum appear on uo. Bit zero is the least significant bit of each byte. Bidirectional pins are inputs at all times. The adder is combinational and ignores clock and reset. Programmable operation is still under review.
 
 ## How to test
 
-Explain how to use your project
+Select the design. Apply 20 and 30 and check for 50. Apply 255 and 1 and check for zero. Run the repository tests for comparisons against the behavioral model.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+A digital input source and a way to observe the eight dedicated outputs suffice. No external clock is required for this revision.
