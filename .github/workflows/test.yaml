@@ -19,7 +19,11 @@ jobs:
 
       - name: Install iverilog
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: |
+          curl -fsSL -o /tmp/iverilog.deb https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          echo '888bca6b06289ea8b55368d43db38dc88932938319ab40d45a763ce5114e8505  /tmp/iverilog.deb' | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y /tmp/iverilog.deb
 
       # Set Python up and install cocotb
       - name: Setup python
@@ -31,13 +35,8 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
-      - name: Run tests
-        run: |
-          cd test
-          make clean
-          make
-          # make will return success even if the tests fail, so check results.xml for failed tests
-          python -m cocotb_tools.check_results results.xml
+      - name: Run tests and verify expected XML cases
+        run: make test
 
       - name: Test Summary
         uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
