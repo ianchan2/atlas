@@ -1,42 +1,48 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Programmable protocol emulator
 
-# Tiny Tapeout Verilog Project Template
+Can someone implement a new wire protocol after the silicon is fixed, using only the programmer guide and host tools? That is the experiment behind this entry for the [Jane Street ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 
-- [Read the documentation for project](docs/info.md)
+**Current hardware is the bring-up adder.** It checks the Tiny Tapeout interface on an 8×4 IHP CMOS5L project. No protocol engine has been implemented. The [milestones](GOAL.md) define when that changes.
 
-## What is Tiny Tapeout?
+## Run the baseline
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+With the [toolchain set up](docs/verification.md#reproduce-the-local-checks), run from the repository root.
 
-To learn more and get started, visit https://tinytapeout.com.
+```sh
+make stock       # original example, one test
+make check       # lint, two RTL tests, formal, scheduling sweep
+make docs        # separate pinned tt-support-tools checkout
+```
 
-## Set up your Verilog project
+The adder maps A and B to the low byte of A + B. [Pin assignments](info.yaml) and the [datasheet](docs/info.md) describe this revision only. [Results and limits](docs/verification.md) include a deliberately injected fault the example missed.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Proposed experiment for review
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+```text
+programs -> assembler + timing listing -> host -> halted loader + readback
+                                                       |
+                                      +----------------+----------------+
+                                      v                                 v
+                                32 x 16 store A                   32 x 16 store B
+                                      |                                 |
+pins -> input synchronizers ----> lane A                            lane B <--- synchronized pins
+                                      |                                 |
+                                      +------ fixed pin ownership ------+
+                                                       |
+                                          registered data and enables
+                                                       v
+                                                    I/O pins
+```
 
-## Enable GitHub actions to build the results page
+Each lane would keep its own position and timing while its peer waits. Compare that with one engine alternating two fixed slots. Both candidates must run the same programs and use the same pin checks. The [decision record](docs/decisions/001-engines.md) quantifies the timing and storage tradeoffs. Review the [proposed interface](docs/decisions/002-review.md) before choosing an encoding or writing the controller.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## Repository map
 
-## Resources
+- [GOAL.md](GOAL.md) tracks milestones and approvals. [Requirements](docs/requirements.md) separate judging criteria from our engineering targets.
+- [AGENTS.md](AGENTS.md) defines task boundaries, test evidence and merge ownership.
+- [src](src/) contains production RTL and the flow configuration. [test](test/) contains the bench, vectors and formal harness. [tools](tools/) contains the baseline model and timing study. The assembler and loader belong here in M1.
+- [.github/workflows](.github/workflows/) contains manual test, documentation, FPGA and GDS jobs. No automatic runs or Pages deployment.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+## Provenance
 
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Imported the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb) from main at `3b87b05b738e62103995470f655c4d218d6407fb`. Kept the [Apache-2.0 license](LICENSE), stock arithmetic, test and physical configuration. Renamed the top, filled in metadata, added checks, pinned workflow inputs and omitted optional editor and container setup. This is an independent competition project.
