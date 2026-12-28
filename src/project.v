@@ -89,7 +89,10 @@ module tt_um_ianchan2_proto (
         always @(posedge clk)
             if (we && !live && !clear && addr[7:6] == i)
                 words[addr[5:0]] <= wdata;
-        assign inst[i] = words[live ? pc : addr[5:0]];
+        // After the first clear, park holds PC at zero through loading.
+        // VERIFY returns to header FE before GO. The link masks that
+        // address to zero and keeps it there during every live frame.
+        assign inst[i] = words[pc | addr[5:0]];
 
         reg [8:0] cfg;
         reg cfg_valid;
