@@ -43,7 +43,7 @@ VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES ?= test,compare,spi_modes,i2c_rates,uart_rx,feedback,receipts
+COCOTB_TEST_MODULES ?= test,compare,spi_modes,i2c_rates,uart_rx,feedback,receipts,delay_pins,reaction
 export PYTHONPATH := $(CURDIR)/..:$(CURDIR)/../tools:$(PYTHONPATH)
 export COCOTB_RANDOM_SEED ?= 20270118
 
