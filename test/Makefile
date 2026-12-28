@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v word_legal.v engine.v queue.v link.v
 
 ifneq ($(GATES),yes)
 
@@ -43,8 +43,8 @@ VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES ?= test,compare
-export PYTHONPATH := $(CURDIR)/../tools:$(PYTHONPATH)
+COCOTB_TEST_MODULES ?= test,compare,spi_modes,i2c_rates,uart_rx,feedback,receipts
+export PYTHONPATH := $(CURDIR)/..:$(CURDIR)/../tools:$(PYTHONPATH)
 export COCOTB_RANDOM_SEED ?= 20270118
 
 # include cocotb's make rules to take care of the simulator setup

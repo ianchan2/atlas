@@ -1,40 +1,49 @@
-# SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
-
+"""Boot through the pins and exercise all three lanes on one resident image."""
 import cocotb
-from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+
+from tools import programs
+from m2_examples import BANKS, i2c, spi, uart
+from m2_pins import Pins, READY, VALID
 
 
 @cocotb.test()
 async def test_project(dut):
-    dut._log.info("Start")
+    p = Pins(dut)
+    await p.reset()
+    code = programs.banks()
+    assert code == BANKS and programs.COUNTS == (8, 1, 1)
+    await p.boot(code, count=programs.COUNTS[0])
+    tx = [(0x96 + 37 * i) & 255 for i in range(8)]
+    rx = [(0x69 + 13 * i) & 255 for i in range(8)]
+    for byte in tx[:-1]:
+        await p.frame(0, push=byte)
+    end_b = uart(p, 0x96)
+    await p.frame(1, push=0x96)
+    end_c = i2c(p, 0x39)
+    await p.frame(2, push=0x39)
+    end_a = spi(p, tx, rx)
+    await p.frame(0, push=tx[-1])
+    assert (end_a, end_b, end_c) == (5682, 6659, 4639)
 
-    # Set the clock period to 10 us (100 KHz)
-    clock = Clock(dut.clk, 10, unit="us")
-    cocotb.start_soon(clock.start())
+    # Snapshot at select+29, even when HALT occurs before frame commit.
+    await p.until(end_a - 30)
+    await p.frame(0, pop=True)
+    for byte in rx:
+        await p.frame(0, pop=True, expect=READY | VALID | byte << 1)
+    await p.frame(2, pop=True, expect=READY | VALID)
+    await p.frame(1, pop=True, expect=READY | VALID)
 
-    # Reset
-    dut._log.info("Reset")
-    dut.ena.value = 1
-    dut.ui_in.value = 0
-    dut.uio_in.value = 0
-    dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
-    dut.rst_n.value = 1
-
-    dut._log.info("Test project behavior")
-
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
-
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
-
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
-
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    # Switch rate in place. Check an attempted pop after the first NEXT.
+    for byte in tx[:-1]:
+        await p.frame(0, push=byte)
+    done = spi(p, tx, rx, slow=True)
+    await p.frame(0, push=tx[-1])
+    await p.until(done - 6000)
+    await p.frame(0, pop=True)
+    await p.until(done - 29)
+    for byte in rx:
+        await p.frame(0, pop=True, expect=READY | VALID | byte << 1)
+    await p.frame(0, pop=True)
+    assert not p.events
+    dut._log.info("A 8-byte SPI at both rates, B UART TX, C I2C write, atomic replies")

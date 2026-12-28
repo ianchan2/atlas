@@ -1,33 +1,74 @@
-"""Check the visible pins of the stock adder, including when reset is low."""
-import csv
-from pathlib import Path
-from random import Random
-
+"""Malformed boot and frame controls, fresh jobs, stalled peer and late trap."""
 import cocotb
-from cocotb.triggers import Timer
 
-from model import baseline
+from m2_examples import BANKS, SPI, UART, I2C, spi, i2c, uart
+from m2_pins import Pins, READY, VALID, FAULT, image
+
+
+async def unarmed(p):
+    # Valid resident push (A, 0x01). Cold link must reject, with no action.
+    assert await p.shift(f"{0x2203:016b}") == ("0" * 16, 0)
+    await p.ticks(40)
 
 
 @cocotb.test()
 async def compare_pins(dut):
-    rng = Random(cocotb.RANDOM_SEED)
-    with Path(__file__).with_name("vectors.csv").open() as stream:
-        cases = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
-    assert cases, "missing directed vectors"
-    for a, b, total in cases:
-        assert baseline(a, b) == (total, 0, 0)
-    vectors = [(a, b) for a, b, _ in cases]
-    vectors += [(rng.randrange(256), rng.randrange(256)) for _ in range(256)]
-    for index, (a, b) in enumerate(vectors):
-        dut.ena.value = index % 2
-        dut.rst_n.value = index % 4 >= 2
-        dut.clk.value = index % 8 >= 4
-        dut.ui_in.value = a
-        dut.uio_in.value = b
-        await Timer(100, unit="ns")
-        pins = (dut.uo_out, dut.uio_out, dut.uio_oe)
-        got = tuple(int(pin.value) for pin in pins)
-        expected = baseline(a, b)
-        assert got == expected, (index, a, b, got, expected)
-    dut._log.info("Checked %d vectors with all three output buses", len(vectors))
+    p = Pins(dut)
+    await p.reset()
+    await p.shift(image(BANKS, 1)[:67], close=False)
+    await p.reset()
+    await unarmed(p)
+    await p.boot(BANKS, count=1, corrupt=True)
+    await unarmed(p)
+    await p.boot(BANKS, count=1)
+
+    # A singleton would immediately launch if the corrupted push committed.
+    await p.frame(0, push=0x99, flip=2)
+    await p.frame()  # unchanged empty cache and phase
+    for slow in (False, True):
+        end = spi(p, [0x99], [0x56], slow=slow)
+        await p.frame(0, push=0x99)
+        await p.until(end - 29)
+        await p.frame(0, pop=True, expect=READY | VALID | 0x56 << 1)
+        await p.frame()  # prior POP response with the new phase
+        await p.frame(0, pop=True)  # probe did not republish a byte
+
+    # Distinguish the two NACK locations, then stop clock progression at ACK.
+    for nack, result in (("address", 1), ("data", 3)):
+        end = i2c(p, 0x39, nack=nack)
+        await p.frame(2, push=0x39)
+        await p.until(end - 29)
+        await p.frame(2, pop=True, expect=READY | VALID | result << 1)
+    timeout = i2c(p, 0x39, stuck=True)
+    await p.frame(2, push=0x39)
+    await p.until(timeout - 29)
+    await p.frame(2, pop=True, expect=VALID | FAULT | 1 << 1)
+    await p.frame(2, push=0x12, pop=True, expect=0)
+    assert not p.events
+
+    # Readback is correct, but address 23 faults just after the first NEXT.
+    # One fault replaces the staged byte. A stops while B keeps executing.
+    await p.reset()
+    bad = SPI[:23] + (0xffff,) + SPI[24:]
+    await p.boot((bad, UART, I2C))
+    for _ in range(7):
+        await p.frame(0, push=0x97)
+    stop = uart(p, 0x55)
+    await p.frame(1, push=0x55)
+    fault = spi(p, [0x97] * 8, [0xab] * 8, trap=True)
+    await p.frame(0, push=0x97)
+    await p.until(fault - 29)
+    await p.frame(0, pop=True, expect=VALID | FAULT | 4 << 1)
+    await p.frame(0, push=0x99, pop=True, expect=0)
+    await p.until(stop)
+    await p.frame(1, pop=True, expect=READY | VALID)
+    assert not p.events
+
+    # Lose ena while actively sinking SDA. Release now and invalidate GO.
+    i2c(p, 0x39)
+    await p.frame(2, push=0x39)
+    await p.ticks(30)
+    assert p.last_oe == 0x80
+    await p.reset(disable=True)
+    await unarmed(p)
+    dut._log.info("Boot cuts, parity, probe, singleton SPI, NACKs, WAIT, NEXT trap and disable")

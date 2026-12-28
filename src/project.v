@@ -1,27 +1,116 @@
-/*
- * Tiny Tapeout example. Modified for this project by renaming the top module.
- * SPDX-License-Identifier: Apache-2.0
- */
-
+// SPDX-License-Identifier: Apache-2.0
 `default_nettype none
 
 module tt_um_ianchan2_proto (
-    input  wire [7:0] ui_in,    // Dedicated inputs
-    output wire [7:0] uo_out,   // Dedicated outputs
-    input  wire [7:0] uio_in,   // IOs: Input path
-    output wire [7:0] uio_out,  // IOs: Output path
-    output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-    input  wire       ena,      // always 1 when the design is powered, so you can ignore it
-    input  wire       clk,      // clock
-    input  wire       rst_n     // reset_n - low to reset
+    input  wire [7:0] ui_in,
+    output wire [7:0] uo_out,
+    input  wire [7:0] uio_in,
+    output wire [7:0] uio_out,
+    output wire [7:0] uio_oe,
+    input  wire       ena,
+    input  wire       clk,
+    input  wire       rst_n
 );
+    wire clear = !rst_n || !ena;
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+    // Continuous history across jobs. Never restart the input pipeline on
+    // START. The engine sees raw D at t-2 and raw U at t-3 on issue tick t.
+    (* async_reg = "true" *) reg [7:0] ui_meta, ui_sync, u_meta, u_sync;
+    reg [7:0] ui_prev, u_sample, u_prev;
+    always @(posedge clk) begin
+        if (clear) begin
+            ui_meta <= 0;
+            ui_sync <= 0;
+            ui_prev <= 0;
+            u_meta <= 0;
+            u_sync <= 0;
+            u_sample <= 0;
+            u_prev <= 0;
+        end else begin
+            ui_meta <= ui_in;
+            ui_sync <= ui_meta;
+            ui_prev <= ui_sync;
+            u_meta <= uio_in;
+            u_sync <= u_meta;
+            u_sample <= u_sync;
+            u_prev <= u_sample;
+        end
+    end
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+    wire live, reply, we, commit, push, pop;
+    wire [11:0] counts;
+    wire [7:0] addr, data;
+    wire [15:0] wdata;
+    wire [1:0] lane;
+    wire [15:0] inst [0:2];
+    wire [11:0] status [0:2];
+    wire [15:0] rdata = addr[7:6] == 0 ? inst[0] :
+                        addr[7:6] == 1 ? inst[1] : inst[2];
+    wire [11:0] snapshot = lane == 0 ? status[0] : lane == 1 ? status[1] : status[2];
 
+    proto_link link (
+        .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
+        .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
+        .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
+        .lane(lane), .snapshot(snapshot), .commit(commit), .push(push),
+        .pop(pop), .data(data)
+    );
+
+    // All pin positions are physical constants. No run-time crossbar.
+    wire [6:0] pins [0:2];
+    wire [6:0] prev [0:2];
+    assign pins[0] = {u_sample[3:0], 1'b0, ui_sync[4:3]};
+    assign pins[1] = {2'b0, u_sample[5:4], 1'b0, ui_sync[6:5]};
+    assign pins[2] = {2'b0, u_sample[7:6], 2'b0, ui_sync[7]};
+    assign prev[0] = {u_prev[3:0], 1'b0, ui_prev[4:3]};
+    assign prev[1] = {2'b0, u_prev[5:4], 1'b0, ui_prev[6:5]};
+    assign prev[2] = {2'b0, u_prev[7:6], 2'b0, ui_prev[7]};
+
+    wire [2:0] dedicated [0:2];
+    wire [3:0] drive [0:2];
+    wire [3:0] enable [0:2];
+    wire park = clear || !live;
+    genvar i;
+    generate for (i=0; i<3; i=i+1) begin : bank
+        wire selected = lane == i;
+        wire [3:0] count = counts[11-4*i -: 4];
+        wire [5:0] pc;
+        wire [7:0] tx_head, result;
+        wire start, busy, stage, done;
+        wire [2:0] fault;
+
+        // Loading owns the same read port until GO. No engine can fetch
+        // a partial image. RAM is intentionally unreset and always reloaded.
+        reg [15:0] words [0:63];
+        always @(posedge clk)
+            if (we && !live && !clear && addr[7:6] == i)
+                words[addr[5:0]] <= wdata;
+        assign inst[i] = words[live ? pc : addr[5:0]];
+
+        proto_queue fifo (
+            .clk(clk), .clear(park), .count(count),
+            .commit(commit && selected), .push(push && selected),
+            .pop(pop && selected), .data(data), .snapshot(status[i]),
+            .start(start), .tx_head(tx_head), .busy(busy), .stage(stage),
+            .done(done), .fault(fault), .result(result)
+        );
+        proto_engine #(
+            .IN_MASK(i == 2 ? 3'b001 : 3'b011),
+            .OUT_MASK(i == 0 ? 3'b111 : i == 1 ? 3'b011 : 3'b001),
+            .U_MASK(i == 0 ? 4'hf : 4'h3), .IDLE(3'b001)
+        ) engine (
+            .clk(clk), .clear(park), .start(start), .count(count),
+            .tx_head(tx_head), .pc(pc), .instruction(inst[i]),
+            .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
+            .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
+            .done(done), .fault(fault), .result(result)
+        );
+    end endgenerate
+
+    assign uo_out = {park ? 7'b0101001 :
+                     {1'b0,dedicated[2][0],dedicated[1][1:0],dedicated[0]},
+                     !clear && reply};
+    assign uio_out = park ? 8'b0 : {drive[2][1:0],drive[1][1:0],drive[0]};
+    assign uio_oe = park ? 8'b0 : {enable[2][1:0],enable[1][1:0],enable[0]};
 endmodule
+`default_nettype wire
