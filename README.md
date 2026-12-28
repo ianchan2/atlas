@@ -45,7 +45,7 @@ make docs                       # needs pinned TT support tools
 
 - [Programmer guide](docs/programming.md) and [host reference](docs/host.md) describe the ISA, pin map, image, transactions and error handling.
 - [Architecture decision](docs/decisions/003-three-lanes.md) follows one SPI byte clock by clock. [Pin assignments](info.yaml) give the physical connections.
-- [Test guide](test/README.md) and [verification record](docs/verification.md) give commands and limits. The 8×4 IHP CMOS5L design still needs physical implementation, timing checks and gate replay.
+- [Test guide](test/README.md) and [verification record](docs/verification.md) give commands and limits. The [local 8×4 layout](docs/decisions/005-physical.md) passed 60 MHz setup and hold, precheck and nine gate cases. Slew and fanout warnings remain.
 - [Milestones](GOAL.md), [review workflow](AGENTS.md) and [requirements](docs/requirements.md) track release decisions. [Workflows](.github/workflows/) require manual dispatch.
 
 ## Provenance

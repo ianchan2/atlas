@@ -1,5 +1,9 @@
 # Verification record
 
+## Routed A636 at a840e4b
+
+[Three timing trials and limitations](decisions/005-physical.md) document the extracted results and local checks. Reproduce the address invariant and negative control with [the proof script](../test/address/replay.sh).
+
 ## A636 programmable delay
 
 The [new instruction](decisions/004-programmed-delay.md) adds independent delay selection. Replayed the A626 baseline from `ca6556a` before changing RTL. With identical flattened mapping, ties, library and LEF site accounting, A636 uses 209,722 sites (31.495%) versus 206,315 (30.984%). The increase is 3,407 sites, 6,181.6608 µm² or 1.65%. There are 4,064 flip-flops, 30 more. ABC also changed the mix of gates in unrelated logic. This whole-map delta exceeds the 0.8% estimate from a different draft. No conclusion about placement or clock closure follows.
@@ -93,6 +97,6 @@ Return to the simulation environment in the same shell for `make gate`. Match th
 
 ## AI and review record
 
-The owner selected three lanes and approved starting RTL after architecture review. AI agents authored the RTL, assembler, host reference, tests, proofs, analysis and documentation. Separate workers checked pin traces and found the self-read discrepancy. The integrator added the regression and reran the combined checks. Code review, physical sign-off, a blind protocol challenge and authorization to publish or submit remain outstanding.
+The owner selected three lanes and approved starting RTL after architecture review. AI agents authored the RTL, assembler, host reference, tests, proofs, analysis and documentation. Separate workers checked pin traces and found the self-read discrepancy. The integrator added the regression and reran the combined checks. The team also traced setup failures, checked address equivalence, prepared the local TT flow and compared independent reports to the packaged bytes. Human review, resolution of electrical warnings, a blind protocol challenge and authorization to publish or submit remain outstanding.
 
 The [template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb) adder, its original verification report and a deliberately injected enable failure are preserved in the project at commit `d527d66`. They are excluded from M2 evidence.

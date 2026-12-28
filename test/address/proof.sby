@@ -1,0 +1,20 @@
+[options]
+mode prove
+depth 4
+timeout 75
+
+[engines]
+smtbmc z3
+
+[script]
+# No FORMAL define on the engine or queue. Exclude their standalone harnesses.
+read_verilog engine.v queue.v word_legal.v
+read_verilog -sv -formal checked_link.sv checked_project.sv
+prep -top tt_um_ianchan2_proto -flatten
+
+[files]
+stage/engine.v
+stage/queue.v
+stage/word_legal.v
+stage/checked_link.sv
+stage/checked_project.sv
