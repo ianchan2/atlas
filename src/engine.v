@@ -1,0 +1,254 @@
+// SPDX-License-Identifier: Apache-2.0
+// One lane, one pre-reserved job. The queue owns admission and publication.
+// The instruction store is asynchronous. Input synchronizers and their
+// history belong to the top level and keep running between jobs.
+`default_nettype none
+module proto_engine #(
+    parameter [2:0] IN_MASK = 3'b011, OUT_MASK = 3'b111, IDLE = 3'b001,
+    parameter [3:0] U_MASK = 4'hf
+) (
+    input  wire        clk, clear, start,
+    input  wire [3:0]  count,
+    input  wire [7:0]  tx_head,
+    output reg  [5:0]  pc,
+    input  wire [15:0] instruction,
+    input  wire [6:0]  pins, prev_pins,
+    output reg  [2:0]  dout,
+    output reg  [3:0]  u_data, u_oe,
+    output reg         busy,
+    output wire        stage, done,
+    output reg  [2:0]  fault,
+    output wire [7:0]  result
+);
+    localparam [3:0] HALT=0, PIN=1, SEND=2, TAKE=3, TEST=4, WAIT_PIN=5,
+                     DELAY=6, BYTE_TX=7, LOOP=8, CALL=9, RET=10, BRANCH=11,
+                     REG_OP=12, MODE=13, MASK=14, CAP=15;
+    localparam [7:0] READABLE = {1'b0,U_MASK,IN_MASK};
+    localparam [6:0] WRITABLE = {U_MASK,OUT_MASK};
+
+    wire [3:0] op = instruction[15:12];
+    wire [3:0] sub = instruction[11:8];
+    wire [2:0] pin = instruction[11:9];
+    wire       flag = instruction[8];
+    wire [7:0] imm = instruction[7:0];
+    wire [5:0] target = instruction[5:0];
+    wire [2:0] source = instruction[7:5];
+    wire       legal;
+    word_legal check_word (.word(instruction), .legal(legal));
+
+    reg [7:0] payload, tx, rx, x;
+    reg [3:0] bytes_left;
+    wire last = bytes_left == 1;
+    wire next_byte = instruction == 16'hc001;
+    assign result = rx;
+
+    // The current word stays at PC while polling. For timed actions, advance
+    // PC immediately but inhibit issue for duration-1 edges. A missed poll
+    // loads 64*n-1, so timer==0 on the first forbidden polling edge.
+    reg [15:0] age;
+    reg [13:0] timer;
+    reg polling;
+    wire issue = polling || timer == 0;
+    wire [7:0] levels = {1'b0,pins};
+    wire [7:0] history = {1'b0,prev_pins};
+    wire matched = levels[pin] == flag;
+    wire stale_edge = op == CAP && instruction[4] && history[pin] == levels[pin];
+    wire wait_more = (op == WAIT_PIN || op == CAP) && (!matched || stale_edge);
+    reg [13:0] hold_ticks;
+    always @* begin
+        case (op)
+            PIN, SEND, TAKE, TEST: hold_ticks = {6'b0,imm};
+            DELAY: hold_ticks = {2'b0,instruction[11:0]};
+            MASK:  hold_ticks = {11'b0,instruction[2:0]};
+            default: hold_ticks = 0;
+        endcase
+    end
+
+    // Scalar writes and MASK go through the same ownership and mode checks.
+    // In open drain a logical one releases the line. In push-pull, the first
+    // driven bit must match the preset, so enabling cannot also change data.
+    reg [3:0] od, pp;
+    wire [1:0] mode = instruction[8:7]; // Z, OD, PP0, PP1
+    wire [6:0] one_pin = 7'b1 << pin;
+    wire [3:0] mode_bit = one_pin[6:3];
+    wire send_bit = flag ? tx[0] : tx[7];
+    wire [6:0] write_mask = op != MASK ? one_pin :
+                            instruction[11] ? {instruction[10:7],3'b0} :
+                                              {3'b0,instruction[10:7]};
+    wire [6:0] write_bits = op != MASK ? {7{op == SEND ? send_bit : flag}} :
+                            instruction[11] ? {instruction[6:3],3'b0} :
+                                              {3'b0,instruction[6:3]};
+    wire [3:0] u_write = write_mask[6:3];
+    wire [3:0] u_bits = write_bits[6:3];
+    wire [3:0] safe_u = od | (pp & (u_oe | ~(u_data ^ u_bits)));
+
+    reg called, looping, overflow;
+    reg [5:0] return_pc, loop_begin, loop_end;
+    reg [3:0] repeats;
+    reg branch_taken;
+    always @* begin
+        case (sub)
+            0: branch_taken = rx[0];
+            1: branch_taken = 1;
+            2: branch_taken = last;
+            3: branch_taken = rx == 0;
+            4: branch_taken = x == 0;
+            default: branch_taken = 0;
+        endcase
+    end
+
+    // State-dependent restrictions supplement the encoding table. No partial
+    // MASK writes, NEXT pulses or HALT successes survive an illegal operation.
+    reg invalid;
+    always @* begin
+        case (op)
+            HALT: invalid = !last;
+            PIN, SEND, MASK: invalid = |(write_mask & ~WRITABLE) ||
+                                      |(u_write & ~safe_u);
+            TAKE, TEST, WAIT_PIN: invalid = !READABLE[pin];
+            CAP: invalid = !READABLE[pin] || !READABLE[source];
+            MODE: invalid = |(mode_bit & ~U_MASK) ||
+                            (mode != 0 && |(mode_bit & u_oe));
+            LOOP: invalid = target >= pc || (looping && loop_end != pc);
+            CALL: invalid = called || pc == 63;
+            RET: invalid = !called;
+            REG_OP: invalid = next_byte && last;
+            default: invalid = 0;
+        endcase
+    end
+
+    // These are pre-edge events. At t=1 age is zero. The watchdog at 65536
+    // overrides even a matching input, a held instruction, or a final HALT.
+    always @* begin
+        fault = 0;
+        if (busy && !clear) begin
+            if (&age) fault = 3;
+            else if (polling && timer == 0) fault = 1;
+            else if (issue && (overflow || !legal || invalid)) fault = 4;
+            else if (issue && op == TEST && !matched) fault = 2;
+        end
+    end
+    wire execute = busy && !clear && issue && fault == 0 && !wait_more;
+    assign stage = execute && next_byte;
+    assign done = execute && op == HALT;
+    wire stop = done || fault != 0;
+    wire launch = !busy && start;
+
+    always @(posedge clk) begin
+        if (clear || launch) begin
+            busy <= !clear;
+            pc <= 0;
+            overflow <= 0;
+            age <= 0;
+            timer <= 0;
+            polling <= 0;
+            called <= 0;
+            looping <= 0;
+            return_pc <= 0;
+            loop_begin <= 0;
+            loop_end <= 0;
+            repeats <= 0;
+            bytes_left <= clear ? 4'b0 : count;
+            payload <= clear ? 8'b0 : tx_head;
+            tx <= 0;
+            rx <= 0;
+            x <= 0;
+        end else if (stop) begin
+            busy <= 0;
+        end else if (busy) begin
+            age <= age + 1'b1;
+            if (!issue) begin
+                timer <= timer - 1'b1;
+            end else if (wait_more) begin
+                polling <= 1;
+                timer <= polling ? timer - 1'b1 :
+                         op == CAP ? {4'b0,imm[3:0],6'h3f} : {imm,6'h3f};
+            end else begin
+                polling <= 0;
+                timer <= hold_ticks;
+                // Falling through word 63 faults on the next issue, after
+                // the current word's side effects and any requested hold.
+                {overflow,pc} <= {1'b0,pc} + 1'b1;
+                case (op)
+                    SEND: tx <= flag ? {1'b0,tx[7:1]} : {tx[6:0],1'b0};
+                    TAKE: rx <= flag ? {levels[pin],rx[7:1]} : {rx[6:0],levels[pin]};
+                    CAP: rx <= {rx[6:0],levels[source]};
+                    BYTE_TX: tx <= imm;
+                    LOOP: begin
+                        if (!looping || repeats != 0) begin
+                            looping <= 1;
+                            loop_begin <= target;
+                            loop_end <= pc;
+                            repeats <= (looping ? repeats : sub) - 1'b1;
+                            {overflow,pc} <= {1'b0,target};
+                        end else looping <= 0;
+                    end
+                    CALL: begin
+                        called <= 1;
+                        return_pc <= pc + 1'b1;
+                        {overflow,pc} <= {1'b0,target};
+                    end
+                    RET: begin
+                        called <= 0;
+                        {overflow,pc} <= {1'b0,return_pc};
+                    end
+                    BRANCH: if (branch_taken) begin
+                        {overflow,pc} <= {1'b0,target};
+                        if (target < loop_begin || target > loop_end) looping <= 0;
+                    end
+                    REG_OP: case (sub)
+                        0: case (imm)
+                            8'h00: tx <= payload;
+                            8'h01: begin
+                                rx <= 0;
+                                bytes_left <= bytes_left - 1'b1;
+                                payload <= tx_head;
+                            end
+                            8'h10: tx <= rx;
+                            8'h11: tx <= x;
+                            8'h12: x <= rx;
+                            8'h13: rx <= x;
+                            8'h14: x <= x ^ rx;
+                            default: ;
+                        endcase
+                        1: x <= imm;
+                        2: x <= x ^ imm;
+                        3: x <= x & imm;
+                        4: x <= x + imm;
+                        default: ;
+                    endcase
+                    default: ;
+                endcase
+            end
+        end
+    end
+
+    // A local park preserves data through release. Global clear scrubs even
+    // a parked lane. Each job starts afresh with all owned U pins released.
+    always @(posedge clk) begin
+        if (clear || launch || stop) begin
+            dout <= IDLE;
+            u_oe <= 0;
+            od <= !clear && launch ? U_MASK : 4'b0;
+            pp <= 0;
+            if (clear || launch) u_data <= 0;
+        end else if (execute) begin
+            case (op)
+                MODE: begin
+                    u_oe <= u_oe & ~mode_bit;
+                    od <= (od & ~mode_bit) | (mode == 1 ? mode_bit : 4'b0);
+                    pp <= (pp & ~mode_bit) | (mode[1] ? mode_bit : 4'b0);
+                    if (mode != 0)
+                        u_data <= (u_data & ~mode_bit) | (mode == 3 ? mode_bit : 4'b0);
+                end
+                PIN, SEND, MASK: begin
+                    dout <= (dout & ~write_mask[2:0]) | (write_bits[2:0] & write_mask[2:0]);
+                    u_oe <= (u_oe & ~u_write) | ((pp | ~u_bits) & u_write);
+                    u_data <= (u_data & ~u_write) | (pp & u_bits & u_write);
+                end
+                default: ;
+            endcase
+        end
+    end
+endmodule
+`default_nettype wire
