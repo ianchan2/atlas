@@ -15,8 +15,8 @@ export ICARUS_BIN_DIR := $(OSS_CAD_HOME)/libexec
 endif
 endif
 
-.PHONY: check stock test lint formal unit toolchain synth area mapped-test sweep docs gate physical-check
-check: lint unit toolchain formal test synth
+.PHONY: check stock test concurrency lint formal unit toolchain synth area mapped-test sweep docs gate physical-check
+check: lint unit toolchain formal test concurrency synth
 
 stock:
 	cd test && $(MAKE) -B COCOTB_TEST_MODULES=test
@@ -25,6 +25,10 @@ stock:
 test:
 	cd test && $(MAKE) -B
 	$(PYTHON) test/check_run.py $@
+
+concurrency:
+	cd test && $(MAKE) -B SIM_BUILD=sim_build/multi COCOTB_RESULTS_FILE=sim_build/multi/results.xml COCOTB_TEST_MODULES=concurrency FST=-none
+	$(PYTHON) test/check_run.py $@ test/sim_build/multi/results.xml
 
 lint:
 	$(CAD_BIN)verilator --lint-only -Wall -Wno-DECLFILENAME --top-module $(TOP) $(RTL)
