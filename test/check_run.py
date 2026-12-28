@@ -11,7 +11,8 @@ if sys.argv[1] == "concurrency":
 elif sys.argv[1] != "stock":
     required.update({("compare", "compare_pins"), ("spi_modes", "all_modes"),
                      ("i2c_rates", "both_rates"), ("uart_rx", "receive_8n1"),
-                     ("feedback", "pin_history"), ("receipts", "lost_receipt")})
+                     ("feedback", "pin_history"), ("receipts", "lost_receipt"),
+                     ("delay_pins", "reconfigure"), ("reaction", "simultaneous_inputs")})
 
 passed = set()
 for filename in sys.argv[2:] or ["test/results.xml"]:

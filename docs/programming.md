@@ -40,6 +40,7 @@ This replaces SPI with a simple bit stream. `SEND 2 0 21` encodes as `2414` and 
 | PIN pin level ticks, TEST pin level ticks | Write a level or fault on a mismatch. Ticks are 1–256 |
 | SEND pin order ticks, TAKE pin order ticks | Shift a TX bit out or an input bit into RX. Order 0 is MSB first, 1 LSB first. Ticks are 1–256 |
 | WAIT pin level units, CAP trigger level source edge units | Poll for a level. CAP also shifts one bit into RX from the same input bank. Edge 1 requires a fresh transition. Units are 64 clocks, 1–256 for WAIT and 1–16 for CAP. Timeout wins at equality |
+| DLYREG | Wait for 1 + the local nine-bit setting in core ticks. Set and verify the delay before pushing a job. See [the rate example](decisions/004-programmed-delay.md) |
 | DELAY ticks, BYTE value | Wait 1–4096 clocks or load TX with an 8-bit constant |
 | LOOP passes target, CALL target, RET | Repeat a backward region 2–16 times total. One active loop and one saved return address |
 | J1, JMP, JLAST, JRXZ, JXZ followed by target | Branch on RX bit 0, always, final payload, RX zero or X zero |
@@ -53,7 +54,7 @@ This replaces SPI with a simple bit stream. `SEND 2 0 21` encodes as `2414` and 
 
 ## Load and run
 
-**Keep GO conditional on readback.** `image.bin` is S, 388 bytes, beginning with A626 and job counts 8110. Each bank has 64 big-endian words with FFFF trap padding. `boot.bin` is a 778-byte test fixture containing S, its bitwise complement and 5AD0. A file cannot supply timing, conditional GO or receipt checks.
+**Keep GO conditional on readback.** `image.bin` is S, 388 bytes, beginning with A636 and job counts 8110. Each bank has 64 big-endian words with FFFF trap padding. `boot.bin` is a 778-byte test fixture containing S, its bitwise complement and 5AD0. A file cannot supply timing, conditional GO or receipt checks.
 
 1. After reset hold CS_n high and STB low. Select with ui2 low. Shift MSB first on ui1 at rising ui0, ten core ticks per bit. Sample uo0 one bit late.
 2. Keep selected through S and its complement. Expect zeros during S and exactly S during the complement. On any mismatch deselect and withhold GO. Otherwise extend STB low by 20 ticks before GO. A selected gap of 64 ticks aborts boot.

@@ -30,6 +30,8 @@ The host loads all three programs through four pins. It then sends payload bytes
 
 The [default image](tools/programs.py) runs eight bytes of SPI on A, one UART transmit byte on B and an I²C write on C. Set ui4 before an A job to choose the SPI rate. The same program supports both 1 MHz and 500 kHz at the 60 MHz design target. Every job must have all input bytes and room for every result before starting. HALT publishes its results together. A fault cannot undo wire activity.
 
+The [A636 rate program](docs/decisions/004-programmed-delay.md) lets the host set a different delay for each lane between jobs. Three lanes can also [react to simultaneous inputs](test/reaction.py) and release their open-drain lines at different times.
+
 ## Try it
 
 With the [local tools](docs/verification.md#reproduce-the-local-checks) on PATH, run from this directory.

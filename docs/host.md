@@ -2,6 +2,8 @@
 
 Use [tools/host.py](../tools/host.py) after a [verified boot](programming.md#load-and-run). Run `python3 -B test/host_test.py` from the checkout. The codec uses standard Python and takes integer words. Your transport supplies 16 MSB-first strobes, the delayed reply, the separate receipt and evidence of session continuity.
 
+For timing-aware banks use `Host.from_image(image)` with the exact 388 bytes verified on the wire after every fresh GO. The driver refuses pushes to banks containing DLYREG until their settings are verified. The low-level `Host()` constructor has no image information and cannot enforce that guard. The [SPI example](decisions/004-programmed-delay.md) explains why early pin effects matter.
+
 ## One request at a time
 
 This offline example uses [link test vectors](../test/link_tb.sv). The caller would normally shift the returned command and pass actual samples to `receive`.

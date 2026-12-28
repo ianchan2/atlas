@@ -1,6 +1,16 @@
 # Verification record
 
-## M2 programmable RTL
+## A636 programmable delay
+
+The [new instruction](decisions/004-programmed-delay.md) adds independent delay selection. Replayed the A626 baseline from `ca6556a` before changing RTL. With identical flattened mapping, ties, library and LEF site accounting, A636 uses 209,722 sites (31.495%) versus 206,315 (30.984%). The increase is 3,407 sites, 6,181.6608 µm² or 1.65%. There are 4,064 flip-flops, 30 more. ABC also changed the mix of gates in unrelated logic. This whole-map delta exceeds the 0.8% estimate from a different draft. No conclusion about placement or clock closure follows.
+
+At seed 20270118 all nine RTL tests and the 24-schedule sweep passed. The engine unit test ran 283,130 ticks, exercised all 512 delay lengths and checked sampling, hold and watchdog precedence. Both engine and queue proofs and all seven witnesses passed. Only C0D0 changed legality, bringing the total to 27,114. The 5 toolchain and 12 host tests include all 1,536 settings across three lanes, single-bit command corruption and refusal of unsafe work. The planner rejects 14 of 4,096 setting/length combinations. Raw wire tests exercise both sides of that deadline.
+
+After one-cycle pulses on ui3, ui5 and ui7 together, uio_oe reached 0x51 three clocks later. The lines then released independently at offsets 5, 130 and 516. The same test staggered the triggers, dropped one receipt and injected a two-bit command change that passed parity but failed echo verification. These are digital observations. The protected host requires independent evidence of session continuity.
+
+All nine pin cases passed on the same A636 pre-layout map in Verilator. The seven original cases ran together and the two additional cases ran separately. The image-aware recovery test also passed on replay. These results exclude routed interconnect.
+
+## Historical M2 baseline at ca6556a
 
 Local Mac ARM64, seed 20270118, three 64×16 lanes, A626 profile. [Test index](../test/README.md) · [RTL](../src/project.v) · [Programs](programming.md) · [Host](host.md).
 
