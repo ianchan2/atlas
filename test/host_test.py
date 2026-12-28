@@ -1,16 +1,134 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Standalone A626 host checks. Literal wire vectors come from link_tb.sv."""
+"""Standalone A636 host checks, including the ordinary link_tb.sv vectors."""
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.host import Host, Reply, Result, command, decode, valid_command
+from tools.host import (Echo, Host, Reply, Result, command, configure, decode,
+                        decode_echo, valid_command)
 
 UNKNOWN = Result("unknown", None, None, None)
 
 
 class HostTest(unittest.TestCase):
+    def test_image_guard(self):
+        from tools import programs, isa
+        code = (programs.rate_spi(),) + programs.banks()[1:]
+        image = isa.image(code, programs.COUNTS)
+        for bad in (image[:-1], b"\xa6\x26" + image[2:], image[:2] + b"\x09\x10" + image[4:]):
+            with self.assertRaises(ValueError):
+                Host.from_image(bad)
+        h = Host.from_image(image)
+        with self.assertRaises(RuntimeError):
+            h.send(0, push=0)
+        h.configure(0, 29)
+        h.receive(0, 1)
+        h.probe(same_session=True)
+        self.assertEqual(h.receive(0x203b, 1).status, "configured")
+        self.assertEqual(h.send(0, push=0), command(0, push=0))
+        fresh = Host.from_image(image)
+        self.assertEqual(fresh.send(1, push=0), command(1, push=0))
+
+    def test_config_encoding(self):
+        for lane, setting, word, echo in ((0, 0, 0x0801, 0x2001),
+                                          (1, 256, 0x4c01, 0x2601),
+                                          (2, 511, 0x8dff, 0x2bff)):
+            self.assertEqual(configure(lane, setting), word)
+            self.assertEqual(decode_echo(echo), Echo(1, lane, setting))
+            with self.assertRaises(ValueError):
+                decode(echo)
+        for lane in range(3):
+            for setting in range(512):
+                word = configure(lane, setting)
+                self.assertTrue(valid_command(word))
+                self.assertEqual(word >> 11, (lane << 3) | 1)
+                self.assertEqual((word >> 10) & 1, setting >> 8)
+                self.assertEqual((word >> 1) & 255, setting & 255)
+                for bit in range(16):
+                    self.assertFalse(valid_command(word ^ (1 << bit)))
+        for args in ((True, 0), (3, 0), (0, -1), (0, 512), (1, False)):
+            with self.assertRaises(ValueError):
+                configure(*args)
+        for word in (0x0000, 0x1c01, 0x4001, 0x2000, None):
+            with self.assertRaises(ValueError):
+                decode_echo(word)
+
+    def test_config_must_verify(self):
+        h = Host()
+        self.assertEqual(h.configure(0, 29), 0x083b)
+        self.assertEqual(h.receive(0, 1).status, "verify")
+        self.assertEqual(h.phase, 0)
+        with self.assertRaises(RuntimeError):
+            h.send(2, push=1)
+        with self.assertRaises(RuntimeError):
+            h.configure(0, 29)
+        self.assertEqual(h.probe(same_session=True), 0x0201)
+        self.assertEqual(h.receive(0x203b, 1),
+                         Result("configured", False, False, Echo(1, 0, 29)))
+        # The previous identical echo is valid on the direct response only.
+        h.configure(0, 29)
+        self.assertEqual(h.receive(0x203b, 1).status, "verify")
+        h.probe(same_session=True)
+        self.assertEqual(h.receive(0x103b, 1).status, "configured")
+        h.send(1, push=0)
+        self.assertEqual(h.receive(0x1800, 1).status, "accepted")
+
+    def test_stale_or_wrong_config_locks(self):
+        # All words have even parity. Reject old phase, lane B, setting 30,
+        # or an ordinary status instead of the tagged echo.
+        for wrong in (0x103b, 0x343b, 0x203d, 0x3000):
+            h = Host()
+            h.configure(0, 29)
+            h.receive(0, 1)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(None, None), UNKNOWN)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(wrong, 1), UNKNOWN)
+            with self.assertRaises(RuntimeError):
+                h.probe(same_session=True)
+            with self.assertRaises(RuntimeError):
+                h.send(0, push=0)
+        h = Host()
+        h.send(0, push=0)
+        self.assertEqual(h.receive(0x103b, 1), UNKNOWN)
+
+    def test_config_loss_or_busy(self):
+        for ack in (0, None):
+            h = Host()
+            h.configure(2, 511)
+            self.assertEqual(h.receive(0, ack), UNKNOWN)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(0, 1).status, "not_committed")
+            self.assertEqual(h.phase, 0)
+            h.configure(1, 256)
+            h.receive(None, ack)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(0x2601, 1).status, "configured")
+            # A dropped ordinary operation can see the previous tagged cache.
+            h.send(1, pop=True)
+            h.receive(None, None)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(0x2601, 1).status, "not_committed")
+            h.configure(1, 1)
+            h.receive(0x2601, 1)
+            with self.assertRaises(RuntimeError):
+                h.probe(same_session=False)
+            with self.assertRaises(RuntimeError):
+                h.configure(2, 0)
+
+    def test_echo_corruption(self):
+        for bit in range(16):
+            h = Host()
+            h.configure(0, 29)
+            self.assertEqual(h.receive(1 << bit, 1), UNKNOWN)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(0x203b ^ (1 << bit), 1), UNKNOWN)
+            with self.assertRaises(RuntimeError):
+                h.send(0, push=1)
+            h.probe(same_session=True)
+            self.assertEqual(h.receive(0x203b, 1).status, "configured")
+
     def test_wire_vectors(self):
         h = Host()
         self.assertEqual(command(), 0x0201)
