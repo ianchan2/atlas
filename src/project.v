@@ -38,6 +38,9 @@ module tt_um_ianchan2_proto (
     end
 
     wire live, reply, we, commit, push, pop;
+    wire [2:0] permit;
+    wire cfg_write;
+    wire [8:0] cfg_value;
     wire [11:0] counts;
     wire [7:0] addr, data;
     wire [15:0] wdata;
@@ -52,6 +55,7 @@ module tt_um_ianchan2_proto (
         .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
         .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
         .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
+        .permit(permit), .cfg_write(cfg_write), .cfg_value(cfg_value),
         .lane(lane), .snapshot(snapshot), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
@@ -87,7 +91,20 @@ module tt_um_ianchan2_proto (
                 words[addr[5:0]] <= wdata;
         assign inst[i] = words[live ? pc : addr[5:0]];
 
+        reg [8:0] cfg;
+        reg cfg_valid;
+        always @(posedge clk) begin
+            if (park) begin
+                cfg <= 0;
+                cfg_valid <= 0;
+            end else if (selected && cfg_write) begin
+                cfg <= cfg_value;
+                cfg_valid <= 1;
+            end
+        end
+
         proto_queue fifo (
+            .permit(permit[i]),
             .clk(clk), .clear(park), .count(count),
             .commit(commit && selected), .push(push && selected),
             .pop(pop && selected), .data(data), .snapshot(status[i]),
@@ -99,6 +116,7 @@ module tt_um_ianchan2_proto (
             .OUT_MASK(i == 0 ? 3'b111 : i == 1 ? 3'b011 : 3'b001),
             .U_MASK(i == 0 ? 4'hf : 4'h3), .IDLE(3'b001)
         ) engine (
+            .cfg(cfg), .cfg_valid(cfg_valid),
             .clk(clk), .clear(park), .start(start), .count(count),
             .tx_head(tx_head), .pc(pc), .instruction(inst[i]),
             .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),

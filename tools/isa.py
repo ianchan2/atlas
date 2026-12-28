@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Local A626 profile. Assembly rows use counts in ticks (WAIT/CAP in 64s)."""
+"""Local A636 profile. Assembly rows use counts in ticks (WAIT/CAP in 64s)."""
 BRANCH = ("J1", "JMP", "JLAST", "JRXZ", "JXZ")
 TARGET = BRANCH + ("CALL", "LOOP")
 REG = {0: "PAYLOAD", 1: "NEXT", 16: "TX_RX", 17: "TX_X", 18: "X_RX",
-       19: "RX_X", 20: "X_XOR_RX"}
+       19: "RX_X", 20: "X_XOR_RX", 0xd0: "DLYREG"}
 IMMEDIATE = ("LDX", "XORI", "ANDI", "ADDI")
 DRIVE = ("Z", "OD", "PP0", "PP1")
 PINS = ("PIN", "SEND", "TAKE", "TEST", "WAIT")
@@ -141,7 +141,7 @@ def image(banks, counts):
     require(len(banks) == len(counts) == 3, "need A, B and C banks and counts")
     require(all(type(n) is int and 1 <= n <= 8 for n in counts), "counts must be 1..8")
     a, b, c = counts
-    words = [0xa626, (a << 12) | (b << 8) | (c << 4)]
+    words = [0xa636, (a << 12) | (b << 8) | (c << 4)]
     for bank in banks:
         require(1 <= len(bank) <= 64, "bank length must be 1..64")
         require(all(type(w) is int and 0 <= w <= 65535 for w in bank), "bad bank word")

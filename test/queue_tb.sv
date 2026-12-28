@@ -7,7 +7,7 @@ module queue_tb;
     reg [2:0] fault=0;
     reg [7:0] data=0, result=0;
     reg [3:0] count=3;
-    wire start;
+    wire start, permit;
     wire [7:0] tx_head;
     wire [11:0] snapshot;
     proto_queue q(.*);
@@ -45,7 +45,9 @@ module queue_tb;
     integer i;
     initial begin
         tick; clear=0;
+        #1; if (permit !== 1) $fatal(1,"fresh queue not eligible");
         for(i=0;i<6;i=i+1) send(i);
+        if (permit !== 0) $fatal(1,"queued change");
         commit=1; #1;
         if (start !== 0) $fatal(1,"launch on refused mutation");
         tick; commit=0;
@@ -63,6 +65,7 @@ module queue_tb;
         take(9'h022); take(9'h033); take(9'h104);
         if (start !== 0 || snapshot !== 0 || tx_head !== 8'h84)
             $fatal(1,"failed to isolate stopped job");
+        if (permit !== 0) $fatal(1,"faulted change");
         clear=1; tick; clear=0; count=8;
         for(i=0;i<8;i=i+1) send(i);
         launch(0);

@@ -4,6 +4,9 @@ module link_tb;
     logic clk = 0, clear = 0, stb = 0, din = 0, cs_n = 1;
     logic [11:0] snapshot = 0;
     wire dout, live, we, commit, push, pop;
+    logic [2:0] permit = 0;
+    wire cfg_write;
+    wire [8:0] cfg_value;
     wire [11:0] counts;
     wire [7:0] addr, data;
     wire [15:0] wdata;
@@ -82,14 +85,14 @@ module link_tb;
 
     task automatic load;
         select_link();
-        word(16'ha626, 0);
+        word(16'ha636, 0);
         word(16'h8110, 0);
         for (int i = 0; i < 192; i++) word(image(i[7:0]), 0);
         if (writes != 192 || live) $fatal(1, "load wrote %0d words", writes);
     endtask
 
     task automatic compare_image(input logic corrupt_din);
-        word(~16'ha626, 16'ha626);
+        word(~16'ha636, 16'ha636);
         word(~16'h8110, 16'h8110);
         for (int i = 0; i < 192; i++)
             word(~image(i[7:0]) ^ ((corrupt_din && i == 64) ? 16'h8 : 16'h0), mem[i]);
@@ -130,6 +133,10 @@ module link_tb;
         events = effects;
         if (effects[2] && (lane !== cmd[15:14] || data !== cmd[8:1]))
             $fatal(1, "commit lane=%0d data=%h", lane, data);
+        #1; // Allow the combinational close and grant to settle.
+        if (cfg_write !== (events[2] && cmd[11]) ||
+            (cfg_write && cfg_value !== {cmd[10],cmd[8:1]}))
+            $fatal(1, "config pulse/value on %h", cmd);
         tick();
         clear = 0;
         if (live !== !kill || dout !== ack || (ack && observed !== response))
@@ -156,12 +163,12 @@ module link_tb;
     initial begin
         reset_link();
         select_link();
-        word(16'ha626, 0);
+        word(16'ha636, 0);
         word(16'h8110, 0);
         word(image(0), 0);
         if (writes != 1) $fatal(1, "partial load");
         reset_link();
-        word(16'ha626, 0);
+        word(16'ha636, 0);
         word(16'h8110, 0);
         word(image(1), 0);
         if (writes != 1) $fatal(1, "rearmed without idle");
@@ -170,7 +177,7 @@ module link_tb;
         // Wrong profile and out-of-range counts must never write the first bank.
         for (int i = 0; i < 5; i++) begin
             select_link();
-            word(i == 0 ? 16'ha616 : 16'ha626, 0);
+            word(i == 0 ? 16'ha626 : 16'ha636, 0);
             case (i)
                 1: word(16'h0110, 0);
                 2: word(16'h8910, 0);
@@ -184,7 +191,7 @@ module link_tb;
         end
 
         load();
-        word(~16'ha626, 16'ha626);
+        word(~16'ha636, 16'ha636);
         finish_boot(0, 10); // short compare
         load();
         mem[191] ^= 16'h0001; // actual stored bit must appear on DOUT
@@ -239,6 +246,16 @@ module link_tb;
         word(16'h5ad0, 0);
         finish_boot(1, 10);
         frame(16'h0201, 12'hd54, 16, 1, 0, 0, 0); // no stale phase or cache
+        // Same setting on B (290) refused then admitted. Probe returns
+        // an explicitly typed echo, never a queue credit or data byte.
+        frame(16'h4c45, 0, 16, 0, 0, 0, 0);
+        frame(16'h0201, 0, 16, 1, 0, 0, 0);
+        permit = 3'b010;
+        for (int i = 0; i < 16; i++)
+            frame(16'h4c45 ^ (16'h1 << i), 0, 16, 0, 0, 0, 0);
+        frame(16'h4c45, 0, 16, 1, 3'b100, 0, 0);
+        frame(16'h0201, 0, 16, 1, 0, 16'h2645, 0);
+        frame(16'h4c45, 0, 16, 0, 0, 0, 1);
         $display("PASS link boot, readback, timeout, parity, frozen grants, probe, reset");
         $finish;
     end

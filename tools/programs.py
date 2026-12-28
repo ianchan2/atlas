@@ -60,6 +60,36 @@ I2C = (
 EXAMPLES = (("A", "SPI", SPI), ("B", "UART", UART), ("C", "I2C", I2C))
 
 
+def spi_ticks(setting, count):
+    """HALT tick of rate_spi, measured from START."""
+    isa.require(type(setting) is int and 0 <= setting <= 511, "setting must be 0..511")
+    isa.require(type(count) is int and 1 <= count <= 8, "job length must be 1..8")
+    ticks = 23 + (16 * count + 1) * (10 + setting)
+    isa.require(ticks < 65536, "SPI job would hit watchdog")
+    return ticks
+
+
+def spi_setting(max_hz, count):
+    """Fastest digital schedule at 60 MHz that does not exceed the given limit."""
+    isa.require(type(max_hz) is int and max_hz > 0, "expected a positive integer Hz limit")
+    setting = max(0, (30_000_000 + max_hz - 1) // max_hz - 10)
+    spi_ticks(setting, count)
+    return setting
+
+
+def rate_spi():
+    """A, mode 0. Each half-cycle is 9 fixed clocks + one DLYREG."""
+    def bit(low):
+        return [("SEND", MOSI, 0, 1), ("DLYREG",), ("PIN", SCK, 1, 2),
+                ("TAKE", MISO, 0, 7), ("DLYREG",), ("PIN", SCK, 0, low)]
+
+    rows = [("DELAY", 10), ("PIN", CS, 0, 7), "load:", ("PAYLOAD",), "bit:",
+            *bit(7), ("LOOP", 7, "bit"), *bit(4), ("JLAST", "end"),
+            ("NEXT",), ("JMP", "load"), "end:", ("DELAY", 4), ("DLYREG",),
+            ("PIN", CS, 1, 12), ("HALT",)]
+    return isa.assemble(rows, "A")
+
+
 def banks():
     return tuple(isa.assemble(rows, lane) for lane, _, rows in EXAMPLES)
 

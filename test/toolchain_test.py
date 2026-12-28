@@ -15,7 +15,7 @@ class Toolchain(unittest.TestCase):
         expected = BANKS
         self.assertEqual(programs.banks(), expected)
         self.assertEqual(programs.COUNTS, (8, 1, 1))
-        source = bytes.fromhex("A626 8110") + b"".join(
+        source = bytes.fromhex("A636 8110") + b"".join(
             struct.pack(f">{len(bank)}H", *bank).ljust(128, b"\xff") for bank in expected)
         self.assertEqual(len(source), 388)
         self.assertEqual(isa.image(programs.banks(), programs.COUNTS), source)
@@ -23,7 +23,30 @@ class Toolchain(unittest.TestCase):
         self.assertEqual(isa.boot(programs.banks(), programs.COUNTS),
                          source + inverted + bytes.fromhex("5AD0"))
         self.assertEqual(isa.image(((0,) * 64, (0,), (0,)), (1, 2, 8))[:4],
-                         bytes.fromhex("A626 1280"))
+                         bytes.fromhex("A636 1280"))
+
+    def test_rate_plan(self):
+        self.assertEqual(len(programs.rate_spi()), 23)
+        for hz, setting, ticks in ((100000, 290, 38723), (500000, 50, 7763),
+                                    (837000, 26, 4667), (1000000, 20, 3893)):
+            self.assertEqual(programs.spi_setting(hz, 8), setting)
+            self.assertEqual(programs.spi_ticks(setting, 8), ticks)
+        self.assertEqual(programs.spi_ticks(497, 8), 65426)
+        self.assertEqual(programs.spi_ticks(511, 1), 8880)
+        for hz, count in ((59056, 8), (57580, 1), (0, 1), (True, 1), (500000, 0)):
+            with self.assertRaises(ValueError):
+                programs.spi_setting(hz, count)
+        good = 0
+        for n in range(1, 9):
+            for k in range(512):
+                try:
+                    duration = programs.spi_ticks(k, n)
+                except ValueError:
+                    self.assertTrue(n == 8 and k >= 498)
+                else:
+                    self.assertLess(duration, 65536)
+                    good += 1
+        self.assertEqual(good, 4082)
 
     def test_round_trip(self):
         # Counts by high nibble from field cardinalities, before lane checks.
@@ -36,7 +59,7 @@ class Toolchain(unittest.TestCase):
             self.assertEqual(isa.encode(*row), word)
             counts[word >> 12] += 1
         self.assertEqual(counts, [1] + [7*512]*5 + [
-            4096, 256, 15*64, 64, 1, 5*64, 7+4*256, 4*4, (26+80)*8, 25*64])
+            4096, 256, 15*64, 64, 1, 5*64, 8+4*256, 4*4, (26+80)*8, 25*64])
 
     def test_labels_and_lane_limits(self):
         self.assertEqual(isa.assemble(["bit:", ("SEND", 2, 0, 21), ("LOOP", 8, "bit"),
@@ -62,7 +85,8 @@ class Toolchain(unittest.TestCase):
                     ("MODE", "3", "OD"), ("TAKE2",)):
             with self.assertRaises(ValueError, msg=str(row)):
                 isa.encode(*row)
-        for w in (-1, True, 65536, 0xffff):
+        self.assertEqual(isa.assemble([("DLYREG",)]), (0xc0d0,))
+        for w in (-1, True, 65536, 0xffff, 0xc0cf, 0xc0d1):
             with self.assertRaises(ValueError):
                 isa.decode(w)
         for bank in ((), (0,)*65, (False,), (-1,), (65536,)):

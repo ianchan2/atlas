@@ -10,10 +10,13 @@ module proto_link (
     input  wire [15:0] rdata,
     output reg  [1:0]  lane,
     input  wire [11:0] snapshot,
+    input  wire [2:0]  permit,
+    output wire        cfg_write,
+    output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = 16'ha626, GO_WORD = 16'h5ad0;
+    localparam [15:0] PROFILE = 16'ha636, GO_WORD = 16'h5ad0;
     localparam [2:0] IDLE = 0, LOAD = 1, VERIFY = 2, GO = 3, FRAME = 4, PENDING = 5;
 
     reg [2:0] state;
@@ -52,9 +55,14 @@ module proto_link (
     // Capture at rise 3 + 1. On rise 4 the preceding PUSH and current POP
     // distinguish a mutation from a probe. Both use the current phase.
     wire [11:0] reply = (shift[0] || din) ? frozen : cache;
-    wire frame_ok = clean_close && live && state == PENDING &&
-                    shift[11:10] == 0 && shift[0] && !(^shift);
-    assign commit = frame_ok && (shift[13] || shift[12]);
+    wire protected_close = clean_close && live && state == PENDING &&
+                           shift[0] && !(^shift);
+    wire frame_ok = protected_close && shift[11:10] == 0;
+    // The queue decides at the synchronized close. A simultaneous HALT
+    // still counts as busy. Only a successful change toggles phase.
+    assign cfg_value = {shift[10],shift[8:1]};
+    assign cfg_write = protected_close && shift[13:11] == 3'b001 && permit[lane];
+    assign commit = cfg_write || (frame_ok && (shift[13] || shift[12]));
     assign push = commit && shift[13] && frozen[11];
     assign pop = commit && shift[12] && frozen[10];
     assign data = shift[8:1];
@@ -98,12 +106,13 @@ module proto_link (
                 end
             end else if (!prev_cs && cs_n) begin
                 state <= IDLE;
-                dout <= boot_ok || frame_ok;
+                dout <= boot_ok || frame_ok || cfg_write;
                 if (boot_ok) live <= 1;
                 else if (!live) counts <= 0;
                 if (commit) begin
                     phase <= !phase;
-                    cache <= frozen;
+                    // Probe bit 0 tags a rate echo. Normal snapshots end in 0.
+                    cache <= cfg_write ? {lane,cfg_value,1'b1} : frozen;
                 end
             end else if (!cs_n && state != IDLE) begin
                 if (expired) begin

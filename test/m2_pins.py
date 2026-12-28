@@ -18,7 +18,7 @@ def parity(word, bit):
 
 def image(banks, count):
     assert len(banks) == 3 and 1 <= count <= 8
-    words = [0xA626, count << 12 | 0x110]
+    words = [0xA636, count << 12 | 0x110]
     for bank in banks:
         assert 1 <= len(bank) <= 64
         words.extend(bank)

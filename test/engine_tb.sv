@@ -6,6 +6,8 @@ module engine_tb;
     reg clk = 0, clear = 0, start = 0;
     reg [3:0] count;
     reg [7:0] tx_head;
+    reg [8:0] cfg = 0;
+    reg cfg_valid = 0;
     reg [15:0] instruction;
     reg [6:0] pins, prev_pins;
     wire [5:0] pc;
@@ -203,6 +205,46 @@ module engine_tb;
         tick(NONE);
         tick(ILLEGAL);
 
+        // DLYREG samples the duration at issue. A different config during
+        // the hold must neither shorten it nor invalidate the active job.
+        for (i=0; i<512; i=i+1) begin
+            launch(1,8'h80);
+            step(0,16'h1000,NONE); // D0 low
+            step(1,16'h1600,NONE); // U0 sinking
+            step(2,16'hc1a5,NONE);
+            step(3,16'hc013,NONE); // RX = X
+            step(4,16'hc000,NONE); // TX = payload
+            cfg = i[8:0];
+            cfg_valid = 1;
+            step(5,16'hc0d0,NONE);
+            cfg = ~cfg;
+            cfg_valid = 0;
+            repeat (i) begin
+                step(6,16'h2000,NONE);
+                if ({dout,u_data,u_oe,result} !== {3'd0,8'h01,8'ha5})
+                    $fatal(1,"DLYREG changed state during hold %0d",i);
+            end
+            step(6,16'h2000,NONE);
+            if ({dout,u_data,u_oe,result} !== {3'd1,8'h01,8'ha5})
+                $fatal(1,"SEND did not issue after %0d clocks",i+1);
+            step(7,16'h0000,DONE);
+        end
+        launch(1,0);
+        step(0,16'h1602,NONE);
+        repeat (2) step(1,16'hc0d0,NONE); // Invalid, but still held by PIN.
+        step(1,16'hc0d0,ILLEGAL);
+        cfg_valid = 1;
+        cfg = 511;
+        launch(1,0); step(0,16'hc0cf,ILLEGAL);
+        launch(1,0); step(0,16'hc0d1,ILLEGAL);
+        launch(1,0);
+        step(0,16'h1600,NONE);
+        step(1,16'hc0d0,NONE);
+        clear = 1;
+        step(2,16'h0000,NONE);
+        clear = 0;
+        launch(1,0); step(0,16'h0000,DONE);
+
         // Fifteen 4096-tick delays plus 4095 ticks put HALT at 65536.
         launch(1,0);
         for (i=0; i<15; i=i+1) begin
@@ -212,6 +254,18 @@ module engine_tb;
         step(15,16'h6ffe,NONE);
         repeat (4094) tick(NONE);
         step(16,16'h0000,WATCHDOG);
+
+        // DLYREG starts at tick 65535. Even its first hold tick must lose
+        // to the unchanged whole-job watchdog.
+        launch(1,0);
+        for (i=0; i<15; i=i+1) begin
+            step(i[5:0],16'h6fff,NONE);
+            repeat (4095) tick(NONE);
+        end
+        step(15,16'h6ffd,NONE);
+        repeat (4093) tick(NONE);
+        step(16,16'hc0d0,NONE);
+        step(17,16'h0000,WATCHDOG);
         $display("engine unit checks passed (%0d ticks)",ticks);
         $finish;
     end

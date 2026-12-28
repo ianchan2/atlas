@@ -7,6 +7,8 @@ module engine_formal (
     input wire clk, clear, start,
     input wire [3:0] count,
     input wire [7:0] tx_head,
+    input wire [8:0] cfg,
+    input wire cfg_valid,
     input wire [15:0] instruction,
     input wire [6:0] pins, prev_pins
 );
@@ -41,6 +43,8 @@ module engine_formal (
             if ($past(launch)) begin
                 assert(busy && pc == 0 && result == 0);
                 assert(dout == 3'b001 && u_oe == 0 && u_data == 0);
+                if (!clear && instruction == 16'hc0d0)
+                    assert(fault == (cfg_valid ? 3'd0 : 3'd4));
             end
             if ($past(done || failed)) assert(parked && u_data == $past(u_data));
             if (!busy) assert(parked);
@@ -54,6 +58,9 @@ module engine_formal (
             cover($past(stage && result != 0) && done && u_oe[0]);
             cover(u_oe[0] && !$past(u_oe[0]) && u_data[0]);
             cover(u_oe[0] && instruction == 16'h1a00 && fault == 4);
+            cover($past(launch) && instruction == 16'hc0d0 && !cfg_valid && fault == 4);
+            cover($past(launch) && instruction == 16'hc0d0 && !clear &&
+                  cfg_valid && cfg == 511 && !failed);
         end
     end
 endmodule

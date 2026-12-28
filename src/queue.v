@@ -8,7 +8,7 @@ module proto_queue (
     input wire commit, push, pop,
     input wire [7:0] data,
     output wire [11:0] snapshot,
-    output wire start,
+    output wire start, permit,
     output wire [7:0] tx_head,
     input wire busy, stage, done,
     input wire [2:0] fault,
@@ -22,6 +22,9 @@ module proto_queue (
     reg stopped;
     wire failed = |fault;
     wire [3:0] space = 4'd8 - rx_used;
+    // A configuration commit never consumes or publishes queue data.
+    // Published RX bytes may remain while the next job is retimed.
+    assign permit = !clear && !busy && !stopped && tx_used == 0;
     assign start = !clear && !busy && !commit && !stopped &&
                    count != 0 && tx_used >= count && space >= count;
     assign tx_head = tx[tx_rd];
@@ -88,6 +91,7 @@ module proto_queue (
             if (failed) assume(busy);
         end
         if (history) begin
+            if (permit) assert(!start && !stopped && !busy && !clear && tx_used == 0);
             assert(tx_used <= 8 && rx_used <= 8);
             assert(tx_wr == tx_rd + tx_used[2:0]);
             assert(rx_wr == rx_rd + rx_used[2:0]);

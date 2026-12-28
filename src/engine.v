@@ -10,6 +10,8 @@ module proto_engine #(
     input  wire        clk, clear, start,
     input  wire [3:0]  count,
     input  wire [7:0]  tx_head,
+    input  wire [8:0]  cfg,
+    input  wire        cfg_valid,
     output reg  [5:0]  pc,
     input  wire [15:0] instruction,
     input  wire [6:0]  pins, prev_pins,
@@ -40,6 +42,7 @@ module proto_engine #(
     reg [3:0] bytes_left;
     wire last = bytes_left == 1;
     wire next_byte = instruction == 16'hc001;
+    wire dlyreg = instruction == 16'hc0d0;
     assign result = rx;
 
     // The current word stays at PC while polling. For timed actions, advance
@@ -59,6 +62,7 @@ module proto_engine #(
         case (op)
             PIN, SEND, TAKE, TEST: hold_ticks = {6'b0,imm};
             DELAY: hold_ticks = {2'b0,instruction[11:0]};
+            REG_OP: hold_ticks = dlyreg ? {5'b0,cfg} : 14'b0;
             MASK:  hold_ticks = {11'b0,instruction[2:0]};
             default: hold_ticks = 0;
         endcase
@@ -112,7 +116,7 @@ module proto_engine #(
             LOOP: invalid = target >= pc || (looping && loop_end != pc);
             CALL: invalid = called || pc == 63;
             RET: invalid = !called;
-            REG_OP: invalid = next_byte && last;
+            REG_OP: invalid = (next_byte && last) || (dlyreg && !cfg_valid);
             default: invalid = 0;
         endcase
     end
@@ -260,6 +264,19 @@ module proto_engine #(
             assert((od & pp) == 0);
             assert((od & u_data) == 0);
             assert((u_oe & ~(od | pp)) == 0);
+
+            // DLYREG grants one issue clock plus the sampled count. A later
+            // change of configuration cannot alter an in-flight hold.
+            if ($past(execute && dlyreg)) begin
+                assert($past(cfg_valid) && !polling && timer == {5'b0,$past(cfg)});
+                assert({overflow,pc} == {1'b0,$past(pc)} + 1'b1);
+                assert({tx,rx,x,payload,bytes_left} == $past({tx,rx,x,payload,bytes_left}));
+                assert({dout,u_data,u_oe} == $past({dout,u_data,u_oe}));
+            end
+            if ($past(busy && !clear && !polling && timer != 0 && !(&age))) begin
+                assert(busy && !polling && timer == $past(timer) - 1'b1);
+                assert(pc == $past(pc));
+            end
         end
     end
 `endif

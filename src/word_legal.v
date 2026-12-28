@@ -26,7 +26,8 @@ module word_legal (
             4'hC: begin
                 case (word[11:8])
                     4'h0: legal = word[7:1] == 7'd0 ||
-                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h14);
+                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h14) ||
+                                  word[7:0] == 8'hd0; // DLYREG
                     4'h1, 4'h2, 4'h3, 4'h4: legal = 1'b1;
                     default: legal = 1'b0;
                 endcase
