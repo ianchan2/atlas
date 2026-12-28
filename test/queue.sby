@@ -1,0 +1,19 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 8
+cover: mode cover
+cover: depth 22
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv queue.v
+prep -top proto_queue
+
+[files]
+src/queue.v
