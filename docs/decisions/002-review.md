@@ -1,5 +1,7 @@
 # Interface review before M1
 
+> Historical M0 proposal. See [the M2 decision](003-three-lanes.md) for the implemented design.
+
 **Draft for the owner.** These assignments are a concrete proposal for estimating pin cost. The checked-in [pinout](../../info.yaml) is the adder. The programmer contract can still change.
 
 | Proposed connection | Direction and purpose |

@@ -61,3 +61,11 @@ This replaces SPI with a simple bit stream. `SEND 2 0 21` encodes as `2414` and 
 4. Follow the [pin harness](../test/m2_pins.py) for resident push, pop and probe frames. A lane starts with enough TX bytes and free RX slots for its entire job. A fault can discard staged results after external effects. After reset or uncertain session continuity, reconcile with the peer before replaying a write.
 
 The I²C example assumes ideal pull-ups and stable ACKs. A timeout can release the lines without a valid STOP. Board timing and safe recovery need separate verification.
+
+## Scheduling limits
+
+The [host codec](host.md) protects one outstanding request across all lanes. A result with fault set uses code 1 for WAIT or CAP timeout, 2 for failed TEST, 3 for the job watchdog and 4 for an illegal instruction or state. Faults block new jobs on that lane. Reset clears **all** lanes and requires another verified load. The host must decide how to reconcile any peer state.
+
+The raw U input seen at tick n is from n−3. A registered change made by this lane at tick n cannot reach the pad receiver before the next rising edge. With ideal feedback, allow **at least four clocks** to test the new level, as shown in the [paired pass and fault](../test/feedback.py). A real board can take longer. Input history continues across jobs, so a fresh job can see levels produced by the previous one.
+
+The [SPI walkthrough](decisions/003-three-lanes.md) covers timing and the [pin tests](../test/README.md) include the other three SPI modes, UART RX programs and two I²C timing variants. The default write is a digital reference. Use the longer Fast-mode delays when studying finite pull-up and fall times. Neither image is cleared for physical operation.

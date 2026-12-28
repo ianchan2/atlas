@@ -1,17 +1,42 @@
-# What has been checked
+# Verification record
 
-M0 checks the **template adder only**. This records the local Mac ARM64 run on 26 December 2026 CT. No prior cloud result is counted. The actual pin implementation is in [project.v](../src/project.v).
+## M2 programmable RTL
 
-| Check | Result and limit |
+Local Mac ARM64, seed 20270118, three 64×16 lanes, A626 profile. [Test index](../test/README.md) · [RTL](../src/project.v) · [Programs](programming.md) · [Host](host.md).
+
+| Check | Observation and scope |
 |---|---|
-| Unedited upstream snapshot | Git tree `71c2ca7d9309b921cad49cdffcd686d0f928d765`. In `test/`, `make -B` and `python -m cocotb_tools.check_results results.xml` passed 1/1. |
-| Configured 8×4 checkout | `make docs` passed Tiny Tapeout's metadata and datasheet content checker. No PDF build. |
-| `make stock` and `make test` | 1/1 and 2/2 respectively. The second run includes the same stock test. Seed 20270118. The added comparison checked 7 fixed + 256 seeded byte pairs on all three output buses. |
-| `make lint` and `make formal` | Verilator passed. SymbiYosys with Z3 passed base case and induction, depth 1. No input assumptions. Sum modulo 256, zero bidirectional data and zero enables for every binary combination. No sequential or metastability claim. |
-| Deliberate fault in an isolated copy | Replacing `assign uio_oe = 0;` with `assign uio_oe = 8'h01;` escaped stock. The pin comparison failed at (0, 0), observing (0, 0, 1) instead of zeros. Formal failed on the enable assertion at step 0. The control copy passed all three. |
-| Empty test selection | `make test COCOTB_TEST_FILTER=does_not_exist` failed as intended. XML with zero failures can still omit required tests. |
-| `make sweep` | Reproduces the [abstract timing comparison](decisions/001-engines.md). No emulator RTL is involved. |
-| Physical and hosted checks | `make physical-check` stopped on missing Docker. GDS, precheck, gate simulation, STA, FPGA build and hosted Actions have no result here. |
+| TT metadata, Verilator lint and generic Yosys synthesis | Passed locally. 8×4 tiles, 60 MHz metadata and a 16.666 ns target. No routed timing result. |
+| ISA and host tools | Four assembler tests and six host tests. All 65,536 words compared against RTL encoding legality. 27,113 pass before runtime or lane restrictions. All 24,672 single-bit mutations of canonical commands were rejected by the codec. |
+| Engine, link and queue unit tests | Engine ran 82,154 clocks. Checked malformed boot, delayed responses, queue wrap, staged visibility, concurrent grants, faults and reset. |
+| Seven required RTL pin tests | Passed, including a full serial boot with verified readback. `make stock` runs the first of these again. No internal state is forced. |
+| RTL concurrency sweep | One boot, six payload patterns, two SPI speeds, host spacing of 180 or 230 ticks and 0–3 extra ticks on the first I²C ACK. All 240 replies matched in order. Three active intervals overlapped by 2,709–2,762 clocks. |
+| Engine safety | Z3 k-induction, depth 8, lane C mask. Assume first-edge clear. Instructions, pin samples and queue inputs can subsequently vary freely. Proves event exclusivity, reset and parking, no unowned outputs, open-drain data low and stable data on rising enables. Covers reached at steps 4, 5 and 6. |
+| Queue safety | Z3 k-induction, depth 8. Assumes initially clear, stable legal job size, proper engine reservation and single-host grant discipline. Proves capacity and pointer relationships, staged invisibility and fault stop. Depth-22 covers reached fault with a granted push at step 8 and full RX with queued input at step 16. Neither proof establishes end-to-end correctness. |
+
+### Timing and failure examples
+
+- The [concurrent run](../test/test.py) starts UART, I²C and SPI at ticks 1,429, 1,609 and 1,789 from the first resident select. HALT occurs at 6,659, 4,639 and 5,682. The receiver samples every SPI bit even while the other two lanes are active. The 29-word A program switches speed between jobs without reloading.
+- SPI controller modes 0–3 each use one program supporting two rates. For modes 2 and 3, SCK parks low 12 ticks after deselection. UART TX uses 521 ticks per bit. Separately armed UART RX works with the 115,200 and 9,600 baud fixtures. The slowest late-start example halts at tick 65,520, only 16 ticks before the watchdog. Continuous UART reception remains open.
+- The [readback regression](../test/feedback.py) corrects an early model that made a registered U change visible one clock too soon. A three-tick hold produces fault 2. A four-tick hold succeeds. The concurrent I²C bit period is 151 clocks or 397.351 kHz at the target. The two guarded programs give 99.834 and 375.000 kHz. Standard mode returns 1 for either NACK. Only ideal digital feedback was used here.
+- Timing at real voltage thresholds remains open. An illustrative 180 ns SCL fall and 20 ns SDA fall measured from 70% to 30% on linear ramps can defeat the 15-tick data delay. SCL reaches 30% after 315 ns while SDA crosses 70% at 250 + 15 = 265 ns. That leaves a 50 ns hold deficit. The 24-tick Fast delay avoids this example. Measure board pull-ups, slopes, setup, sample uncertainty and release before any bus claim.
+- A late illegal word after NEXT yields one fault without leaking staged data. A stalled SCL may leave the external transfer incomplete. Even parity catches a single bit. Two changed command bits can turn 0x55 into 0x56 and still pass. The [lost receipt test](../test/receipts.py) recovers an admitted push in a known live session. Reset destroys that evidence. Treat a lost session as unknown.
+
+### CMOS5L area and functional mapping
+
+Use the CMOS5L typical 1.20 V, 25 °C Liberty and matching standard-cell LEF from PDK revision `e73adb4045731ddec21634146d536380057f6a26`. The local files have SHA-256 hashes `34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad` and `c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219` respectively. The mapped simulation also needs a working C++ compiler.
+
+```sh
+make area LIBERTY="$LIBERTY"
+python3 -B tools/area.py "$LEF" "${TT_DIR:-tt}/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def"
+make mapped-test LIBERTY="$LIBERTY"
+```
+
+The flattened Yosys/ABC map contains 20,163 cells including 4,034 flip-flops, 4,034 high ties and 61 low ties. Liberty totals 374,330.7162 µm². LEF counts 206,315 of 665,880 gross sites, or 374,337.9360 µm² and 30.984%. Our early screen assumes 90% usable with 50% of that available to these cells. This leaves 93,331 sites to the assumed cap. Real row cuts, placement, buffers, clock tree, fanout repair, routing, setup and hold remain unmeasured.
+
+All seven required pin tests passed on the same mapped netlist in Verilator, six in one run and the lost-receipt case separately. The next `make mapped-test` run groups all seven. An earlier Icarus mapped run passed the concurrent smoke and was stopped for runtime during the second case. Its interrupted XML is excluded. The 24-schedule sweep ran on RTL only.
+
+The mapped test uses Verilator and Liberty-derived digital cell functions. It is two-state and zero-delay. The official flow, its PDK models and four-state gate replay remain separate requirements.
 
 ## Reproduce the local checks
 
@@ -58,4 +83,6 @@ Return to the simulation environment in the same shell for `make gate`. Match th
 
 ## AI and review record
 
-AI agents researched primary sources, prepared the build wrapper, tests, assertions, timing experiment and documentation. A separate agent reran the control and injected the enable fault. The adder and original test are upstream examples. Human architecture and implementation review are pending. At each milestone record generated work, independent checks, issues, human sign-off and remaining gaps here.
+The owner selected three lanes and approved starting RTL after architecture review. AI agents authored the RTL, assembler, host reference, tests, proofs, analysis and documentation. Separate workers checked pin traces and found the self-read discrepancy. The integrator added the regression and reran the combined checks. Code review, physical sign-off, a blind protocol challenge and authorization to publish or submit remain outstanding.
+
+The [template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb) adder, its original verification report and a deliberately injected enable failure are preserved in the project at commit `d527d66`. They are excluded from M2 evidence.

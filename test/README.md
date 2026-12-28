@@ -1,15 +1,29 @@
-# Baseline verification
+# Replaying the chip
 
-Run from the repository root with the [pinned tools](../docs/verification.md). The root Makefile forces a rebuild and checks XML for failures and missing or skipped baseline cases. The Tiny Tapeout gate action enters this directory directly and runs both test modules with its own XML checker.
+Run from the repository root with the [pinned tools](../docs/verification.md). All cocotb tests enter through the Tiny Tapeout pins. The bench drives during the low clock phase and checks settled outputs at the falling edge. The nominal 60 MHz simulation clock has a 16,666 ps period. Timing tables use whole ticks.
 
-| Command | Scope |
+| Command | Coverage |
 |---|---|
-| `make stock` | Original example in `test.py`, 20 + 30 = 50 after the reset stimulus. |
-| `make test` | Stock plus `compare.py`. Compare the three output buses against `tools/model.py` for the CSV and seeded input pairs. |
-| `make formal` | Three combinational properties, including bidirectional output enables held low. |
-| `make lint` | Verilator with all warnings enabled except the template filename convention. |
-| `make gate` | Same tests on the fresh unpowered IHP netlist with PDK cell models. Requires a local GDS build and `PDK_ROOT`. |
+| `make stock` | Fast smoke. Assemble the three programs, compare them with hand-written words, load them over the wire and run them together. Includes the in-place SPI speed switch. |
+| `make test` | All seven cases below with seed 20270118. The root runner also checks the XML for missing cases. |
+| `make concurrency` | One RTL boot and [24 successive schedules](concurrency.py). Independently decode MOSI, UART TX and the resolved I²C bus. |
+| `make toolchain` | Program and image comparisons, label and operand checks, command encoding, replies, stale cache and recovery decisions. |
+| `make unit` | Test engine, loader, queue and compare all 65,536 hardware decoder outcomes against software. |
+| `make formal` | Run the SymbiYosys proofs and witness checks described in [verification](../docs/verification.md). |
+| `make check` | Lint, unit, toolchain, formal, pin tests, concurrency sweep and generic Yosys synthesis. |
+| `make mapped-test LIBERTY=/path/to/typ.lib` | Rebuild the pre-route CMOS5L map and run the pin tests in Verilator with Liberty-derived functions. |
+| `make gate` | Use the same pin suite on a fresh unpowered IHP netlist with actual PDK cell models. Requires a local GDS build and `PDK_ROOT`. |
 
-Use `make test COCOTB_RANDOM_SEED=20270118` to replay the default. Inspect `test/results.xml` and `test/tb.fst` before rerunning. View with `cd test && gtkwave tb.fst tb.gtkw`. Reduce any mismatch to inputs, expected and observed buses, revision, seed and command. Preserve that vector in the source tree.
+## Where to start debugging
 
-Replace all adder-specific checks when the reviewed programmable design lands. Test through the external host interface and use independent protocol monitors. Never initialize production state by forcing internal registers.
+| File | Failure it can expose |
+|---|---|
+| [test.py](test.py) | Concurrent SPI, UART TX and I²C activity. Early visibility of an eight-byte result, or SPI retiming after entry. |
+| [compare.py](compare.py) | Partial reset, wrong final complement despite GO, parity error, probe, NACK, stuck SCL, post-NEXT trap and loss of enable while driving. |
+| [spi_modes.py](spi_modes.py) | Wrong SPI controller phase, polarity, delayed input age or misplaced CS around one-byte transfers. |
+| [i2c_rates.py](i2c_rates.py) | Wrong SCL width, ACK or gap between queued writes. Guards are program delays. |
+| [uart_rx.py](uart_rx.py) | Incorrect byte, stop level or timeout at 115,200 or 9,600 baud. One armed byte per job. |
+| [feedback.py](feedback.py) | Sampling a lane's own output one clock too early, or accepting a stale level as an edge. |
+| [receipts.py](receipts.py) | Lost receipt of a successful SPI request. Recover via the same-session probe and pop exactly one byte. |
+
+The [hand schedules](m2_examples.py) predict observable transitions independently of instruction decode. The [wire harness](m2_pins.py) checks the board pins on every tick and never seeds internal registers. Its ideal bidirectional peers only pull low. Push-pull mode is checked at engine level. Inspect `test/results.xml` and `test/tb.fst` before a rerun. Use `cd test && gtkwave tb.fst tb.gtkw` for the RTL waveform. Preserve the input bytes, clock, raw pin changes and expected and observed edges for any mismatch.

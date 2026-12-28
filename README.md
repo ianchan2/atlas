@@ -1,48 +1,51 @@
 # Programmable protocol emulator
 
-Can someone implement a new wire protocol after the silicon is fixed, using only the programmer guide and host tools? That is the experiment behind this entry for the [Jane Street ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
+The goal for the [Jane Street ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) is to implement a new wire protocol after fabrication using only a programmer guide and host tools. This revision has **three programmable lanes in RTL**. The [blind test](GOAL.md) will put that goal to an independent author after a freeze.
 
-**Current hardware is the bring-up adder.** It checks the Tiny Tapeout interface on an 8×4 IHP CMOS5L project. No protocol engine has been implemented. The [milestones](GOAL.md) define when that changes.
+## Follow a byte
 
-## Run the baseline
-
-With the [toolchain set up](docs/verification.md#reproduce-the-local-checks), run from the repository root.
-
-```sh
-make stock       # original example, one test
-make check       # lint, two RTL tests, formal, scheduling sweep
-make docs        # separate pinned tt-support-tools checkout
-```
-
-The adder maps A and B to the low byte of A + B. [Pin assignments](info.yaml) and the [datasheet](docs/info.md) describe this revision only. [Results and limits](docs/verification.md) include a deliberately injected fault the example missed.
-
-## Proposed experiment for review
+The host loads all three programs through four pins. It then sends payload bytes and collects results. Each lane owns its program memory, instruction timing and pins. A slow peer stalls only its own lane. A program can change what it transmits based on a sampled bit without returning to the host.
 
 ```text
-programs -> assembler + timing listing -> host -> halted loader + readback
-                                                       |
-                                      +----------------+----------------+
-                                      v                                 v
-                                32 x 16 store A                   32 x 16 store B
-                                      |                                 |
-pins -> input synchronizers ----> lane A                            lane B <--- synchronized pins
-                                      |                                 |
-                                      +------ fixed pin ownership ------+
-                                                       |
-                                          registered data and enables
-                                                       v
-                                                    I/O pins
+      STB / DIN / CS_n                    DOUT
+             |                              ^
+             v                              |
+     +--- verified loader and shared host link ---+
+     |                   |                        |
+    A queue             B queue                 C queue
+     |                   |                        |
+    A engine            B engine                C engine
+     |                   |                        |
+    ui3–4               ui5–6                   ui7
+    uo1–3               uo4–5                   uo6
+    uio0–3              uio4–5                  uio6–7
+
+   Inside one lane
+   8-byte TX queue -> payload -> TX shift -> pin data and enables
+                         |                       ^
+   64 x 16 program -> PC, decoder, timer, loop, X |
+                         ^                       |
+   synchronized pins -> compare / capture -> RX shift -> 8 result slots
 ```
 
-Each lane would keep its own position and timing while its peer waits. Compare that with one engine alternating two fixed slots. Both candidates must run the same programs and use the same pin checks. The [decision record](docs/decisions/001-engines.md) quantifies the timing and storage tradeoffs. Review the [proposed interface](docs/decisions/002-review.md) before choosing an encoding or writing the controller.
+The [default image](tools/programs.py) runs eight bytes of SPI on A, one UART transmit byte on B and an I²C write on C. Set ui4 before an A job to choose the SPI rate. The same program supports both 1 MHz and 500 kHz at the 60 MHz design target. Every job must have all input bytes and room for every result before starting. HALT publishes its results together. A fault cannot undo wire activity.
 
-## Repository map
+## Try it
 
-- [GOAL.md](GOAL.md) tracks milestones and approvals. [Requirements](docs/requirements.md) separate judging criteria from our engineering targets.
-- [AGENTS.md](AGENTS.md) defines task boundaries, test evidence and merge ownership.
-- [src](src/) contains production RTL and the flow configuration. [test](test/) contains the bench, vectors and formal harness. [tools](tools/) contains the baseline model and timing study. The assembler and loader belong here in M1.
-- [.github/workflows](.github/workflows/) contains manual test, documentation, FPGA and GDS jobs. No automatic runs or Pages deployment.
+With the [local tools](docs/verification.md#reproduce-the-local-checks) on PATH, run from this directory.
+
+```sh
+python3 -B -m tools.programs    # list addresses, instruction words and source
+make stock                      # quick boot and concurrent transfer
+make check                      # lint, unit tests, tools, proofs, pin tests, synthesis
+make docs                       # needs pinned TT support tools
+```
+
+- [Programmer guide](docs/programming.md) and [host reference](docs/host.md) describe the ISA, pin map, image, transactions and error handling.
+- [Architecture decision](docs/decisions/003-three-lanes.md) follows one SPI byte clock by clock. [Pin assignments](info.yaml) give the physical connections.
+- [Test guide](test/README.md) and [verification record](docs/verification.md) give commands and limits. The 8×4 IHP CMOS5L design still needs physical implementation, timing checks and gate replay.
+- [Milestones](GOAL.md), [review workflow](AGENTS.md) and [requirements](docs/requirements.md) track release decisions. [Workflows](.github/workflows/) require manual dispatch.
 
 ## Provenance
 
-Imported the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb) from main at `3b87b05b738e62103995470f655c4d218d6407fb`. Kept the [Apache-2.0 license](LICENSE), stock arithmetic, test and physical configuration. Renamed the top, filled in metadata, added checks, pinned workflow inputs and omitted optional editor and container setup. This is an independent competition project.
+We started from [Tiny Tapeout's IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/3b87b05b738e62103995470f655c4d218d6407fb) at `3b87b05b738e62103995470f655c4d218d6407fb` under [Apache-2.0](LICENSE). The template interface, fabrication configuration and workflow layout remain. Project-specific changes include the top module, 8×4 geometry, 60 MHz target, pinned manual workflows and the programmable design and tests. The original adder bring-up is preserved at `d527d66`.

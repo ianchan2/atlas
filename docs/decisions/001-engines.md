@@ -1,5 +1,7 @@
 # Which engine should we test first?
 
+> Historical M0 proposal. See [the M2 decision](003-three-lanes.md) for the implemented design.
+
 **Proposed experiment, pending human review.** Try two small sequencers with independent instruction stores. Compare a fixed two-slot datapath using the same programs. The value to demonstrate is a timing prediction shipped with each program, then checked against external pin traces even while the other lane stalls. No engine, ISA, pin assignment or operating frequency has been selected.
 
 ## Decision matrix
