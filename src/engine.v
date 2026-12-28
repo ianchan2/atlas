@@ -250,5 +250,18 @@ module proto_engine #(
             endcase
         end
     end
+`ifdef FORMAL
+    // Induction needs the reachable relation between the drive mode and
+    // the data latch. A released PP1 preset can retain high data in Z.
+    reg checked_edge = 0;
+    always @(posedge clk) begin
+        checked_edge <= 1;
+        if (checked_edge) begin
+            assert((od & pp) == 0);
+            assert((od & u_data) == 0);
+            assert((u_oe & ~(od | pp)) == 0);
+        end
+    end
+`endif
 endmodule
 `default_nettype wire

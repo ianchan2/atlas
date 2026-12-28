@@ -42,6 +42,8 @@ toolchain:
 
 formal:
 	mkdir -p build
+	$(CAD_BIN)sby -f -d build/engine_prove test/engine.sby prove
+	$(CAD_BIN)sby -f -d build/engine_cover test/engine.sby cover
 	$(CAD_BIN)sby -f -d build/queue_prove test/queue.sby prove
 	$(CAD_BIN)sby -f -d build/queue_cover test/queue.sby cover
 

@@ -23,12 +23,10 @@ module engine_formal (
     wire failed = fault != 0;
     wire parked = !busy && dout == 3'b001 && u_oe == 0;
     reg history = 0;
-    reg [4:0] recent_launch = 0;
 
     always @(posedge clk) begin
         if (!history) assume(clear);
         history <= 1;
-        recent_launch <= {recent_launch[3:0], launch};
 
         // Events are sampled by the queue on this edge.
         assert(!(stage && done));
@@ -48,15 +46,13 @@ module engine_formal (
             if (!busy) assert(parked);
             assert(dout[2:1] == 0 && u_data[3:2] == 0 && u_oe[3:2] == 0);
 
-            // A rising OE must not coincide with a data transition. This
-            // check covers the first four issue clocks of every job only.
-            if (|recent_launch[4:1])
-                assert((u_oe & ~$past(u_oe) & (u_data ^ $past(u_data))) == 0);
+            // Every disabled-to-enabled transition preserves the preset.
+            assert((u_oe & ~$past(u_oe) & (u_data ^ $past(u_data))) == 0);
 
             // Exercise actual transfer, push-pull enable and a fault while
             // driving. Selector 5 names U2, outside lane C's ownership.
             cover($past(stage && result != 0) && done && u_oe[0]);
-            cover((|recent_launch[4:1]) && u_oe[0] && !$past(u_oe[0]) && u_data[0]);
+            cover(u_oe[0] && !$past(u_oe[0]) && u_data[0]);
             cover(u_oe[0] && instruction == 16'h1a00 && fault == 4);
         end
     end
