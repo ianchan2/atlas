@@ -40,11 +40,18 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [additional programs](protocols.md) run against the same wrapper. The first ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
+The [19 additional experiments](protocols.md) use the same frozen wrapper and routed netlist. The [iBus](challenge.md) and [FSI](../examples/extensions/fsi/README.md) programmers made predictions before their first wrapper runs. The four latest experiments add 1,752,240 clocks per model. Each replay regenerates the complete host stimulus, checks both capture hashes and runs its pin decoder.
 
-The [I²C page](../examples/extensions/eeprom/README.md) adds 405,729 clocks and the [USB retry test](../examples/extensions/usb_retry/README.md) adds 406,417. The [concurrent read](../examples/extensions/live_memory/README.md) adds 293,882 and [fault recovery](../examples/extensions/recovery/README.md) adds 438,868. The [UART to Joybus change](../examples/extensions/switch/README.md) adds 568,544. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.
+For one boundary, try `python3 -IB examples/extensions/run.py stress`. At tick 457,657 a timeout releases the I²C wire as the UART starts a reply. The [seeded schedule](../examples/extensions/stress/README.md) checks 23 bus windows and 29 UART attempts. An independent challenge to the USB checker exposed a blind spot. The decoder accepted a flipped leading zero at tick 197,118 because the host parser consumes only the last 15 bits. The [runner](../examples/extensions/run.py) now checks all three prefix bits on ordinary frames.
 
 Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see [the runner](../examples/extensions/README.md). For the whole set see below.
+
+## Try to break an invariant
+
+Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/run.py` with Icarus Verilog. Neither uses the PDK.
+
+- [Module safety](../test/formal/README.md) covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.
+- [Directed mutations](../test/mutation/README.md) change one RTL operator at a time. The four pristine benches passed 166 checks. All 13 selected edits failed at the intended assertion. No compile or runtime failure earned credit. This tests specific contracts, without estimating overall mutation coverage.
 
 ## Between samples
 
@@ -58,16 +65,16 @@ Run `python3 -IB timed/check.py` to inspect the saved events. The model uses pre
 |---|---:|---|
 | 13 core and port tests | 6,243,803 | `ci/pins.py` |
 | Cold reload | 593,676 | `ci/pins.py` |
-| 15 additional programs | 7,998,694 | `ci/pins.py` |
+| 19 additional programs | 9,750,934 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
 | Set 3 | 7,301,036 | `simulate.py collection` |
 | Set 4 | 4,594,523 | `simulate.py set4` |
-| Total | **71,130,995** | One count per matched pair |
+| Total | **72,883,235** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 66,301,010 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 29 cases without running them.
+The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 68,053,250 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 33 cases without running them.
 
 ## A limit worth reproducing
 

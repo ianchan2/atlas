@@ -15,7 +15,9 @@ Set PDK_ROOT to the directory containing ihp-sg13cmos5l and ICARUS_BIN to the di
 
 The receipt includes the netlist SHA256 and separate full-trace hashes. Replays check both the successful replies and refusals. Pin predictions, fresh simulations and software-only sweeps are different kinds of evidence. All simulations here use zero-delay digital models. They give no measured board frequency, external timing margin or PHY qualification.
 
-## Programs and limits
+The [experiment index](../../docs/protocols.md) lists all 19 programs. Check the entire set with `python3 -IB ci/verify.py --replay` in a clean checkout. The runner checks ordinary host reply prefixes on UO0 as well as clocks, capture digests and case decisions.
+
+## Original eight programs
 
 | Folder | Clocks per model | Role exercised |
 |---|---:|---|
@@ -34,6 +36,6 @@ Every example uses the same frozen wrapper, assembler and host tools. The new so
 
 The eight traces contain 4,564,026 clocks per model, including boot, peer activity and result checks. The initial mixed run missed the expected MDIO edge at tick 212857. Removing one redundant delay on F corrected that edge with the same observer and peer schedule. The I²C target needed a firmware correction at ACK turnaround and a checker repair. Its [notes](i2c_target/README.md) describe both. The [blind assignment](ibus/README.md) retains its original program, first inputs and predictions.
 
-Run the following from the root to verify all files, including the original decisions and paired simulation logs.
+Run the following from the root to verify the original group, including the original decisions and paired simulation logs.
 
     shasum -a 256 -c examples/extensions/SHA256SUMS

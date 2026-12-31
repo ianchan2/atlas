@@ -8,6 +8,10 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
+| [Ethernet clock recovery](../examples/extensions/ether_sync/README.md) | Reverse drift halfway through a request. Recover the frame and return the right address. Flip one FCS bit to suppress the reply. | Sliced Manchester with carrier, serial data out, restricted ARP. |
+| [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Lose the status ACK and damage its retry. The address changes only on the third ACK. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
+| [Blind FSI relay](../examples/extensions/fsi/README.md) | Change the four-bit tag. Both edges of the clock carry reply data. | Established link, ping only. |
+| [Competing deadlines](../examples/extensions/stress/README.md) | Move an I²C edge one tick. The same byte can commit or time out while a UART shares the deadline. | Seeded schedule, ideal pull-ups. |
 | [Six at once](experiment.md) | Break a UART stop bit or change a command in a live SPI transfer. Only the addressed lane changes its reply. | Scheduled peers and distinct pins. |
 | [iBus sensor](challenge.md) | Crossing a checksum carry changes three reply bytes. A bad poll gets no drive. | One synthetic temperature sensor. |
 | [PS/2 keyboard](../examples/extensions/ps2_host/README.md) | Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend. | One command or reply byte per job. The host sequences retries. |
@@ -44,8 +48,10 @@ The cassette receiver has no separate clock wire. A zero takes one long cycle an
 
 At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for this program. The simulation compresses both the input and the program in time. It tests their ratios. The [boundary cases](../examples/extensions/fsk_rx/capture/decision.txt) include an edge delayed by 16 ticks that passes and one delayed by 17 that fails on this input.
 
-## A useful distinction
+## When a fixed sampler loses the frame
 
-The USB descriptor demonstration recognizes a specific exchange. It cannot enumerate an arbitrary device. The Ethernet example computes a reply for a family of requesters. It can still miss a correctly formed frame if the peer is early. Neither experiment includes a physical transceiver.
+Compare rows 7 and 8 in the [Ethernet pin log](../examples/extensions/ether_sync/capture/decision.txt). Both inputs last 5,184 clocks and carry the same address. Their midpoints move in opposite directions by about three bits before the rates reverse. Even choosing the best of nine fixed phases and either polarity gives 247 and 251 wrong bits. B follows transitions. E restores byte order. C and D check and build the restricted ARP reply. A transmits. F keeps pulsing through both requests.
 
-The [first eight records](../examples/extensions/README.md) and the two receivers together contain 5,885,254 clocks in each simulation model. Five additional experiments cover page writes, USB retries, event overflow, a concurrent read and live protocol replacement. Use the [trace viewer](inspection.md) to inspect the waveforms or [verification guide](verification.md) to check the outputs. The [catalogue](catalogue.md) separately lists individual frames, device transactions and smaller pieces of protocols.
+The [USB status retry](../examples/extensions/usb_ep0/capture/decision.txt) tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.
+
+[Inspect the waves](inspection.md) · [Verify the results](verification.md) · [Smaller protocol examples](catalogue.md)

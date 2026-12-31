@@ -10,7 +10,7 @@ here=Path(__file__).resolve().parent
 tree=[('Start here',[('intro','The experiment'),('experiment','Six at once'),('challenge','A new protocol'),('guide','How it works')]),
     ('Firmware',[('first-program','First program'),('peripherals','Serial ports'),('protocols','More protocols'),('usb','A USB token'),('catalogue','Examples')]),
     ('Reference',[('lanes','Programming'),('isa','Instruction set'),('host','Driving the chip')]),
-    ('Evidence',[('verification','Verification'),('inspection','View the traces'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development')])]
+    ('Evidence',[('verification','Verification'),('inspection','View the traces'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development'),('credits','Credits')])]
 def file(i):
     if i == 'first-program': return root/'docs/pulse.md'
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')

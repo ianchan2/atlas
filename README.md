@@ -1,70 +1,46 @@
 # Atlas
 
-On clock **214342**, six pins change. With routed delays, the first and last changes fall 1,161 ps apart. One sends a UART start bit. One releases an I²C clock. Another carries the first bit of a reply that depends on the SPI command we just received.
+Atlas is a six-lane programmable I/O engine for Tiny Tapeout. The host can replace one lane’s 256-word program while the other five run.
 
-What happens if we break the UART request?
+**[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip)**, extract it and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
 
-![Three eight-microsecond windows from the same gate simulation. A bad stop bit removes B’s edge. A new command removes A’s edge.](docs/simultaneous.svg)
+If the UART sees a bad stop bit, do the other five lanes still switch on time?
 
-Read down the middle of each window. In the second window the UART lane stays silent. Its five neighbors keep their deadlines. The host reads the fault and clears the stopped lane. In the last window we restore the UART input and change one SPI bit instead.
+We scheduled six pin changes for tick **214342** in a 90 MHz gate simulation. We kept the programs fixed and changed one input at a time.
 
-Atlas is a programmable I/O engine for Tiny Tapeout. Six lanes each have 256 instruction words, their own queues and a direct path to the pins. The host can replace one program while the others run. All three windows above use **the same program image**.
+![At the center of each window, all six pins change, then all except B, then all except A.](docs/simultaneous.svg)
 
-## Try it
+## Follow one edge in 90 seconds
 
-Run the experiment from the repository root with Python 3.10 or newer. It uses only the standard library.
+Open [the pin viewer](Atlas.html#signals). Choose each trial below from **Capture** under **Six lanes**. Press **−1** then **+1** to cross the marker.
+
+| Capture | Tick | What changes at the marker |
+|---|---:|---|
+| Six edges | 214342 | All six rows change. B starts a UART reply by pulling PAD4 low. |
+| A bad stop bit | 237686 | PAD4 stays high. The other five rows still change. |
+| Change one bit | 261606 | B replies again. A new SPI command changes the first reply bit, so UO1 stays high. |
+
+In each altered trial, the other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
+
+## Check a result
+
+Run from the project root with Python 3.10+ and its standard library.
 
 ```sh
 python3 -IB examples/extensions/run.py mixed
 ```
 
-This checks 360,000 saved clocks. Find `windows` in the output. The lanes that change at the center of each window are `ABCDEF`, `ACDEF` and `BCDEF` in the first three trials.
+Expect `mixed saved 360000`. Under `windows`, check `lanes` for `control` (`ABCDEF`), `bad_stop` (`ACDEF`) and `one_bit` (`BCDEF`).
 
-## Change what one wire means
+Now try `python3 -IB examples/extensions/run.py switch`. A damaged replacement leaves B speaking UART. Install 31 instructions and the same wire answers a Joybus request. Roll back without rebooting. [Check all five neighbors](examples/extensions/switch/README.md) while the host changes B.
 
-Run `python3 -IB examples/extensions/run.py switch`. B answers a UART byte on UIO4. Damage a load and it still speaks UART. Install 31 different instructions and the same pin becomes a bidirectional Joybus ID line. Roll back the change and the UART reply returns without rebooting.
+## Where to look next
 
-[Compare each host operation with an idle control](examples/extensions/switch/README.md). During each 32,928-clock comparison, five other lanes handle SPI, I²C, quadrature, Manchester and MDIO. Their pin data and enables match on every sampled clock. In the final transfer a single management frame rolls back B while all five lanes change pins.
+- [Write your first program](docs/pulse.md) or follow [a signal through a lane](docs/guide.md).
+- [Change the receive clock](examples/extensions/ether_sync/README.md), [lose two USB acknowledgements](examples/extensions/usb_ep0/README.md) or [try a blind programming exercise](examples/extensions/fsi/README.md).
+- [Browse the catalogue](docs/catalogue.md) and [compare full exchanges](docs/protocols.md).
+- [Verify a claim](docs/verification.md), inspect [physical results](docs/physical.md) or [repeat the layout work](docs/hardening.md).
 
-## Read memory during an update
+In the [routed delay model](timed/README.md), the six edges at tick 214342 span 1,161 ps. The 90 MHz timing result comes from extracted static analysis. All experiments are digital. No fabricated chip was tested.
 
-Write two bytes, then delay STOP on a different write until the target times out. While the host transfers a new UART program to B, ask F to read the page with a repeated START.
-
-```sh
-python3 -IB examples/extensions/run.py live_memory
-```
-
-![Lane F returns AD 36 both with the host quiet and during B's program change. The 512-byte echo overlaps both data bytes and STOP.](docs/live.svg)
-
-Both traces show SDA on the same time scale. The green bytes come from F. The host bar applies to the live read only.
-
-F returns the old page, `AD 36`. During all 32,928 clocks of the update the other pins, including every bidirectional enable, match a quiet-host run. A, C, D and E each send 16 pulses. B sends `53` before the update and `AC` afterwards for the same request. See [the clock-by-clock comparison](examples/extensions/live_memory/README.md) and [what happens when the host cannot keep up](examples/extensions/recovery/README.md).
-
-## Change the program
-
-Give lane F a byte. It sends the byte back. What if we replace one instruction while the other lanes are busy?
-
-```sh
-python3 -IB replay.py
-```
-
-This assembles both versions, checks the recorded gate output against the RTL capture digest and compares all five unaffected lanes.
-
-```text
-Loaded two images. Checked 325,966 sampled clocks.
-F returned 0x96 before the change and 0x69 after it.
-A-E matched the control for 41,000 clocks, including 32,922 during the update.
-Rejected 5 deliberate errors.
-```
-
-Open [Atlas.html](Atlas.html#interactive) locally after extracting the repository. **Interactive** lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the `guide` folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.
-
-## Read on
-
-- [Six at once](docs/experiment.md) follows the experiment above, including a memory readback during a program change.
-- [A new protocol](docs/challenge.md) asks how far a programmer can get with the chip frozen.
-- [How it works](docs/guide.md) follows an edge into the machine. [Write your first program](docs/pulse.md) or [browse the examples](docs/catalogue.md).
-- [More protocols](docs/protocols.md) covers arbitration, a USB descriptor read and a four-lane Ethernet reply.
-- [Verification](docs/verification.md), [physical results](docs/physical.md), [design history](docs/history.md) and [AI disclosure](docs/method.md) describe the evidence and its limits.
-
-The [routed propagation experiment](timed/README.md) resolves six changes on clock 214342 over 1,161 ps. The captures come from digital simulation. The 90 MHz timing result comes from the routed design. No fabricated chip has been measured.
+[Design history](docs/history.md) · [AI disclosure](docs/method.md) · [Credits](docs/credits.md) · [Notice](NOTICE) · [License](LICENSE)

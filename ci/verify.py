@@ -1,6 +1,7 @@
 """Check a clean Atlas release. Python 3.10+, standard library only."""
 import argparse
 import hashlib
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -135,6 +136,11 @@ def main():
         parser.error('choose manifest or verification, and supply --kit with --bin')
     before = snapshot()
     evidence(before)
+    notice = (ROOT/'NOTICE').read_text()
+    need(notice in (ROOT/'docs/credits.md').read_text(), 'detached notice mismatch')
+    guide = unescape((ROOT/'Atlas.html').read_text())
+    need(notice in guide, 'missing guide notice')
+    need((ROOT/'LICENSE').read_text().strip() in guide, 'missing guide license')
     count = links(before)
     if opts.manifest:
         sys.stdout.write(manifest(before))
@@ -162,6 +168,13 @@ def main():
             run('guide/live_figure.py', '--check')
             run('timed/check.py')
             run('timed/test_edges.py')
+            run('timed/pairs.py')
+            run('timed/test_extend.py')
+            run('test/formal/run.py', '--check')
+            run('test/mutation/run.py', '--check')
+            run('test/headers.py')
+            run('examples/extensions/fsi/case.py', 'model')
+            run('examples/extensions/fsi/test_observer.py')
             run('timed/terminal.py')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'

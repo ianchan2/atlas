@@ -31,3 +31,7 @@ python3 -IB examples/extensions/ibus/observe.py
 The first two checks reconstruct the inputs and test predictions. The last two check the saved simulation, including the drive and release times. Compare the [predictions](../examples/extensions/ibus/predictions.md) with the [decoded replies](../examples/extensions/ibus/capture/decision.txt).
 
 The experiment covers one addressed, host-armed sensor, with synthetic input and ideal pull-up timing. It leaves multiple sensors on the wire, radio operation and real line timing untested.
+
+## Try a second frozen task
+
+The [FSI relay](../examples/extensions/fsi/README.md) came later, after the next software freeze. A new programmer had to forward a four-bit tag using both clock edges and stay quiet on damaged framing. Try changing only the tag. The reply changes while the first outgoing edge stays 18 clocks after the last input edge, both alone and while B sends UART data.
