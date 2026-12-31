@@ -1,6 +1,6 @@
-# 6AD7 R4 · Latch queue intent before the close edge
+# R5 study · Check the complete readback before acceptance
 
-Register the intended lane early. Validate eligibility at the synchronized close edge. This is the selected R4 source and R5 baseline.
+Measure a CRC over the returned image before accepting the final word. Single-feature area control only.
 
 ## Recovered checkpoint
 

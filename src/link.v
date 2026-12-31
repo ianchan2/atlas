@@ -34,7 +34,7 @@ module proto_link #(
     output wire [5:0]  xfer_q, run_q, step_q, stop_q,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = 16'h6ad7;
+    localparam [15:0] PROFILE = 16'h6ad8;
     localparam [15:0] GO_WORD = 16'h5ad0;
     localparam [10:0] LAST = 11'd1535;
     localparam [2:0] LIMIT = 3'd6;
@@ -90,6 +90,15 @@ module proto_link #(
                      valid_count(wdata[7:4]) && valid_count(wdata[3:0]);
     wire tail_ok = valid_count(wdata[15:12]) && wdata[7:0] == 0 &&
                    valid_count(wdata[11:8]);
+    // Independent readback check. Fold the bit actually returned on
+    // each verification edge, one cycle later. GO still has 16 bits.
+    reg [15:0] read_crc;
+    always @(posedge clk) begin
+        if (clear || cs_n) read_crc <= 16'hffff;
+        else if (check_due)
+            read_crc <= {read_crc[14:0],1'b0} ^ ({16{read_crc[15] ^ dout}} & 16'h1021);
+    end
+    wire [15:0] tag = read_crc ^ (live ? {13'hb56,target} : GO_WORD);
     wire boot_ok = clean_close && !live && state == PENDING && !expired && !mismatch;
 
     wire [12:0] trace_reply =
@@ -280,8 +289,8 @@ module proto_link #(
                             end
                         end
                         GO: if (last_bit) begin
-                            if (live) state <= wdata == {13'hb56,target} ? UPEND : IDLE;
-                            else state <= wdata == GO_WORD ? PENDING : IDLE;
+                            if (live) state <= wdata == tag ? UPEND : IDLE;
+                            else state <= wdata == tag ? PENDING : IDLE;
                         end
                         FRAME: begin
                             case (bit_index)
