@@ -73,29 +73,44 @@ module tt_um_ianchan2_proto (
         if (clear || !live) armed_a <= 0;
         else if (arm_a) armed_a <= 1;
     end
+
+    wire [12:0] diag_status, diag_lo, diag_hi;
+    wire [1:0] diag_op;
+    wire [2:0] diag_fault;
+    wire diag_abort;
+    // Legacy C pinout until the first SWITCH. The initial C push
+    // or SWITCH binds the connector orientation until park.
+    reg c_selected, c_uart, c_flipped, c_fixed;
+    wire c_switch, c_idle;
     proto_link #(.LANES(6)) link (
+        .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
+        .diag_op(diag_op),
         .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
         .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
         .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
+        .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
+        .c_switch(c_switch),
         .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
         .permit(permit), .cfg_write(cfg_write), .cfg_value(cfg_value),
         .lane(lane), .snapshot(snapshot), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
 
-    // All pin positions are physical constants. No run-time crossbar.
+    // Only C can exchange its two pads. Exchange both histories too.
+    wire [1:0] c_now = c_flipped ? {u_sample[6],u_sample[7]} : u_sample[7:6];
+    wire [1:0] c_prev = c_flipped ? {u_prev[6],u_prev[7]} : u_prev[7:6];
     // Local U0 and U1 are engine selectors 3 and 4. F uses UIO3/5.
     wire [6:0] pins [0:5];
     wire [6:0] prev [0:5];
     assign pins[0] = {3'b0, u_sample[0], 1'b0, ui_sync[4:3]};
     assign pins[1] = {3'b0, u_sample[4], 2'b0, ui_sync[5]};
-    assign pins[2] = {2'b0, u_sample[7:6], 2'b0, ui_sync[7]};
+    assign pins[2] = {2'b0, c_now, 2'b0, ui_sync[7]};
     assign pins[3] = {3'b0, u_sample[2], 2'b0, ui_sync[6]};
     assign pins[4] = {3'b0, u_sample[1], 3'b0};
     assign pins[5] = {2'b0, u_sample[5], u_sample[3], 3'b0};
     assign prev[0] = {3'b0, u_prev[0], 1'b0, ui_prev[4:3]};
     assign prev[1] = {3'b0, u_prev[4], 2'b0, ui_prev[5]};
-    assign prev[2] = {2'b0, u_prev[7:6], 2'b0, ui_prev[7]};
+    assign prev[2] = {2'b0, c_prev, 2'b0, ui_prev[7]};
     assign prev[3] = {3'b0, u_prev[2], 2'b0, ui_prev[6]};
     assign prev[4] = {3'b0, u_prev[1], 3'b0};
     assign prev[5] = {2'b0, u_prev[5], u_prev[3], 3'b0};
@@ -104,6 +119,23 @@ module tt_um_ianchan2_proto (
     wire [3:0] drive [0:5];
     wire [3:0] enable [0:5];
     wire park = clear || !live;
+    assign c_idle = permit[2] && !status[2][10] && counts[15:12] == 1 &&
+                    enable[2] == 0 && dedicated[2][0];
+    always @(posedge clk) begin
+        if (park) begin
+            c_selected <= 0;
+            c_uart <= 0;
+            c_flipped <= 0;
+            c_fixed <= 0;
+        end else begin
+            if (c_switch || (push && lane == 3'd2)) c_fixed <= 1;
+            if (c_switch) begin
+                c_selected <= 1;
+                c_uart <= data[0];
+                c_flipped <= data[1];
+            end
+        end
+    end
     wire [15:0] a_issue;
     wire [7:0] a_x, b_payload;
     wire a_commit, b_active, b_launch, b_error;
@@ -112,6 +144,13 @@ module tt_um_ianchan2_proto (
         .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
         .allow_b(ui_sync[5]), .fault_b(b_error), .issue_a(a_issue),
         .launch_b(b_launch), .payload_b(b_payload));
+    // Bank-local taps, independent of the external pin assignment.
+    diag_trace trace (
+        .clk(clk), .clear(park || !armed_a), .op(diag_op), .index(data[5:0]),
+        .sample({pins[0][0],pins[0][1],pins[0][3],dedicated[0][0]}),
+        .abort_frame(diag_abort), .fault(diag_fault),
+        .status(diag_status), .lo(diag_lo), .hi(diag_hi)
+    );
     genvar i;
     generate for (i=0; i<6; i=i+1) begin : bank
         localparam [2:0] BANK_ID = i[2:0];
@@ -130,6 +169,8 @@ module tt_um_ianchan2_proto (
         if (i == 0) begin : source
             assign a_x = working_x;
             assign a_commit = done;
+            assign diag_fault = fault;
+            assign diag_abort = abort_frame;
         end
         if (i == 1) begin : sink
             assign b_active = busy;
@@ -179,7 +220,7 @@ module tt_um_ianchan2_proto (
         ) engine (
             .cfg(cfg), .cfg_valid(cfg_valid),
             .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
-            .seed_x(8'h00), .working_x(working_x),
+            .seed_x(i == 2 ? {7'b0,c_uart} : 8'h00), .working_x(working_x),
             .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(i == 0 ? a_issue : inst[i]),
             .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
             .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
@@ -187,15 +228,22 @@ module tt_um_ianchan2_proto (
         );
     end endgenerate
 
+    // A selected UART cannot select the SPI peer. Mask the unused
+    // physical enable even if a loaded program addresses that output.
+    wire [1:0] c_oe = enable[2][1:0] &
+                      (!c_selected ? 2'b11 : c_uart ? 2'b10 : 2'b01);
+    wire [1:0] c_pad_oe = c_flipped ? {c_oe[0],c_oe[1]} : c_oe;
+    wire [1:0] c_data = c_flipped ? {drive[2][0],drive[2][1]} : drive[2][1:0];
+    wire c_cs = c_uart || dedicated[2][0];
     // Low to high, UO is HAAABECD and UIO is AEDFBFCC.
     assign uo_out = {park ? 7'b1111001 :
-                     {dedicated[3][0], dedicated[2][0], dedicated[4][0],
+                     {dedicated[3][0], c_cs, dedicated[4][0],
                       dedicated[1][0], dedicated[0]}, !clear && reply};
     assign uio_out = park ? 8'b0 :
-                     {drive[2][1:0], drive[5][1], drive[1][0], drive[5][0],
+                     {c_data, drive[5][1], drive[1][0], drive[5][0],
                       drive[3][0], drive[4][0], drive[0][0]};
     assign uio_oe = park ? 8'b0 :
-                    {enable[2][1:0], enable[5][1], enable[1][0], enable[5][0],
+                    {c_pad_oe, enable[5][1], enable[1][0], enable[5][0],
                      enable[3][0], enable[4][0], enable[0][0]};
 endmodule
 `default_nettype wire

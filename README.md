@@ -1,6 +1,6 @@
-# 6ED2 · Forward a register write from SPI to UART
+# 6ED5 · Switch C between interfaces and capture events
 
-Add the state port and one waiting byte. In the six-service test the serial host remained idle for 112,615 clocks.
+Combine lane C pin selection with the state port and a seventh SRAM recording 64 events. This is the pre-timing integration control.
 
 ## Recovered checkpoint
 

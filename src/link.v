@@ -15,13 +15,17 @@ module proto_link #(
     input  wire [11:0] snapshot,
     input  wire [LANES-1:0] permit,
     input  wire        can_arm_a, armed_a,
+    input  wire [12:0] diag_status, diag_lo, diag_hi,
+    output wire [1:0]  diag_op,
+    input  wire        c_idle, c_fixed, c_flipped,
+    output wire        c_switch,
     output wire        arm_a,
     output wire        cfg_write,
     output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'h6ed2;
+    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'h6ed5;
     localparam [15:0] GO_WORD = 16'h5ad0;
     localparam [8:0] LAST = LANES == 5 ? 9'd255 : 9'd383;
     localparam [2:0] LIMIT = LANES == 5 ? 3'd5 : 3'd6;
@@ -71,17 +75,41 @@ module proto_link #(
     wire boot_ok = clean_close && !live && state == PENDING && !expired && !mismatch;
 
     // Capture at rise 4 + 1. On rise 5, shift[0] = PUSH and din = POP.
-    wire [12:0] reply = (shift[0] || din) ? frozen : cache;
+    // Prefix selects a provisional response before the suffix is known.
+    // Only a positive close receipt validates it. Lane 6 never consumes cache.
+    wire [12:0] trace_reply = !armed_a ? 13'b0 :
+                             !shift[0] ? (din ? diag_lo : diag_status) :
+                                          (din ? 13'b0 : diag_hi);
+    wire [12:0] reply = lane == 3'd6 ? trace_reply :
+                        (shift[0] || din) ? frozen : cache;
     wire lane_valid = lane < LIMIT;
     wire [7:0] permissions = {{(8-LANES){1'b0}},permit};
     wire protected_close = clean_close && live && state == PENDING &&
                            lane_valid && !shift[12] && shift[0] && !(^shift);
+    // Reserved bit 12 must be one. Control, status and fetch use prefix 00.
+    // Other valid prefixes may only query bytes of a completed fetch.
+    wire trace_prefix = clean_close && live && state == PENDING && armed_a &&
+                        lane == 3'd6 && shift[12] && shift[0] && !(^shift);
+    wire trace_query = shift[11:10] == 0 && shift[8:1] == 0 &&
+                       (shift[14:13] == 0 || (shift[14:13] != 3 && diag_status[9]));
+    wire trace_control = shift[14:13] == 0 && (
+        (shift[11:10] == 1 && !diag_status[7] && shift[8:1] == 0) ||
+        (shift[11:10] == 2 &&  diag_status[7] && shift[8:1] == 0) ||
+        (shift[11:10] == 3 && !diag_status[7] && shift[8:7] == 0 &&
+         {1'b0,shift[6:1]} < diag_status[6:0]));
+    wire trace_ack = trace_prefix && (trace_query || trace_control);
+    assign diag_op = trace_ack ? shift[11:10] : 2'b00;
+
     // Previously reserved opcode. No ordinary A transaction while armed.
     assign arm_a = protected_close && shift == 18'h0054b && can_arm_a && !armed_a;
+    // C SWITCH: reserved control D0..D3, at clean close only.
+    assign c_switch = protected_close && lane == 3'd2 &&
+                      shift[14:10] == 5'b00001 && shift[8:3] == 6'b110100 &&
+                      c_idle && (!c_fixed || shift[2] == c_flipped);
     wire frame_ok = protected_close && !(armed_a && lane < 2) && shift[11:10] == 0;
     assign cfg_value = {shift[10],shift[8:1]};
     assign cfg_write = protected_close && shift[14:13] == 0 && shift[11] && permissions[lane];
-    assign commit = arm_a || cfg_write || (frame_ok && (shift[14] || shift[13]));
+    assign commit = c_switch || arm_a || cfg_write || (frame_ok && (shift[14] || shift[13]));
     assign push = commit && shift[14] && frozen[11];
     assign pop = commit && shift[13] && frozen[10];
     assign data = shift[8:1];
@@ -122,12 +150,13 @@ module proto_link #(
                 end
             end else if (!prev_cs && cs_n) begin
                 state <= IDLE;
-                dout <= boot_ok || frame_ok || cfg_write || arm_a;
+                dout <= c_switch || boot_ok || frame_ok || cfg_write || arm_a || trace_ack;
                 if (boot_ok) live <= 1;
                 else if (!live) counts <= 0;
                 if (commit) begin
                     phase <= !phase;
-                    cache <= arm_a ? 13'h14b : cfg_write ? {lane,cfg_value,1'b1} : frozen;
+                    cache <= c_switch ? {11'h708,shift[2:1]} :
+                             arm_a ? 13'h14b : cfg_write ? {lane,cfg_value,1'b1} : frozen;
                 end
             end else if (!cs_n && state != IDLE) begin
                 if (expired) begin
