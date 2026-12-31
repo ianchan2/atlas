@@ -261,6 +261,13 @@ module tt_um_ianchan2_proto (
         assign active[i] = busy;
         assign faults[i] = fault;
         wire service_set = service_write && selected;
+        // SERVICE 80..fe selects 8..1016 last-legal ticks. ff disables.
+        // safe_page excludes ownership, pending work and a busy engine.
+        reg [6:0] deadline_code;
+        always @(posedge clk) begin
+            if (park) deadline_code <= 7'h7f;
+            else if (service_set && data[7]) deadline_code <= data[6:0];
+        end
         wire recover = service_set && data == 9;
         reg [2:0] saved_fault;
         always @(posedge clk) begin
@@ -330,7 +337,7 @@ module tt_um_ianchan2_proto (
         wire mode_allowed = data[7:3] == 0 && data[2:0] != 0 && safe_page[i] &&
             (!source_req || (count == 1 && !routed_in[i])) &&
             (!data[2] || !routed_out[i]) && (data[1:0] != 3 || cfg_valid);
-        assign service_ok[i] = mode_allowed ||
+        assign service_ok[i] = mode_allowed || (data[7] && safe_page[i]) ||
             (data == 8 && active_source) ||
             (data == 0 && owned[i] && !active_source && !waiting && drained_here) ||
             (data == 9 && !owned[i] && !linked[i] && recoverable) ||
@@ -345,7 +352,7 @@ module tt_um_ianchan2_proto (
         assign report[i] = {saved_fault,overrun,waiting,active_source,mode[2],
                             backup[i],image[i],busy,BANK_ID};
         always @(posedge clk) begin
-            if (park || (service_set && data != 8)) begin
+            if (park || (service_set && !data[7] && data != 8)) begin
                 mode <= (park || recover || purge) ? 0 : data[2:0];
                 remaining <= cfg;
                 halted <= 0;
@@ -390,6 +397,7 @@ module tt_um_ianchan2_proto (
             .U_MASK((i == 2 || i == 5) ? 4'h3 : 4'h1),
             .IDLE(i == 5 ? 3'b000 : 3'b001)
         ) engine (
+            .deadline_code(deadline_code),
             .cfg(cfg), .cfg_valid(cfg_valid), .entry_pc({page[i],6'b0}), .issue_word(issued[i]),
             .clk(clk), .clear(park || abort_frame), .park_state(park), .start(start), .count(count),
             .seed_x(i == 2 ? {7'b0,c_uart} : 8'h00), .working_x(working_x),

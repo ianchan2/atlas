@@ -11,6 +11,7 @@ module proto_engine #(
     input  wire [3:0]  count,
     input  wire [7:0]  tx_head, seed_x,
     output wire [7:0]  working_x,
+    input  wire [6:0]  deadline_code,
     input  wire [8:0]  cfg,
     input  wire        cfg_valid,
     input  wire [7:0]  entry_pc,
@@ -135,12 +136,23 @@ module proto_engine #(
         endcase
     end
 
+    // Tick D sees age D-1. Register the match to block all effects on
+    // tick D+1, including a late successful terminal or a held instruction.
+    // The code is stable from before launch until the lane has drained.
+    reg deadline_due;
+    always @(posedge clk) begin
+        if (clear || !busy) deadline_due <= 0;
+        else deadline_due <= !(&deadline_code) &&
+                             age[9:0] == {deadline_code,3'b111};
+    end
+
     // These are pre-edge events. At t=1 age is zero. The watchdog at 65536
     // overrides even a matching input, a held instruction, or a final HALT.
     always @* begin
         fault = 0;
         if (busy && !clear) begin
             if (&age) fault = 3;
+            else if (deadline_due) fault = 5;
             else if (polling && timer == 0) fault = 1;
             else if (issue && (overflow || !legal || invalid)) fault = 4;
             else if (issue && op == TEST && !matched) fault = 2;
@@ -347,6 +359,12 @@ module proto_engine #(
         checked_edge <= 1;
         if (checked_edge) begin
             assert((od & pp) == 0);
+            if (busy && !clear && deadline_due) begin
+                assert(fault == 5 && !done && !stage && !execute);
+            end
+            if ($past(busy && !clear && deadline_due)) begin
+                assert(!busy && u_oe == 0 && dout == IDLE);
+            end
             assert((od & u_data) == 0);
             assert((u_oe & ~(od | pp)) == 0);
 
@@ -358,7 +376,7 @@ module proto_engine #(
                 assert({tx,rx,x,payload,bytes_left} == $past({tx,rx,x,payload,bytes_left}));
                 assert({dout,u_data,u_oe} == $past({dout,u_data,u_oe}));
             end
-            if ($past(busy && !clear && !polling && timer != 0 && !(&age))) begin
+            if ($past(busy && !clear && !polling && timer != 0 && !(&age) && !deadline_due)) begin
                 assert(busy && !polling && timer == $past(timer) - 1'b1);
                 assert(pc == $past(pc));
             end
