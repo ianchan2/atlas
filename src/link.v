@@ -1,46 +1,58 @@
-// Synchronized, MSB-first link. STB is sampled data, never a clock.
+// SPDX-License-Identifier: Apache-2.0
+// FF05/FF06 experiment. STB is sampled data. Shift MSB first.
 `default_nettype none
-module proto_link (
+module proto_link #(
+    parameter integer LANES = 5
+) (
     input  wire        clk, clear, stb, din, cs_n,
     output reg         dout, live,
-    output reg  [15:0] counts,
-    output wire [7:0]  addr,
+    output reg  [23:0] counts,
+    output wire [8:0]  addr,
     output wire        we,
     output wire [15:0] wdata,
     input  wire [15:0] rdata,
-    output reg  [1:0]  lane,
+    output reg  [2:0]  lane,
     input  wire [11:0] snapshot,
-    input  wire [3:0]  permit,
+    input  wire [LANES-1:0] permit,
     output wire        cfg_write,
     output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = 16'hff04, GO_WORD = 16'h5ad0;
+    localparam [15:0] PROFILE = LANES == 5 ? 16'hff05 : 16'hff06;
+    localparam [15:0] GO_WORD = 16'h5ad0;
+    localparam [8:0] LAST = LANES == 5 ? 9'd319 : 9'd383;
+    localparam [2:0] LIMIT = LANES == 5 ? 3'd5 : 3'd6;
     localparam [2:0] IDLE = 0, LOAD = 1, VERIFY = 2, GO = 3, FRAME = 4, PENDING = 5;
 
     reg [2:0] state;
     reg prev_cs, prev_stb;
-    reg [15:0] shift;
-    reg [3:0] bit_index;
+    reg [17:0] shift;
+    reg [4:0] bit_index;
     reg [8:0] word_index;
     reg [5:0] age;
     reg mismatch;
     reg phase, sample_due;
-    reg [11:0] frozen, cache;
+    reg [12:0] frozen, cache;
 
     wire rise = stb && !prev_stb;
     wire clean_close = !clear && !prev_cs && cs_n && !prev_stb && !stb;
-    wire last_bit = bit_index == 15;
-    wire expired = !live && age == 63; // tick 64 wins even over a rise or close
+    wire last_bit = bit_index == (live ? 5'd17 : 5'd15);
+    wire expired = !live && age == 63;
 
-    // 1FE and 1FF precede all 256 store words 000..0FF.
-    wire header = word_index[8];
-    wire [15:0] stored = !header ? rdata : (word_index[0] ? counts : PROFILE);
-    wire [3:0] position = 4'd15 - bit_index;
-    assign addr = header ? 8'b0 : word_index[7:0];
+    // 1FD..1FF are headers, then 000..13F or 000..17F are data.
+    // Keep live fetches isolated even if the loader counter is disturbed.
+    wire header = word_index >= 9'h1fd;
+    wire [15:0] stored = !header ? rdata :
+        word_index == 9'h1fd ? PROFILE :
+        word_index == 9'h1fe ? counts[23:8] : {counts[7:0],8'b0};
+    wire [3:0] position = 4'd15 - bit_index[3:0];
+    // On live indices 5..17 this gives 17 - bit_index, i.e. 12..0.
+    wire [3:0] reply_position = 4'd1 - bit_index[3:0];
+    assign addr = (live || header) ? 9'b0 : word_index;
     assign wdata = {shift[14:0],din};
-    assign we = !clear && state == LOAD && !cs_n && rise && !expired && !header && last_bit;
+    assign we = !clear && !live && state == LOAD && !cs_n && rise &&
+                !expired && word_index <= LAST && last_bit;
 
     function valid_count;
         input [3:0] n;
@@ -50,26 +62,26 @@ module proto_link (
     endfunction
     wire counts_ok = valid_count(wdata[15:12]) && valid_count(wdata[11:8]) &&
                      valid_count(wdata[7:4]) && valid_count(wdata[3:0]);
+    wire tail_ok = valid_count(wdata[15:12]) && wdata[7:0] == 0 &&
+                   (LANES == 5 ? wdata[11:8] == 0 : valid_count(wdata[11:8]));
     wire boot_ok = clean_close && !live && state == PENDING && !expired && !mismatch;
 
-    // Capture at rise 3 + 1. On rise 4 the preceding PUSH and current POP
-    // distinguish a mutation from a probe. Both use the current phase.
-    wire [11:0] reply = (shift[0] || din) ? frozen : cache;
+    // Capture at rise 4 + 1. On rise 5, shift[0] = PUSH and din = POP.
+    wire [12:0] reply = (shift[0] || din) ? frozen : cache;
+    wire lane_valid = lane < LIMIT;
+    wire [7:0] permissions = {{(8-LANES){1'b0}},permit};
     wire protected_close = clean_close && live && state == PENDING &&
-                           shift[0] && !(^shift);
+                           lane_valid && !shift[12] && shift[0] && !(^shift);
     wire frame_ok = protected_close && shift[11:10] == 0;
-    // The queue decides at the synchronized close. A simultaneous HALT
-    // still counts as busy. Only a successful change toggles phase.
     assign cfg_value = {shift[10],shift[8:1]};
-    assign cfg_write = protected_close && shift[13:11] == 3'b001 && permit[lane];
-    assign commit = cfg_write || (frame_ok && (shift[13] || shift[12]));
-    assign push = commit && shift[13] && frozen[11];
-    assign pop = commit && shift[12] && frozen[10];
+    assign cfg_write = protected_close && shift[14:13] == 0 && shift[11] && permissions[lane];
+    assign commit = cfg_write || (frame_ok && (shift[14] || shift[13]));
+    assign push = commit && shift[14] && frozen[11];
+    assign pop = commit && shift[13] && frozen[10];
     assign data = shift[8:1];
 
     always @(posedge clk) begin
         if (clear) begin
-            // A low CS during reset must never count as a fresh selection.
             prev_cs <= 0;
             prev_stb <= 0;
             state <= IDLE;
@@ -90,17 +102,15 @@ module proto_link (
             prev_cs <= cs_n;
             prev_stb <= stb;
             sample_due <= 0;
-            if (sample_due) frozen <= snapshot;
-
+            if (sample_due) frozen <= lane_valid ? {1'b0,snapshot} : 13'b0;
             if (prev_cs && !cs_n) begin
-                // Keep the previous tail receipt on DOUT until rise 1.
                 if (stb || prev_stb) begin
                     state <= IDLE;
                     dout <= 0;
                 end else begin
                     state <= live ? FRAME : LOAD;
                     bit_index <= 0;
-                    word_index <= 9'h1fe;
+                    word_index <= 9'h1fd;
                     age <= 0;
                     mismatch <= 0;
                 end
@@ -111,7 +121,6 @@ module proto_link (
                 else if (!live) counts <= 0;
                 if (commit) begin
                     phase <= !phase;
-                    // Probe bit 0 tags a rate echo. Normal snapshots end in 0.
                     cache <= cfg_write ? {lane,cfg_value,1'b1} : frozen;
                 end
             end else if (!cs_n && state != IDLE) begin
@@ -121,25 +130,28 @@ module proto_link (
                     dout <= 0;
                 end else if (rise) begin
                     age <= 0;
-                    bit_index <= bit_index + 1'b1;
-                    shift <= wdata;
+                    bit_index <= last_bit ? 5'd0 : bit_index + 1'b1;
+                    shift <= {shift[16:0],din};
                     dout <= 0;
                     case (state)
                         LOAD, VERIFY: begin
                             if (state == VERIFY) begin
                                 dout <= stored[position];
-                                // DIN must be the complement of actual readback.
                                 if (din == stored[position]) mismatch <= 1;
                             end
                             if (last_bit) begin
                                 word_index <= word_index + 1'b1;
                                 if (state == LOAD && header) begin
-                                    if (!word_index[0]) begin
-                                        if (wdata != PROFILE) state <= IDLE;
-                                    end else if (counts_ok) counts <= wdata;
+                                    if (word_index == 9'h1fd) begin
+                                        if ((LANES != 5 && LANES != 6) || wdata != PROFILE)
+                                            state <= IDLE;
+                                    end else if (word_index == 9'h1fe) begin
+                                        if (counts_ok) counts[23:8] <= wdata;
+                                        else state <= IDLE;
+                                    end else if (tail_ok) counts[7:0] <= wdata[15:8];
                                     else state <= IDLE;
-                                end else if (word_index == 9'd255) begin
-                                    word_index <= 9'h1fe;
+                                end else if (word_index == LAST) begin
+                                    word_index <= 9'h1fd;
                                     state <= state == LOAD ? VERIFY : GO;
                                 end
                             end
@@ -149,21 +161,21 @@ module proto_link (
                         end
                         FRAME: begin
                             case (bit_index)
-                                0, 1: dout <= 0;
-                                2: begin
-                                       lane <= shift[1:0];
-                                       sample_due <= 1;
-                                       dout <= phase;
-                                   end
+                                0, 1, 2: dout <= 0;
                                 3: begin
+                                    lane <= shift[2:0];
+                                    sample_due <= 1;
+                                    dout <= phase;
+                                end
+                                4: begin
                                     frozen <= reply;
                                     dout <= ^{phase,reply};
                                 end
-                                default: dout <= frozen[position];
+                                default: dout <= frozen[reply_position];
                             endcase
                             if (last_bit) state <= PENDING;
                         end
-                        default: state <= IDLE; // extra rise invalidates either tail
+                        default: state <= IDLE;
                     endcase
                 end else if (!live) age <= age + 1'b1;
             end

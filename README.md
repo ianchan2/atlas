@@ -1,6 +1,6 @@
-# FF04 · Connect the fourth lane and its UART output
+# FF06 · Add two engines and expand the serial link
 
-Extend the host count and bank selection to four lanes. D takes UO7. Keep the engine, queue and instruction checks unchanged.
+E handles a request and acknowledgement. F gains UIO3 and UIO5. Six 64-word banks exceeded the placement density target.
 
 ## Recovered checkpoint
 
