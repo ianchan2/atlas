@@ -12,6 +12,7 @@ tree=[('Start here',[('intro','The experiment'),('experiment','Six at once'),('c
     ('Reference',[('lanes','Programming'),('isa','Instruction set'),('host','Driving the chip')]),
     ('Evidence',[('verification','Verification'),('inspection','View the traces'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development')])]
 def file(i):
+    if i == 'first-program': return root/'docs/pulse.md'
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')
 ids={file(i):i for _,rows in tree for i,n in rows}
 ids[root/'docs/inspect.html']='trace'

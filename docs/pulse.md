@@ -1,0 +1,132 @@
+# Writing a first program
+
+Suppose a camera needs a 100 ns trigger. At 90 MHz that's nine clocks. We'd also like a way to tell which trigger we just sent, so we'll give each trigger a one-byte label and read it back.
+
+## A five-word program
+
+Save this as `pulse.asm` in the project root. Use Python 3.10 or later with the standard library. Lane A makes the pulse. Give each other lane a single instruction so we can assemble a complete image.
+
+```asm
+.lane A
+.deadline 14
+PIN UO2 HIGH 9
+PIN UO2 LOW 1
+X_PAYLOAD
+RX_X
+HALT
+.lane B
+HALT
+.lane C
+HALT
+.lane D
+HALT
+.lane E
+HALT
+.lane F
+HALT
+```
+
+Run `python3 -IB tools/atlas_asm.py pulse.asm`. Look for this line.
+
+```text
+A page 0 (5/256 bank words) 14 ticks
+```
+
+Why fourteen? Count from [job launch](lanes.md#job-timing). The first instruction raises UO2 at tick 2. The next lowers it at 11. Ticks 12 and 13 copy the label into X and then the result register. HALT publishes the result at 14.
+
+## Predict the waveform
+
+Run this in the same directory. The [guarded predictor](../breadth/first_program.py) starts sampling at the first instruction. The job supplies label `AA` in `tx` and expects the same byte in `rx`. With `wide=True` the three traces are UO1, UO2 and UO3.
+
+```sh
+python3 -IB - <<'PY'
+import sys
+from pathlib import Path
+sys.path[:0] = ["tools", "breadth"]
+import atlas_asm, atlas_host as host, first_program
+
+image = atlas_asm.assemble(Path("pulse.asm").read_text())
+boot = host.boot_stream(image)
+job = dict(tx=b"\xaa", rx=b"\xaa", ticks=16)
+_, pulse, _ = first_program.predict(dict(wide=True), job, image)
+print("UO2", "".join(map(str, pulse)))
+print("Boot bytes and tag", len(boot), boot[-2:].hex())
+PY
+```
+
+```text
+UO2 1111111110000000
+Boot bytes and tag 6158 0218
+```
+
+Count the nine ones. Sample 0 is tick 2 after launch. The last samples show the idle pin. Try changing **both** label bytes to `\xa5`. The waveform and boot tag stay the same because the label arrives at run time. Change just `rx` and the model reports a result mismatch.
+
+**Model limits.** This predicts one job from lane A word 0 with one input, UI3 (selector 0). The remaining lanes, host, queues and physical timing are outside this check.
+
+For new programs, use `first_program.predict`. The [original model](../breadth/firmware.py) is frozen with the recorded examples and uses the trigger level as the sampled bit for `CAP`. The guard checks the whole A bank, including unused pages, and accepts `CAP UI3 HIGH UI3 EDGE 16` because both selectors are UI3. It refuses the [edge capture program](lanes.md#capture-a-bit-and-its-arrival-time), which legally samples UI4 on a UI3 edge. That program assembles, but predicting its result requires a second input.
+
+## Change one thing
+
+Change `HIGH 9` to `HIGH 10` and run the assembler again. It exits with code 2.
+
+```text
+A page 0 finish at 15 misses deadline 14
+```
+
+Change `.deadline 14` to `.deadline 15` and repeat the assembly and prediction. The job now finishes at tick 15. The pulse gains one high sample and the program has a new boot tag.
+
+```text
+UO2 1111111111000000
+Boot bytes and tag 6158 23f7
+```
+
+The directive checks timing at assembly only. The separate [hardware deadline](host.md#setting-a-deadline) starts disabled and accepts 8 through 1016 ticks in steps of eight. Neither 14 nor 15 is selectable. The first setting that allows either job is 16. The fixed watchdog trips at tick 65,536.
+
+## Save a boot stream (optional)
+
+The prediction leaves no files behind. To save the **current** version of `pulse.asm`, run this from the project root. Choose a new filename for each version. The helper refuses to overwrite a file and reads it back to check every byte.
+
+```sh
+python3 -IB - <<'PY'
+import sys
+from pathlib import Path
+sys.path[:0] = ["tools", "breadth"]
+import atlas_asm, first_program
+
+image = atlas_asm.assemble(Path("pulse.asm").read_text())
+boot = first_program.save_boot(image, "pulse.boot")
+print("Image bytes", len(image))
+print("Verified pulse.boot", len(boot), boot[-2:].hex())
+PY
+```
+
+The [assembler image](lanes.md#assembly) is 3,078 bytes. The 6,158 bytes in `pulse.boot` contain that image, its bitwise complement and a two-byte tag. Check for `0218` with nine clocks high or `23f7` with ten. Everything so far runs offline.
+
+## Trigger it (optional)
+
+A separate [serial transport](host.md#clocking-one-window) must clock the pins. For [cold boot](host.md#cold-boot), send the entire file MSB first in one window. Check the original image echoed during the complement and the separate close ACK with `host.boot_receipt(image, wire, ack)`. Here `wire` holds all 6,158 bytes sampled from DOUT. Reset on failure.
+
+After a verified boot, send the 18-bit word `04155` hex to push `AA` into A. Check the ACK and write grant. Once the result is ready, send `02001` to pop it. Check the ACK, read grant, error flag and returned byte. Only a pin measurement confirms the external pulse width.
+
+Try decoding **constructed replies** offline. Assume TX room, a successful PUSH, then a phase-one POP with a valid `AA` and no fault. The [counter example](host.md#first-exchange) sends the same commands but returns `01` in reply `4C02`. Here the POP reply is `6D54`.
+
+```sh
+python3 -IB - <<'PY'
+import sys
+sys.path.insert(0, "tools")
+import atlas_host as host
+
+session = host.Session()
+push = host.transaction("A", tx=0xAA)
+pop = host.transaction("A", pop=True)
+assert (push.pack(), pop.pack()) == (0x04155, 0x02001)
+sent = session.receive(push, 0x2800, 1)
+assert sent.accepted and sent.tx_granted
+got = session.receive(pop, 0x6D54, 1)
+assert got.accepted and got.rx_granted and not got.error
+assert got.byte == 0xAA
+print(f"Returned label {got.byte:02X}")
+PY
+```
+
+Use the actual reply and ACK for each live request. A trusted ACK can advance the phase even when an early POP has no grant. Follow the [session rules](host.md#reading-a-frame) before requesting another POP. Never replay an uncertain transfer.

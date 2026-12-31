@@ -1,0 +1,301 @@
+.pinmap 0
+.lane A 2
+.pin DM UI3
+.pin DP UI4
+# OUT device 1 endpoint 1, raw SYNC, E1, address and CRC5.
+WAIT DM LOW 16
+DELAY 27
+CALL sync
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 57
+CALL sync
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 57
+LDX 1
+POLY_LO_X
+# Fourth PID bit on DM identifies DATA0 (K) or DATA1 (J).
+# Compare it with the expected toggle. Both paths check the rest of the PID.
+WAIT DM LOW 4
+DELAY 27
+CALL sync
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 58
+PLOAD 0
+TAKE DM MSB 1
+J1 data1
+TEST DP HIGH 56
+X_XOR_RX
+CRC_LO_X
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 54
+LDX 8
+JMP body
+data1:
+TEST DP LOW 55
+X_XOR_RX
+CRC_LO_X
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP HIGH 56
+LDX 12
+body:
+# X = 2 * remaining until stuffing plus D-.
+CALL sample
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+# Polynomial 0001 shifted the mismatch flag up to CRC_HI
+# and the eight payload bits into CRC_LO. Save the line state in RX.
+RX_X
+X_CRC_HI
+JXZ fresh
+# Retry skips the conversion and NEXT. CRC_LO already holds the wire byte.
+DELAY 26
+JMP seed
+fresh:
+# Reverse for POP, stage it privately, restore line state and wire order.
+X_CRC_LO
+CRCP 0
+CRCP 1
+CRCP 2
+CRCP 3
+CRCP 4
+CRCP 5
+CRCP 6
+CRCP 7
+X_RX
+CRC_HI_X
+X_CRC_LO
+RX_X
+NEXT
+X_CRC_HI
+RX_X
+LDX 0
+CRC_HI_X
+X_CRC_LO
+CRCP 0
+CRCP 1
+CRCP 2
+CRCP 3
+CRCP 4
+CRCP 5
+CRCP 6
+CRCP 7
+seed:
+# Seed FFFF XOR (wire << 8), fold eight zeros.
+X_CRC_LO
+XORI 255
+CRC_HI_X
+LDX 255
+CRC_LO_X
+LDX 128
+POLY_HI_X
+LDX 5
+POLY_LO_X
+X_RX
+CRCP 7
+CRCP 7
+CRCP 7
+CRCP 7
+CRCP 7
+CRCP 7
+CRCP 7
+CRCP 7
+# Fold the transmitted CRC16, continuing the same run and line state.
+CALL sample
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+CALL bit
+DELAY 34
+TEST DM LOW 1
+TEST DP LOW 59
+TEST DM LOW 1
+TEST DP LOW 59
+TEST DM HIGH 1
+TEST DP LOW 49
+# A failed residue deliberately traps and discards staged data.
+X_CRC_HI
+XORI 128
+JXZ low_byte
+.BAD_COMMAND
+low_byte:
+X_CRC_LO
+XORI 13
+JXZ ack
+.BAD_COMMAND
+ack:
+DELAY 91
+# D-, D+, OE for low-speed SYNC ACK EOP.
+pairs:
+MASK UO 7 6 1
+DELAY 59
+MASK UO 7 5 1
+DELAY 57
+LOOP 3 pairs
+DELAY 1
+MASK UO 7 6 1
+DELAY 119
+MASK UO 7 5 1
+DELAY 119
+MASK UO 7 6 1
+DELAY 59
+MASK UO 7 5 1
+DELAY 119
+MASK UO 7 6 1
+DELAY 179
+MASK UO 7 4 1
+DELAY 119
+MASK UO 7 5 1
+DELAY 52
+# Only fresh data used NEXT. Retry returns padding, then a tagged
+# non-delivery receipt. HALT cannot change the private toggle.
+JLAST deliver
+LDX 0
+RX_X
+NEXT
+PLOAD 0
+XORI 128
+RX_X
+HALT
+deliver:
+PLOAD 0
+XORI 1
+RX_X
+DELAY 2
+PSTORE 0
+sync:
+sync_pairs:
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM HIGH 1
+TEST DP LOW 57
+LOOP 3 sync_pairs
+DELAY 1
+TEST DM LOW 1
+TEST DP HIGH 59
+TEST DM LOW 1
+TEST DP HIGH 57
+RET
+bit:
+DELAY 41
+sample:
+TAKE DM MSB 1
+J1 j
+TEST DP HIGH 1
+RX_X
+J1 changed_k
+JMP one
+j:
+TEST DP LOW 1
+RX_X
+J1 one
+LDX 13
+CRCP 7
+DELAY 7
+RET
+changed_k:
+LDX 12
+CRCP 7
+DELAY 7
+RET
+one:
+ADDI 128
+CRCP 7
+ADDI 126
+JXZ stuff_j
+XORI 1
+JXZ stuff_k
+XORI 1
+DELAY 1
+RET
+stuff_j:
+DELAY 48
+TEST DM HIGH 1
+TEST DP LOW 1
+LDX 13
+DELAY 12
+RET
+stuff_k:
+DELAY 46
+TEST DM LOW 1
+TEST DP HIGH 1
+LDX 12
+DELAY 12
+RET
+.lane B
+HALT
+.lane C
+HALT
+.lane D
+HALT
+.lane E
+HALT
+.lane F
+HALT

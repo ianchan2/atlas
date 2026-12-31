@@ -43,7 +43,7 @@ Open [Atlas.html](Atlas.html#interactive) locally after extracting the repositor
 
 - [Six at once](docs/experiment.md) follows the experiment above, including a memory readback during a program change.
 - [A new protocol](docs/challenge.md) asks how far a programmer can get with the chip frozen.
-- [How it works](docs/guide.md) follows an edge into the machine. [Write your first program](docs/first-program.md) or [browse the examples](docs/catalogue.md).
+- [How it works](docs/guide.md) follows an edge into the machine. [Write your first program](docs/pulse.md) or [browse the examples](docs/catalogue.md).
 - [More protocols](docs/protocols.md) covers arbitration, a USB descriptor read and a four-lane Ethernet reply.
 - [Verification](docs/verification.md), [physical results](docs/physical.md), [design history](docs/history.md) and [AI disclosure](docs/method.md) describe the evidence and its limits.
 

@@ -1,0 +1,20 @@
+kHz action bytes/ACK_bits (0=ACK) period_ticks min_setup target_after_fall STOP_setup page
+400 read a401/00 Sr a500/01 (150, 152) 66 (4, 6) 60 0000
+100 write a40136ad/0000 (600, 602) 282 (4, 6) 300 ad36
+400 read a400/00 Sr a5ad36ad36/00001 (150, 152) 66 (4, 15) 60 ad36
+400 partial a400b2/000 (150, 152) 66 (4, 6) 60 ad36
+400 read a401/00 Sr a536ad36/0001 (150, 152) 66 (4, 14) 60 ad36
+400 late a4019c4701/00000 (150, 152) 66 (4, 6) 1500 ad36
+100 read a400/00 Sr a5ad36ad/0001 (600, 602) 282 (4, 15) 300 ad36
+400 other a6/1 (150, 152) 66 () 60 ad36
+400 range a402/01 (150, 152) 66 (4, 6) 60 ad36
+400 badSr a400/00 Sr a7/1 (150, 152) 66 (4, 6) 60 ad36
+400 write a40180ff00/00000 (150, 152) 66 (4, 6) 60 ff00
+100 read a401/00 Sr a500ff00/0001 (600, 602) 282 (4, 15) 300 ff00
+400 over a40077b46cd3/000001 (150, 152) 66 (4, 6) 60 ff00
+400 read a400/00 Sr a5ff00/001 (150, 152) 66 (4, 15) 60 ff00
+400 write a4007e8196/00000 (150, 152) 66 (4, 6) 60 9681
+400 read a401/00 Sr a581968196/00001 (150, 152) 66 (4, 14) 60 9681
+Rejected missing ACK, low-phase glitch, dual drive and read-bit corruption
+Drained partial/late/overrun faults 1/1/2, purged, cleared, checked next wire reads
+PASS 405729 ticks, 152 F words, 16 transfers

@@ -1,0 +1,110 @@
+{
+  "description": "LibreLane post-export checks. Stage numbers follow the run directories. Commands use a symbolic PDK root. Excerpts preserve line numbers and trim surrounding whitespace. SHA-256 values cover the original files before redaction.",
+  "receipts_sha256": {
+    "raw": "7cc16b30ff01d6bdd3e2a681c4fedddcc4a86d88d7f078c0a3e490749b516a60",
+    "witness": "9f7880c3577c4f3dec25c6a95e9afc25056c488a02cc4e92f693994342750584",
+    "lvs": "76c041e3299158996bd00641bfa0a728f0c867450c7dad8f093489b8d437a0fa"
+  },
+  "common_sha256": {
+    "def": "66970b53a4fef7d4c13dbb3c93ff7770914c84da172c615c5e3fe7ba826f8ae2",
+    "gds": "0c846c6c7e1c615cec48285608973c3c997f51e3b4757b63fed1e2375043c713",
+    "nl": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+    "pnl": "45ebf5349c95158a1ee3ec9899195023f71327eaae53ee9164632e970df053f7",
+    "input_manifest": "2deca530bf5796c5a4af49fa8b5c8b985f2bac311daa5190cda9d4b6f22d837a",
+    "raw": "5489d161619d0beb5a2fbb5fd474a78aabcb83d4564296f78d18377cfbb97143",
+    "xml": "43457668a60c3c013dbaf94f49720c13d0ba2067af371dce0af9734d192a7c6a"
+  },
+  "post_fill": {
+    "checkpoint_sha256": "5e5e3647fa1297a98166b8e97509c206b9b6efe525fe18e2d3aaf2d853b1752f",
+    "stage": "60-openroad-irdropreport",
+    "log_sha256": "462a0667489d27544265e7773b1e3afad49a1c19f029d557ecd6d667f0d77e5e",
+    "connectivity": [
+      "[INFO PSM-0040] All shapes on net VPWR are connected.",
+      "[INFO PSM-0040] All shapes on net VGND are connected."
+    ],
+    "signal_vs_supply": 392,
+    "signal_hits": []
+  },
+  "original_66_to_76": {
+    "command": "python3 -m librelane --pdk-root $PDK_ROOT --pdk ihp-sg13cmos5l --run-tag compare --force-run-dir src/runs/compare --with-initial-state src/runs/compare/65-odb-checkdesignantennaproperties/state_out.json --from Magic.DRC --to Misc.ReportManufacturability src/config_merged.json",
+    "exit_code": 2,
+    "source_sha256": {
+      "args": "f033c008eeebf2f357da05aedfb207afbc64ab047925f2b4d94dda3ee2c7e328",
+      "resolved.json": "d26e965d2275f8a14e6b41c02d879e8f53dddf664576baf4ea2ade37738a42a3",
+      "route.log": "9a72780a61306947f00be77bddcc9d363888fbe8587270672d684d61fef56e67",
+      "route.exit": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "route_log_lines": {
+      "635": "[04:54:15] ERROR    355400 Magic DRC errors found. - deferred     checker.py:123",
+      "639": "[04:54:15] INFO     Skipping step 'KLayout DRC Checker'…       sequential.py:358",
+      "1036": "[04:54:33] INFO     Check for Magic Illegal Overlap errors clear. checker.py:130",
+      "1535": "Circuits match uniquely.",
+      "1545": "[04:54:36] INFO     Check for LVS errors clear.                   checker.py:130",
+      "1572": "* Antenna",
+      "1573": "Passed ✅",
+      "1575": "* LVS",
+      "1576": "Passed ✅",
+      "1578": "* DRC",
+      "1579": "Failed 𐄂",
+      "1580": "KLayout DRC errors: N/A",
+      "1581": "Magic DRC errors: 355400",
+      "1594": "[04:54:36] ERROR    The following error was encountered while    __main__.py:189",
+      "1595": "running the flow:",
+      "1596": "One or more deferred errors were",
+      "1597": "encountered:",
+      "1598": "355400 Magic DRC errors found.",
+      "1599": "[04:54:36] ERROR    LibreLane will now quit.                     __main__.py:190"
+    }
+  },
+  "conditional_67_to_76": {
+    "command": "python3 -m librelane --pdk-root $PDK_ROOT --pdk ihp-sg13cmos5l --run-tag compare --override-config ERROR_ON_MAGIC_DRC=false --force-run-dir src/runs/compare --with-initial-state src/runs/compare/66-magic-drc/state_out.json --from Checker.MagicDRC --to Misc.ReportManufacturability src/config_merged.json",
+    "exit_code": 0,
+    "source_sha256": {
+      "args": "45a61e16b22d8542ee0d7866cc7a69ae4d89e6d10b3cee14c06827fb88dd9e3c",
+      "resolved.json": "4cf35569f410eafef7a11fac8bf66a2d87d827460f4fd91dc73951ac2639ce7e",
+      "route.log": "bba09eb5f9a6200dd94b4816b5510de2d7cb7531ca0d18b289cc7adbb04a3149",
+      "route.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "route_log_lines": {
+      "101": "[04:55:18] WARNING  355400 Magic DRC errors found.                checker.py:121",
+      "105": "[04:55:18] INFO     Skipping step 'KLayout DRC Checker'…       sequential.py:358",
+      "502": "[04:55:37] INFO     Check for Magic Illegal Overlap errors clear. checker.py:130",
+      "1001": "Circuits match uniquely.",
+      "1011": "[04:55:40] INFO     Check for LVS errors clear.                   checker.py:130",
+      "1038": "* Antenna",
+      "1039": "Passed ✅",
+      "1041": "* LVS",
+      "1042": "Passed ✅",
+      "1044": "* DRC",
+      "1045": "Failed 𐄂",
+      "1046": "KLayout DRC errors: N/A",
+      "1047": "Magic DRC errors: 355400"
+    }
+  },
+  "transition": "Both containment checks agreed on every rule and site total, zero outside and 40 nm minimum inset. The continuation reused the stage 66 report and state with paths rebound. The only resolved configuration change after rebinding was ERROR_ON_MAGIC_DRC from true to false. Both reports retain DRC failure. KLayout DRC was unreported in both flows. Tiny Tapeout precheck is separate.",
+  "continued_netgen": {
+    "report_sha256": "be1a46075b67301b14aa000b22cdd108225c28444291491aed3d6ad128468700",
+    "result": "Final result: Circuits match uniquely.",
+    "scope": "Magic DEF/LEF extraction versus powered Verilog. SRAM empty SPICE stubs vs placeholders. No GDS extraction or SRAM transistor comparison.",
+    "abstract_standard_cell_types": 51,
+    "nets": 34612,
+    "devices_after_reductions": 34510,
+    "sram_placeholders": {
+      "RM_IHPSG13_1P_512x16_c2_bm_bist": 6,
+      "RM_IHPSG13_1P_64x16_c2": 1
+    },
+    "disconnected_stub_pin_lines": 165,
+    "implicit_pin_warnings": 25,
+    "error_metrics": {
+      "design__lvs_device_difference__count": 0,
+      "design__lvs_error__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_property_fail__count": 0,
+      "design__lvs_unmatched_device__count": 0,
+      "design__lvs_unmatched_net__count": 0,
+      "design__lvs_unmatched_pin__count": 0
+    }
+  },
+  "separate_precheck_file": "precheck.json",
+  "precheck_xml_sha256": "ea9888bacd580cbb3ba17f9527eb21b9915603d6c1d08f68d0088d41165a6a3e"
+}

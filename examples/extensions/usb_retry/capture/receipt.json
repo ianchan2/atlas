@@ -1,0 +1,18 @@
+{
+  "case": "usb_retry",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 406417,
+  "inputs": {
+    "boot.asm": "93a355acead35afea73f485418993e2dbc85f603ec4abc7208aecd6b45d56921",
+    "calls.json": "750140fc9ca3389d086e87623507bcee14d6978dfdda24af7d2ba05cd015390b",
+    "image.bin": "87d50e02f0a0afe0537432e6bbee179160a286d43fbe48338353d1eea2c79ee5",
+    "stim.txt": "d66a4e8af9ec31fefa7ebbeb6aae27a4ef804ab0289e7878d0e8c3dd7be7049b"
+  },
+  "capture": {
+    "rtl": "e3495b5346e3fd3bc799ea71d091143937ef61d16a0b927d6b9e1e8004443212",
+    "gate": "e3495b5346e3fd3bc799ea71d091143937ef61d16a0b927d6b9e1e8004443212"
+  },
+  "decision": "a971373a577e85197a99416fd2b0dfb6f4a3387b3718bae069e3cb7a8c38fcdb"
+}

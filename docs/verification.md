@@ -40,7 +40,9 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [additional programs](protocols.md) run against the same wrapper. Their ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
+The [additional programs](protocols.md) run against the same wrapper. The first ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
+
+The [I²C page](../examples/extensions/eeprom/README.md) adds 405,729 clocks and the [USB retry test](../examples/extensions/usb_retry/README.md) adds 406,417. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.
 
 Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see [the runner](../examples/extensions/README.md). For the whole set see below.
 
@@ -50,14 +52,14 @@ Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file 
 |---|---:|---|
 | 13 core and port tests | 6,243,803 | `ci/pins.py` |
 | Cold reload | 593,676 | `ci/pins.py` |
-| Ten additional programs | 5,885,254 | `ci/pins.py` |
+| 12 additional programs | 6,697,400 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
-| Total | **57,121,996** | RTL and gates counted together |
+| Total | **57,934,142** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 24 cases without running them.
+The offline workflow checks stored observations and file digests. Of these clocks, 53,104,157 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 26 cases without running them.
 
 ## A limit worth reproducing
 

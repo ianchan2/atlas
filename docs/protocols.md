@@ -2,7 +2,7 @@
 
 A trace can look right when the host already knows every bit. Ask a different question. Which bit does the peripheral get to choose, and how would changing it show up in the reply?
 
-All ten experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.
+The experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.
 
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
@@ -11,6 +11,8 @@ All ten experiments below use the same RTL and routed netlist. Each row links to
 | [PS/2 keyboard](../examples/extensions/ps2_host/README.md) | Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend. | One command or reply byte per job. The host sequences retries. |
 | [Cassette receiver](../examples/extensions/fsk_rx/README.md) | Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet. | A one-byte BBC Micro block. Compressed timing and a sliced digital input. |
 | [CAN arbitration](../examples/extensions/arbitration/README.md) | Lose arbitration, listen to the winner and decide whether to drive ACK. | Base identifiers and a modeled dominant wire. |
+| [I²C page memory](../examples/extensions/eeprom/README.md) | Write past the end of a page and read across the wrap with a repeated START. Delay STOP after ACK and the previous page survives. | One volatile two-byte page, controller supplies all clocks. |
+| [USB lost ACK](../examples/extensions/usb_retry/README.md) | Repeat a valid DATA packet. A responds again without delivering the data twice. Corrupt it and the wire stays quiet. | One low-speed OUT byte, fixed endpoint, two host slots per success. |
 | [I²C target](../examples/extensions/i2c_target/README.md) | Read the new register value after STOP. Interrupt the write and the old value survives. | One addressed byte, nominal 100 and 400 kHz. |
 | [SPI target](../examples/extensions/spi_target/README.md) | Write the register in one mode and read it back in another. | Four clock modes and a dedicated return. |
 | [USB interrupt OUT](../examples/extensions/usb_ls/README.md) | Flip a data bit. The bad checksum suppresses ACK. | One-byte low-speed transfer. |
