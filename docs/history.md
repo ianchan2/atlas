@@ -1,30 +1,30 @@
 # Why the engine changed
 
-The first design could already speak three protocols at once. We wanted to try a fourth without changing the hardware. That changed the question from “how many ports fit?” to “which resource would the fourth program have to share?”
+The first prototype had three lanes and 192 words of program storage. An early six-lane version had just 176 words in total. Adding execution units was easier than finding room for their instructions.
 
 ## Three lanes, then six
 
-Our first [three-lane implementation](https://github.com/ianchan2/jane-street-asic/commit/ca6556a1b8359bb74b2f3942708c39d5a4471feb) used 64 flip-flop words per lane. Each engine could wait on its own clock edge. [Programmable delays](https://github.com/ianchan2/jane-street-asic/commit/eaaf1adeeacba7230de0b3041e1844052c16427e) let a program change its rate after boot. A [shorter fetch path](https://github.com/ianchan2/jane-street-asic/commit/a840e4ba9c2ac916ac1f4467430d6a99c8c3e75c) helped the three-lane layout meet 60 MHz.
+In the [three-lane prototype](https://github.com/ianchan2/jane-street-asic/commit/ca6556a1b8359bb74b2f3942708c39d5a4471feb), each lane stored 64 instructions in flip-flops. [Programmable delays](https://github.com/ianchan2/jane-street-asic/commit/eaaf1adeeacba7230de0b3041e1844052c16427e) let a program change its bit rate after boot. A [shorter fetch path](https://github.com/ianchan2/jane-street-asic/commit/a840e4ba9c2ac916ac1f4467430d6a99c8c3e75c) helped the layout meet 60 MHz.
 
-The [fourth lane](https://github.com/ianchan2/jane-street-asic/commit/924f4c87b061a6235489abe37caf48bb35b713fc) paid for itself when a workload had a fourth independent job. It did little for a host that still had to feed every operation. Two more lanes increased the cost of storing six copies of the program bank. We squeezed the six programs into 176 words in total. That made the long program fit in only one lane.
+The [fourth lane](https://github.com/ianchan2/jane-street-asic/commit/924f4c87b061a6235489abe37caf48bb35b713fc) could run another job concurrently. Extending the same design to six lanes would have required 384 words. Dividing the available 176 words unevenly left only one lane with room for the longest program.
 
 ## The next address matters
 
-A private [SRAM per lane](https://github.com/ianchan2/jane-street-asic/commit/e51b3b7732df55f6b0d516c43f57c35f00686304) restored equal capacity. The price was synchronous fetch. A branch now costs a refill clock. Stalls also have to preserve the pending word. We accepted that cost because a long instruction stream on A cannot take a fetch slot away from B.
+A private [SRAM per lane](https://github.com/ianchan2/jane-street-asic/commit/e51b3b7732df55f6b0d516c43f57c35f00686304) restored equal capacity. Synchronous memory introduced a timing problem. By the time a branch executes, the next sequential fetch is already in progress. A taken branch costs a refill clock, and a stalled lane must preserve its pending instruction. Each lane pays that cost independently.
 
-Next we moved work off the host. A peripheral could wait for a command on the pins. A result could become a byte of work for the next lane. That required a rule for a full queue, a stalled consumer and an interrupted transaction. The [job contract](lanes.md#job-timing) and [host recovery rules](host.md#services-and-faults) describe the limits.
+A second constraint was the host round trip between jobs. A pin transition can now start a job, and a route can deliver its result directly to another lane. It also raised a question about ownership. If the second lane stops with a full queue, who can discard the pending byte? The [job contract](lanes.md#job-timing) and [host recovery rules](host.md#services-and-faults) specify when the host can intervene.
 
 ## Replacing a live program
 
-Atlas first used all 256 words of one bank for code. A second bank lets the host prepare an image while the other five engines keep running. It also gives us a way back if the comparison fails. Only the instructions roll back. A device may already have seen a pin change.
+A second 256-word bank lets the host write and verify a replacement before selecting it. The other five lanes can continue to run. Rolling back restores the old instructions. It cannot undo a transition that a peripheral has already seen.
 
-The last revision chose a deadline, three pin swaps, a readback check and a programmable polynomial. A fifth idea, recovering the sampling phase after each transition, fit in an ordinary [30-word program](verification.md#a-limit-worth-reproducing). That leaves the policy open to the next author.
+The final revision added a deadline, three pin swaps, a readback check and a programmable CRC polynomial. A proposed hardware feature for recovering the sampling phase after each transition fit in a [30-word program](verification.md#a-limit-worth-reproducing). Keeping it in firmware lets a receiver choose its own sampling policy.
 
 ## After the freeze
 
-We kept the layout and instruction set fixed for the [new experiments](https://github.com/ianchan2/jane-street-asic/commit/990922f2c8c55087fa033d1c2566c990dd308257). Two failures changed our software. An extra MDIO wait moved a clock. Releasing SDA between an ACK and the next data bit briefly let a pull-up raise the wire. A final byte comparison would have missed the second mistake.
+Two of the [first eight experiments](https://github.com/ianchan2/jane-street-asic/commit/990922f2c8c55087fa033d1c2566c990dd308257) exposed firmware errors. An extra wait delayed an MDIO edge by one clock. In the I²C target, releasing SDA between an acknowledgement and the next data bit let the pull-up raise the line briefly. Comparing only the final bytes would have missed the second error.
 
-We then [added 26 separate examples](https://github.com/ianchan2/jane-street-asic/commit/0f86f30f660dc22b4d3410a33c667dfe5c8455b5) and rechecked every plotted sample. The last two exercises put a PS/2 host and a cassette block reader on the same frozen chip. The keyboard supplies an independent clock. The cassette supplies only transitions on one input.
+The [next 26 examples](https://github.com/ianchan2/jane-street-asic/commit/0f86f30f660dc22b4d3410a33c667dfe5c8455b5) used the same layout and instruction set. Two later receivers illustrate the range of timing information available to a program. A PS/2 keyboard supplies a clock on a second wire. A cassette reader has to infer the timing from transitions on its only input.
 
 ## Reading the history
 

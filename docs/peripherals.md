@@ -8,7 +8,7 @@ Give each lane a UART connection. Set A to 115,200 baud and F to 250,000. Put th
 
 ![Requests in brown, replies in green](six.svg)
 
-The first falling edge of every reply lands on clock 206,687. The figure shows a 200 µs window centred on that edge. Both directions use the same wire.
+The first falling edge of every reply lands on clock 206,687. The figure shows a 200 µs window centered on that edge. Both directions use the same wire.
 
 Each lane takes a byte, combines it with a mask and returns a CRC-8. The [programs](../examples/uart/boot.asm) use 55 words each. The host also receives the six original bytes. The lines are half duplex, idle high, with a pull-up on each.
 

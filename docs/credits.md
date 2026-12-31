@@ -49,19 +49,20 @@ Copyright 2025 IHP PDK Authors
 
 ## Physical inputs
 
-The [Tiny Tapeout SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example)
-supplied the adapters. Original Git object IDs identify the exact source
-bytes. The plugin was `522d22b39c02f935ad49409d701904254a04a582`,
-the stripe script `5f3e2a301a1c842197433def12a87bff42ae0cfa`
-and the power Tcl `1e2a5f7e26b1999cb87bf0603cc9fe26d05d088d`.
-The distributed Python files add explicit Atlas change notices.
-Local reconstruction requires these headers and restores the exact
-recorded CAD inputs. No process kit or simulation libraries are needed
-to read the guide.
+The [Tiny Tapeout SRAM example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example) supplied the power-grid adapters. The original Git object IDs identify the source files used in the layout.
+
+| File | Git object ID |
+|---|---|
+| SRAM plugin | `522d22b39c02f935ad49409d701904254a04a582` |
+| Stripe script | `5f3e2a301a1c842197433def12a87bff42ae0cfa` |
+| Power-grid Tcl | `1e2a5f7e26b1999cb87bf0603cc9fe26d05d088d` |
+
+The distributed Python files include notices describing the changes for Atlas. The [rebuild](hardening.md) checks those notices and restores the exact inputs used by the layout tools. Reading this guide requires neither a process kit nor simulation libraries.
 
 ## Protocols
 
-The [catalogue](catalogue.md) links specifications, format descriptions
-and reference implementations. Device codes, symbol mappings, chip
-sequences and checksums serve interoperability. The examples generate
-test traffic locally. See [development methods](method.md) for AI use.
+The [catalogue](catalogue.md) links to specifications, format descriptions and reference implementations. The examples use the published device codes, symbol mappings and checksums to generate test traffic locally.
+
+## Guide
+
+For more on the approach used in the opening experiment, see Jane Street’s [Hardcaml starter project](https://github.com/janestreet/hardcaml_template_project) and [The Joy of Expect Tests](https://blog.janestreet.com/the-joy-of-expect-tests/).

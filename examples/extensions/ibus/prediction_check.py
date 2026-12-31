@@ -1,4 +1,4 @@
-"""Cross-check sealed handwritten predictions against the binary interpreter.
+"""Check the timing predictions recorded before simulation against the binary interpreter.
 Supplementary arithmetic sweep. The only wrapper vectors are the 15 locked polls.
 """
 import sys,json

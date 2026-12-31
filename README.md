@@ -1,46 +1,44 @@
 # Atlas
 
-Atlas is a six-lane programmable I/O engine for Tiny Tapeout. The host can replace one lane’s 256-word program while the other five run.
+Atlas is a six-lane programmable I/O engine for Tiny Tapeout. Each lane runs a program of up to 256 words. The host can replace one program while the other five keep running.
 
-[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
+Suppose six ports are due to change their outputs on the same clock. If a framing error cancels the UART reply, what happens to the other five?
 
-If the UART sees a bad stop bit, do the other five lanes still switch on time?
+In the [90 MHz gate simulation](docs/experiment.md), all six pins change at tick **214342**. Repeat the test with a bad stop bit and the UART stays silent. The other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
 
-We scheduled six pin changes for tick **214342** in a 90 MHz gate simulation. We kept the programs fixed and changed one input at a time.
+![All six pins change in the first trial. B stays high in the second and A stays high in the third.](docs/simultaneous.svg)
 
-![At the center of each window, all six pins change, then all except B, then all except A.](docs/simultaneous.svg)
+## Compare the three traces
 
-## Follow one edge in 90 seconds
+[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. The guide runs offline.
 
-Open [the pin viewer](Atlas.html#signals). Choose each trial below from **Capture** under **Six lanes**. Press **−1** then **+1** to cross the marker.
+In [Interactive → Protocols](Atlas.html#signals), find **Six lanes** in the **Capture** menu. Select a trace and press **−1** and **+1** to step across the marked clock. The programs are identical in all three trials.
 
 | Capture | Tick | What changes at the marker |
 |---|---:|---|
-| Six edges | 214342 | All six rows change. B starts a UART reply by pulling PAD4 low. |
-| A bad stop bit | 237686 | PAD4 stays high. The other five rows still change. |
-| Change one bit | 261606 | B replies again. A new SPI command changes the first reply bit, so UO1 stays high. |
+| Six edges | 214342 | All six pins change. B starts a UART reply by pulling PAD4 low. |
+| A bad stop bit | 237686 | B detects a framing error. PAD4 stays high. |
+| Change one bit | 261606 | B replies normally. A different SPI command changes the first reply bit on A, so UO1 stays high. |
 
-In each altered trial, the other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
+In the [routed delay model](timed/README.md), the six transitions at tick 214342 span 1,161 ps. Static timing analysis gives the 90 MHz result. All measurements here come from digital models. No fabricated chip was tested.
 
-## Check a result
+## Check the result
 
-This command decodes a saved gate capture. Run it from the project root with Python 3.10+ and its standard library.
+Run this command from the project root with Python 3.10 or later. It decodes the saved gate capture using only the standard library.
 
 ```sh
 python3 -IB examples/extensions/run.py mixed
 ```
 
-Expect `mixed saved 360000`. Under `windows`, check `lanes` for `control` (`ABCDEF`), `bad_stop` (`ACDEF`) and `one_bit` (`BCDEF`).
+Look for `mixed saved 360000`. Under `windows`, the `lanes` entries for `control`, `bad_stop` and `one_bit` should be `ABCDEF`, `ACDEF` and `BCDEF`.
 
-Now try `python3 -IB examples/extensions/run.py switch`. A damaged replacement leaves B speaking UART. Install 31 instructions and the same wire answers a Joybus request. Roll back without rebooting. [Check all five neighbors](examples/extensions/switch/README.md) while the host changes B. In each comparison, all 218 nonserial transitions also match their quiet control down to the picosecond in the typical delay model.
+For a test that changes the program itself, run `python3 -IB examples/extensions/run.py switch`. The host first sends a damaged replacement. B continues to answer UART requests. A valid 31-instruction program turns the same pin into a Joybus responder. The host then switches back to UART without rebooting. In the [routed comparison](examples/extensions/switch/README.md), all 218 nonserial transitions match the host-idle run to the picosecond in each of the three cases.
 
-## Where to look next
+## Further reading
 
-- [Write your first program](docs/pulse.md) or follow [a signal through a lane](docs/guide.md).
-- [Change the receive clock](examples/extensions/ether_sync/README.md), [lose two USB acknowledgements](examples/extensions/usb_ep0/README.md) or [try a blind programming exercise](examples/extensions/fsi/README.md).
-- [Browse the catalogue](docs/catalogue.md) and [compare full exchanges](docs/protocols.md).
-- [Verify a claim](docs/verification.md), inspect [physical results](docs/physical.md) or [repeat the layout work](docs/hardening.md).
+- [Write a first program](docs/pulse.md) or [follow a byte through a lane](docs/guide.md).
+- [Recover a drifting clock](examples/extensions/ether_sync/README.md), [retry a USB transfer](examples/extensions/usb_ep0/README.md) or [relay an FSI tag](examples/extensions/fsi/README.md).
+- [Browse the catalogue](docs/catalogue.md) and [compare protocol exchanges](docs/protocols.md).
+- [Reproduce the checks](docs/verification.md), [inspect the layout](docs/physical.md) or [rebuild it from source](docs/hardening.md).
 
-In the [routed delay model](timed/README.md), the six edges at tick 214342 span 1,161 ps. The 90 MHz timing result comes from extracted static analysis. All experiments are digital. No fabricated chip was tested.
-
-[Design history](docs/history.md) · [AI disclosure](docs/method.md) · [Credits](docs/credits.md) · [Notice](NOTICE) · [License](LICENSE)
+[Design history](docs/history.md) · [Development and review](docs/method.md) · [Credits](docs/credits.md) · [Notice](NOTICE) · [License](LICENSE)

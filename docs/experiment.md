@@ -1,12 +1,12 @@
 # Six at once
 
-We can count how many protocols fit on a chip. A harder question is whether six of them can need the same clock.
+The host starts six jobs in sequence. How can they all change a pin on the same clock?
 
-The host starts six jobs in sequence. We choose when the peers send their inputs so that the jobs will each change one pin at tick **214342**. This is a deliberately arranged collision of deadlines. The six pins are distinct.
+Each job waits for a different input. By adjusting when those inputs arrive, we can arrange for all six outputs to change at tick **214342**. We then repeat the experiment twice, changing one input at a time.
 
 ![Pin transitions in three trials](simultaneous.svg)
 
-The [routed delay replay](../timed/README.md) resolves the center of the first window. The edges share a clock, yet the first and last transitions are 1,161 ps apart. Here are the wrapper events after the rising edge at tick 214342, with nominal interconnect, typical cells at 1.2 V and 25 °C and ideal external drives.
+The [routed delay replay](../timed/README.md) shows what happens within that clock period. The first and last transitions are 1,161 ps apart. The table gives the delay from the rising edge at tick 214342 to each wrapper event, using nominal interconnect, typical cells at 1.2 V and 25 °C, and ideal external drives.
 
 | Delay | Change |
 |---:|---|
@@ -32,7 +32,7 @@ All byte values are hexadecimal. In [the pin viewer](../Atlas.html#signals), cho
 
 ## Take one away
 
-Hold B’s input low for its stop bit. B stops. The host reads fault 2 at tick 243305 and clears B before the next job. The other five lanes match the control for all **22,672 clocks** of the comparison, including output enables. Checking enables matters. A pull-up can make a released pin look exactly like a driven one.
+Hold B’s input low during the stop bit. B suppresses its reply. The host reads fault 2 at tick 243305 and clears B before the next job. The other five lanes match the control for all **22,672 clocks**, including their output enables. Checking the enables matters because a pull-up can make a released pin look exactly like a driven one.
 
 Now restore B and change the SPI command from `76` to `56`. Its CRC becomes `A5`. MISO is high already, so this time A loses an edge. The five unaffected lanes again match for 22,672 clocks. This distinguishes a response to new data from a recording of the control waveform.
 
@@ -42,9 +42,9 @@ Drain B, pause it and run the other five jobs twice. The first time the host sta
 
 After restart, the [new B program](../examples/extensions/mixed/fast.asm) takes the same byte at twice the rate. It returns `18`, a CRC, instead of the complement. Six transitions line up again at tick **353878**.
 
-## A clock we got wrong
+## An extra clock after the MDIO preamble
 
-In the first version, F waited one clock too long after the MDIO preamble. The checker found 444 mismatches, all on F. Removing the extra wait fixed the program. The comparison stayed the same.
+The first version of F waited one clock too long after the MDIO preamble. That single delay caused 444 mismatches, all on F. Removing the wait made the program pass the original check.
 
 ```sh
 python3 -IB examples/extensions/run.py mixed
