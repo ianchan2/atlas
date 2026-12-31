@@ -1,0 +1,35 @@
+name: Atlas ARM64 rebuild
+'on':
+  push:
+    branches: ['ci/atlas-hosted-rebuild']
+    paths:
+      - '.github/workflows/atlas-rebuild.yml'
+      - 'ci/hosted/**'
+
+permissions:
+  contents: read
+concurrency:
+  group: atlas-arm64-rebuild
+  cancel-in-progress: false
+
+jobs:
+  route:
+    if: github.repository == 'ianchan2/jane-street-asic' && github.event.repository.private == false && !github.event.deleted
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Check out this push
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: atlas
+          persist-credentials: false
+      - name: Get pinned IHP tile definition
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 18d837117bb87eb958fb0bd8702b498aed1652f7
+          path: support
+          persist-credentials: false
+      - name: Verify platform, toolchain and source inputs
+        working-directory: atlas
+        run: bash ci/hosted/preflight.sh
