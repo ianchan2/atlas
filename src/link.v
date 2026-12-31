@@ -14,6 +14,8 @@ module proto_link #(
     output reg  [2:0]  lane,
     input  wire [11:0] snapshot,
     input  wire [LANES-1:0] permit,
+    input  wire        can_arm_a, armed_a,
+    output wire        arm_a,
     output wire        cfg_write,
     output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
@@ -74,10 +76,12 @@ module proto_link #(
     wire [7:0] permissions = {{(8-LANES){1'b0}},permit};
     wire protected_close = clean_close && live && state == PENDING &&
                            lane_valid && !shift[12] && shift[0] && !(^shift);
-    wire frame_ok = protected_close && shift[11:10] == 0;
+    // Previously reserved opcode. No ordinary A transaction while armed.
+    assign arm_a = protected_close && shift == 18'h0054b && can_arm_a && !armed_a;
+    wire frame_ok = protected_close && !(armed_a && lane == 0) && shift[11:10] == 0;
     assign cfg_value = {shift[10],shift[8:1]};
     assign cfg_write = protected_close && shift[14:13] == 0 && shift[11] && permissions[lane];
-    assign commit = cfg_write || (frame_ok && (shift[14] || shift[13]));
+    assign commit = arm_a || cfg_write || (frame_ok && (shift[14] || shift[13]));
     assign push = commit && shift[14] && frozen[11];
     assign pop = commit && shift[13] && frozen[10];
     assign data = shift[8:1];
@@ -118,12 +122,12 @@ module proto_link #(
                 end
             end else if (!prev_cs && cs_n) begin
                 state <= IDLE;
-                dout <= boot_ok || frame_ok || cfg_write;
+                dout <= boot_ok || frame_ok || cfg_write || arm_a;
                 if (boot_ok) live <= 1;
                 else if (!live) counts <= 0;
                 if (commit) begin
                     phase <= !phase;
-                    cache <= cfg_write ? {lane,cfg_value,1'b1} : frozen;
+                    cache <= arm_a ? 13'h14b : cfg_write ? {lane,cfg_value,1'b1} : frozen;
                 end
             end else if (!cs_n && state != IDLE) begin
                 if (expired) begin

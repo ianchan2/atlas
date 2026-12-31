@@ -1,6 +1,6 @@
-# 6E64 · Restore 64 words per lane with synchronous SRAM
+# 6E64 · Let A respond to a peer without host polling
 
-Fetch row zero at launch, resolve the next address on issue and hold the memory output across stalls. The six banks now hold 384 words.
+Arm the SPI target on A and commit its byte at normal completion. Five other services ran during the interval between a write and a read.
 
 ## Recovered checkpoint
 

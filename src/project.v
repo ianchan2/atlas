@@ -63,10 +63,20 @@ module tt_um_ianchan2_proto (
                            lane == 3'd4 ? status[4] :
                            lane == 3'd5 ? status[5] : 12'b0;
 
+    // ARM is sticky until reset or deselection. Both queues must be empty.
+    wire arm_a;
+    reg armed_a;
+    wire can_arm_a = permit[0] && !status[0][10] && counts[23:20] == 1 &&
+                     ui_prev[3] && ui_sync[3];
+    always @(posedge clk) begin
+        if (clear || !live) armed_a <= 0;
+        else if (arm_a) armed_a <= 1;
+    end
     proto_link #(.LANES(6)) link (
         .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
         .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
         .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
+        .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
         .permit(permit), .cfg_write(cfg_write), .cfg_value(cfg_value),
         .lane(lane), .snapshot(snapshot), .commit(commit), .push(push),
         .pop(pop), .data(data)
@@ -100,7 +110,18 @@ module tt_um_ianchan2_proto (
         wire [3:0] count = counts[23-4*i -: 4];
         wire [5:0] pc;
         wire [7:0] tx_head, result;
-        wire start, busy, stage, done;
+        wire host_start, busy, stage, done;
+        wire listen = i == 0 && armed_a;
+        wire trigger = prev[i][0] && !pins[i][0];
+        wire start = listen ? (!park && !busy && trigger) : host_start;
+        wire abort_frame = listen && busy && pins[i][0];
+        wire [7:0] working_x;
+        reg [7:0] saved_x;
+        // Only a clean HALT publishes X. An abort clears the engine only.
+        always @(posedge clk) begin
+            if (park || !listen) saved_x <= 0;
+            else if (done) saved_x <= working_x;
+        end
         wire [2:0] fault;
 
         wire [5:0] next_row;
@@ -132,10 +153,10 @@ module tt_um_ianchan2_proto (
 
         proto_queue fifo (
             .permit(permit[i]),
-            .clk(clk), .clear(park), .count(count),
+            .clk(clk), .clear(park || listen), .count(count),
             .commit(commit && selected), .push(push && selected),
             .pop(pop && selected), .data(data), .snapshot(status[i]),
-            .start(start), .tx_head(tx_head), .busy(busy), .stage(stage),
+            .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)
         );
         proto_engine #(
@@ -145,8 +166,9 @@ module tt_um_ianchan2_proto (
             .IDLE(i == 5 ? 3'b000 : 3'b001)
         ) engine (
             .cfg(cfg), .cfg_valid(cfg_valid),
-            .clk(clk), .clear(park), .start(start), .count(count),
-            .tx_head(tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
+            .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
+            .seed_x(listen ? saved_x : 8'h00), .working_x(working_x),
+            .tx_head(listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
             .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
             .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)

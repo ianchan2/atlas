@@ -9,7 +9,8 @@ module proto_engine #(
 ) (
     input  wire        clk, clear, start,
     input  wire [3:0]  count,
-    input  wire [7:0]  tx_head,
+    input  wire [7:0]  tx_head, seed_x,
+    output wire [7:0]  working_x,
     input  wire [8:0]  cfg,
     input  wire        cfg_valid,
     output reg  [5:0]  pc,
@@ -46,6 +47,7 @@ module proto_engine #(
     wire next_byte = instruction == 16'hc001;
     wire dlyreg = instruction == 16'hc0d0;
     assign result = rx;
+    assign working_x = x;
 
     // The current word stays at PC while polling. For timed actions, advance
     // PC immediately but inhibit issue for duration-1 edges. A missed poll
@@ -163,7 +165,7 @@ module proto_engine #(
             payload <= clear ? 8'b0 : tx_head;
             tx <= 0;
             rx <= 0;
-            x <= 0;
+            x <= clear ? 8'b0 : seed_x;
         end else if (stop) begin
             busy <= 0;
         end else if (busy) begin
