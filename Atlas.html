@@ -2224,7 +2224,7 @@ For the UART request `69`, B returns `96` before the attempted change, after ref
 
 The [wire observer](decode_b.py) checks every command and response cell, idle intervals and driver ownership. Following [Jeff Longo’s measured timing and ID fields](https://jefflongo.dev/posts/gc-controller-reverse-engineering-part-1/), this digital fixture uses 450-clock console cells and 360-clock device cells, MSB first. Low durations for zero and one are 338 and 112 clocks from the console, 270 and 90 from B. The console widths round the half-tick values. B samples only three points per command cell. A pulse change between those samples can escape the program even when the external observer would detect it.
 
-The console and UART peer are scripted and never contend. The fixture assumes an ideal pull-up and one job per request. Only ID is implemented. The two status bytes are host inputs, with no simulated origin or polling state machine. Rollback restores code, leaving private bytes and prior external effects alone. The clock checks use functional digital models. There is no board IO or delay annotation on this experiment.
+The console and UART peer are scripted and never contend. The fixture assumes an ideal pull-up and one job per request. Only ID is implemented. The two status bytes are host inputs, with no simulated origin or polling state machine. Rollback restores code, leaving private bytes and prior external effects alone. This capture uses functional digital models without delays. A [separate routed replay](../../../timed/README.md) uses the same stimulus and checks the timing of every visible transition. Both omit board I/O.
 </pre></article>
 <article class="srcpage" id="source-examplesextensionsethersyncreadmemd"><h1>examples/extensions/ether_sync/README.md</h1><p>Use Back to return to the guide.</p><pre># Recover a 10 Mb/s Manchester request
 
@@ -2386,7 +2386,11 @@ python3 -IB timed/run.py both --kit &quot;$KIT&quot; --bin &quot;$BIN&quot; --ou
 python3 -IB timed/check.py --run /tmp/atlas-delay
 python3 -IB timed/extend.py both --kit &quot;$KIT&quot; --bin &quot;$BIN&quot; --out /tmp/atlas-next --jobs 2
 python3 -IB timed/extend.py both --out /tmp/atlas-next --check
+cmp /tmp/atlas-next/switch/summary.json timed/capture/switch.json
+cmp /tmp/atlas-next/recovery/summary.json timed/capture/recovery.json
 ```
+
+For switch and recovery, `--check` rechecks the raw samples, events and verdict against the new run&#x27;s own summary. Both `cmp` commands must succeed to reproduce the archived timing, including the exact event stream hashes and measured delays. A matching functional verdict alone is insufficient.
 
 The saved check regenerates each [program and peer schedule](../examples/extensions/run.py), verifies the functional pin stream and decoder verdict and checks the recorded transitions against every predicted bit change. Each compressed edge row is a zero-based clock, an integer delay in ps after its rising edge and the resulting hexadecimal UO, UIO enable and UIO data. Clock 10 seeds the edge comparison. The recorder starts at clock 11 to omit startup transients. Every synchronous change must occur once during the high phase. The checker separately requires the single falling reply at terminal clear, after the bench changes its inputs and before the late sample. Distinct bits may switch at different times. Unknowns, missing changes, early or late edges and extra toggles fail the check.
 

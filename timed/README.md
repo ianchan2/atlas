@@ -65,7 +65,11 @@ python3 -IB timed/run.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-delay -
 python3 -IB timed/check.py --run /tmp/atlas-delay
 python3 -IB timed/extend.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-next --jobs 2
 python3 -IB timed/extend.py both --out /tmp/atlas-next --check
+cmp /tmp/atlas-next/switch/summary.json timed/capture/switch.json
+cmp /tmp/atlas-next/recovery/summary.json timed/capture/recovery.json
 ```
+
+For switch and recovery, `--check` rechecks the raw samples, events and verdict against the new run's own summary. Both `cmp` commands must succeed to reproduce the archived timing, including the exact event stream hashes and measured delays. A matching functional verdict alone is insufficient.
 
 The saved check regenerates each [program and peer schedule](../examples/extensions/run.py), verifies the functional pin stream and decoder verdict and checks the recorded transitions against every predicted bit change. Each compressed edge row is a zero-based clock, an integer delay in ps after its rising edge and the resulting hexadecimal UO, UIO enable and UIO data. Clock 10 seeds the edge comparison. The recorder starts at clock 11 to omit startup transients. Every synchronous change must occur once during the high phase. The checker separately requires the single falling reply at terminal clear, after the bench changes its inputs and before the late sample. Distinct bits may switch at different times. Unknowns, missing changes, early or late edges and extra toggles fail the check.
 
