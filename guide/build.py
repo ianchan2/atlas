@@ -103,7 +103,7 @@ for page,i in ids.items():
     if i in ('signals','interactive'):
         body=page.read_text()
     elif i=='placement':
-        body='<iframe id="placed" title="Placed cells and routed nets" srcdoc="'+esc(page.read_text())+'"></iframe>'
+        body='<iframe id="placed" title="Placed cells and routed nets" srcdoc="'+esc(page.read_text().replace('./gds_render.png','./guide/gds_render.png'))+'"></iframe>'
     elif i=='trace':
         trace=page.read_text().replace('href="../examples/before.asm"','target="_parent" href="#source-examplesbeforeasm"').replace('href="../examples/after.asm"','target="_parent" href="#source-examplesafterasm"').replace('href="host.md"','target="_parent" href="#host"')
         for p in ['before','after']:src[root/f'examples/{p}.asm']='source-examples'+p+'asm'

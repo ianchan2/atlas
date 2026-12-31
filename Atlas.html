@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas • A programmable I/O engine</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; frame-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: file:; script-src 'unsafe-inline'; frame-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#142c40;--navy:#132f46;--sea:#006b5c;--dim:#465f73;--line:#d0dadd;--paper:#fafaf7;--mute:#eef3f3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -142,7 +142,7 @@ body:not(.in-lab) main{padding-top:12px}
 F returned 0x96 before the change and 0x69 after it.
 A-E matched the control for 41,000 clocks, including 32,922 during the update.
 Rejected 5 deliberate errors.</pre>
-<p>Open <a href="#interactive">Atlas.html</a> locally. <strong>Interactive</strong> lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. The whole guide works offline.</p>
+<p>Open <a href="#interactive">Atlas.html</a> locally. <strong>Interactive</strong> lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the <code>guide</code> folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.</p>
 <h2 id="intro--read-on">Read on</h2>
 <ul>
 <li><a href="#experiment">Six at once</a> follows the experiment above, including a memory readback during a program change.</li>
@@ -1036,6 +1036,9 @@ python3 -IB wave.py ibus sensor.vcd --start 1319136 --stop 1379900</pre>
 <h2 id="physical--a-route-that-missed-timing">A route that missed timing</h2>
 <p>We used LibreLane, OpenROAD and OpenSTA. After moving the cells, the router finished with no reported design rule violations. The setup slack was still −151 ps. A data path arrived too late. Thirteen input paths had the opposite problem. The worst hold slack was −39 ps.</p>
 <p>We delayed the thirteen inputs, buffered five SRAM branches with slow transitions and split a load on the late path. That changed 19 cells. We checked which endpoints each change affected, routed the result again and extracted the wire delays.</p>
+<h2 id="physical--follow-a-memory-into-the-layout">Follow a memory into the layout</h2>
+<p>In <a href="#placement">Interactive → Layout</a>, select <strong>B</strong>, zoom in and switch from <strong>Map</strong> to <strong>Blend</strong>. The labels stay put. Choose <strong>GDS</strong> to see the original raster without the lane colors. One pixel represents about 0.10 µm. Extra zoom enlarges the pixels.</p>
+<p>The raster comes from the <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/52927505074">Tiny Tapeout action</a> on the same GDS. The viewer loads the 17,242 × 7,106 image only on request. Use the GDS itself in KLayout to inspect a layer or measure a spacing. The colored placement map and selected wire centerlines explain function. They cannot establish geometry or timing.</p>
 <h2 id="physical--at-90-mhz">At 90 MHz</h2>
 <p>Each pair below is the least setup and hold slack in nanoseconds. The first budget reserves 20% of the period on each interface. The second keeps a longer absolute delay on the inputs and outputs. Both use 250 ps clock uncertainty, early and late derates of 0.95 and 1.05, and nominal interconnect extraction.</p>
 <div class="table"><table class=""><thead><tr><th>Cell corner</th><th><a href="#source-physicalmain90sdc">2.222 ns I/O</a></th><th><a href="#source-physicalfixed90sdc">2.857 ns I/O</a></th></tr></thead><tbody>
@@ -1331,8 +1334,8 @@ window.addEventListener(&quot;resize&quot;,draw);select();
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; script-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
-&lt;title&gt;Atlas 6AD8 · Physical layout&lt;/title&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; img-src &#x27;self&#x27; file:; style-src &#x27;unsafe-inline&#x27;; script-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Atlas 6AD8 · Placement and GDS&lt;/title&gt;
 &lt;style&gt;
 :root{--ink:#142c40;--navy:#132f46;--sea:#006b5c;--dim:#465f73;--line:#c9d6da;--paper:#fafaf7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -1402,14 +1405,39 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 }
 @media(max-width:375px){#lanes i{display:none}#lanes button{border-bottom:3px solid var(--chip,var(--line))}#lanes button[aria-pressed=true]{border-bottom-color:transparent}}
 @media(max-height:565px){header{padding:4px 0}article{min-height:85px}.bar{padding:6px 0;min-height:45px}}
+
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line)}
+.viewbar nav{border:0}
+#surface{display:flex;gap:2px;padding:2px;border-radius:6px;background:#e5eeed;margin-bottom:5px}
+#surface button{height:29px;min-width:64px;background:transparent;border:0;color:var(--dim);font-size:13px}
+#surface button:hover{color:var(--sea);background:#fff9}
+#surface button[aria-pressed=true]{background:var(--sea);color:white}
+#surface button:focus-visible{outline-offset:1px}
+#loadnote{position:absolute;top:10px;left:50%;transform:translateX(-50%);border-radius:5px;background:#132f46;color:white;padding:6px 14px;text-align:center;font-size:13px;pointer-events:none;width:max-content;max-width:95%}
+#loadnote:empty{display:none}
+#description{display:grid}
+#description p{grid-area:1 / 1}
+#rawnote,body.raw:not(.cell) #summary{visibility:hidden}
+body.raw:not(.cell) #rawnote{visibility:visible}
+@media(max-width:690px){
+ .viewbar{flex-direction:column-reverse;gap:0;align-items:stretch}
+ #surface{align-self:stretch;margin:3px 0}
+ #surface button{flex:1;height:32px}
+ .viewbar nav{justify-content:space-between}
+}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;main&gt;
 &lt;header&gt;&lt;h1&gt;Physical layout&lt;/h1&gt;&lt;span class=&quot;stamp&quot;&gt;Atlas · 6AD8&lt;/span&gt;&lt;button id=&quot;info&quot; aria-haspopup=&quot;dialog&quot;&gt;Reading guide&lt;/button&gt;&lt;/header&gt;
-&lt;nav aria-label=&quot;Layout view&quot;&gt;
+&lt;div class=&quot;viewbar&quot;&gt;&lt;nav aria-label=&quot;Layout view&quot;&gt;
 &lt;button&gt;Placement&lt;/button&gt;&lt;button&gt;SRAM reads&lt;/button&gt;&lt;button&gt;Setup&lt;/button&gt;&lt;button&gt;Hold&lt;/button&gt;
 &lt;/nav&gt;
+&lt;div id=&quot;surface&quot; role=&quot;group&quot; aria-label=&quot;Drawing layers&quot;&gt;
+&lt;button aria-pressed=&quot;true&quot; title=&quot;Colored placement and selected nets&quot;&gt;Map&lt;/button&gt;
+&lt;button aria-pressed=&quot;false&quot; title=&quot;Overlay the placement on the GDS render&quot;&gt;Blend&lt;/button&gt;
+&lt;button aria-pressed=&quot;false&quot; title=&quot;Show the original Tiny Tapeout raster without annotations&quot;&gt;GDS&lt;/button&gt;
+&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;bar&quot;&gt;
 &lt;div id=&quot;lanes&quot; role=&quot;group&quot; aria-label=&quot;Memory selection&quot;&gt;&lt;button id=&quot;all&quot;&gt;All&lt;/button&gt;&lt;/div&gt;
 &lt;div id=&quot;steps&quot; hidden&gt;
@@ -1420,7 +1448,7 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 &lt;span id=&quot;caption&quot;&gt;Drag to pan · Scroll to zoom&lt;/span&gt;
 &lt;/div&gt;
 &lt;div id=&quot;figure&quot;&gt;
-&lt;canvas tabindex=&quot;0&quot; aria-label=&quot;Atlas layout. Plus and minus zoom. Arrow keys pan. Home fits the selection.&quot; aria-describedby=&quot;summary&quot;&gt;&lt;/canvas&gt;
+&lt;canvas tabindex=&quot;0&quot; aria-label=&quot;Atlas layout. Plus and minus zoom. Arrow keys pan. Home fits the selection.&quot; aria-describedby=&quot;summary&quot;&gt;&lt;/canvas&gt;&lt;span role=&quot;status&quot; id=&quot;loadnote&quot;&gt;&lt;/span&gt;
 &lt;/div&gt;
 &lt;div class=&quot;tools&quot;&gt;
 &lt;div id=&quot;scale&quot;&gt;&lt;span id=&quot;tick&quot;&gt;&lt;/span&gt;&lt;span id=&quot;um&quot;&gt;&lt;/span&gt;&lt;/div&gt;
@@ -1431,13 +1459,17 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 &lt;/div&gt;
 &lt;article aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;
 &lt;div class=&quot;top&quot;&gt;&lt;h3 id=&quot;heading&quot;&gt;&lt;/h3&gt;&lt;span id=&quot;badge&quot;&gt;&lt;/span&gt;&lt;/div&gt;
-&lt;p id=&quot;summary&quot;&gt;&lt;/p&gt;&lt;p id=&quot;detail&quot; hidden&gt;&lt;/p&gt;
+&lt;div id=&quot;description&quot;&gt;&lt;p id=&quot;rawnote&quot;&gt;Original GDS render. Switch to Blend for lane colors and selected nets.&lt;/p&gt;&lt;p id=&quot;summary&quot;&gt;&lt;/p&gt;&lt;/div&gt;&lt;p id=&quot;detail&quot; hidden&gt;&lt;/p&gt;
 &lt;/article&gt;
 &lt;/main&gt;
 &lt;dialog id=&quot;guide&quot; aria-labelledby=&quot;heading2&quot;&gt;
 &lt;div class=&quot;top&quot;&gt;&lt;h2 id=&quot;heading2&quot;&gt;Reading the layout&lt;/h2&gt;&lt;button id=&quot;close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;
 &lt;p&gt;Atlas 6AD8 occupies 1,724.16 × 710.64 µm. The origin is at the lower left. A–F are programmable lanes. Each owns a single 512 × 16 SRAM with two 256-word program images. Trace stores 64 events in a seventh SRAM.&lt;/p&gt;
 &lt;p&gt;Drag to pan, pinch or scroll to zoom, and tap a memory or cell to inspect it. Fit frames the current selection. For a keyboard, focus the drawing and use +, −, the arrow keys and Home.&lt;/p&gt;
+
+&lt;h3&gt;Compare the map with the GDS render&lt;/h3&gt;
+&lt;p&gt;Choose a lane, then switch layers without moving the view. &lt;strong&gt;Map&lt;/strong&gt; shows the colored placement. &lt;strong&gt;Blend&lt;/strong&gt; keeps labels and selected wire centerlines over the raster. &lt;strong&gt;GDS&lt;/strong&gt; shows the original Tiny Tapeout PNG alone. In every view, taps inspect the underlying placement.&lt;/p&gt;
+&lt;p&gt;The PNG spans the full die at 17,242 × 7,106 pixels, about 0.10 µm per pixel. Its top edge is the high-Y side of the map. Zooming past native resolution enlarges pixels. The render combines layers and cannot identify individual nets or establish clearances.&lt;/p&gt;
 &lt;h3&gt;Which cells belong to a lane?&lt;/h3&gt;
 &lt;p&gt;Solid colors mark memory footprints and registers named for each bank or trace. Lighter colors mark logic whose next register data inputs or functional memory inputs all belong to that one group. This estimate follows the gate netlist upstream and stops at register and memory outputs. Gray includes shared logic, infrastructure and unassigned cells. Spacers are hidden.&lt;/p&gt;
 &lt;p&gt;Occupancy combines standard cells and SRAM footprints over the rectangular core. The drawing uses placed DEF origins and LEF cell sizes. It shows cell footprints and selected wire centerlines. Mask shapes, vias, patch rectangles and power grids are omitted.&lt;/p&gt;
@@ -1580,13 +1612,71 @@ function mark(c,s,color){
  ctx.fill();ctx.stroke();
  if(s)text(s,x,y+.4,&#x27;bold 12px system-ui&#x27;, &#x27;#fff&#x27;);
 }
+
+const surfaceButtons=Array.from(document.querySelectorAll(&#x27;#surface button&#x27;));
+const raster=new Image();
+let surface=0,fetching=false,loaded=false;
+function switchSurface(index){
+ surface=index;
+ surfaceButtons.forEach((b,i)=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,i===index));
+ const raw=loaded&amp;&amp;surface===2;
+ document.body.classList.toggle(&#x27;raw&#x27;,raw);
+ describeSurface();
+ $(&#x27;loadnote&#x27;).textContent=index&amp;&amp;!loaded?&#x27;Loading the full GDS render…&#x27;:&#x27;&#x27;;
+ if(index&amp;&amp;!loaded&amp;&amp;!fetching){
+  fetching=true;
+  raster.src=&#x27;./guide/gds_render.png&#x27;;
+ }
+ paint();
+}
+function describeSurface(){
+ document.body.classList.toggle(&#x27;cell&#x27;,selected!==null);
+ const note=selected===null&amp;&amp;loaded&amp;&amp;surface===2;
+ canvas.setAttribute(&#x27;aria-describedby&#x27;,note?&#x27;rawnote&#x27;:&#x27;summary&#x27;);
+}
+function missingPNG(){
+ fetching=false;
+ switchSurface(0);
+ $(&#x27;loadnote&#x27;).textContent=&#x27;Map only. Keep the PNG in the guide folder when unzipping.&#x27;;
+}
+raster.onerror=missingPNG;
+raster.onload=()=&gt;{
+ if(raster.naturalWidth!==17242||raster.naturalHeight!==7106){missingPNG();return}
+ loaded=true;fetching=false;switchSurface(surface);
+};
+surfaceButtons.forEach((b,i)=&gt;b.onclick=()=&gt;switchSurface(i));
+// PNG row zero is the north edge. Clip to integral source pixels, then use the
+// placement transform for their true edges, including subpixel pan offsets.
+function drawRaster(k){
+ const w=raster.naturalWidth,h=raster.naturalHeight;
+ const x=clamp(Math.floor(wx(0)*w/W),0,w),u=clamp(Math.ceil(wx(width)*w/W),0,w);
+ const y=clamp(Math.floor((H-wy(0))*h/H),0,h),v=clamp(Math.ceil((H-wy(height))*h/H),0,h);
+ if(x&gt;=u||y&gt;=v)return;
+ ctx.save();
+ ctx.imageSmoothingEnabled=Math.max(k*ratio*W/w,k*ratio*H/h)&lt;1;
+ if(ctx.imageSmoothingEnabled)ctx.imageSmoothingQuality=&#x27;medium&#x27;;
+ ctx.drawImage(raster,x,y,u-x,v-y,px(x*W/w),py(H-y*H/h),(u-x)*k*W/w,(v-y)*k*H/h);
+ ctx.restore();
+}
 function draw(){
  waiting=false;
  if(width&lt;2||height&lt;2)return;
  const k=scale(),unit=k*3780,x0=px(0),y0=py(H);
  ctx.setTransform(ratio,0,0,ratio,0,0);
  ctx.fillStyle=&#x27;#ffffff&#x27;;ctx.fillRect(0,0,width,height);
- ctx.fillStyle=&#x27;#f2f5f5&#x27;;ctx.fillRect(x0,y0,W*k,H*k);
+
+ const showRaster=surface!==0&amp;&amp;loaded;
+ if(showRaster)drawRaster(k);
+ if(!showRaster||surface!==2)drawPlacement(k,unit,x0,y0,showRaster);
+ const max=(width&lt;400?65:100)/(1000*k),p=10**Math.floor(Math.log10(max));
+ const length=[5,2,1].find(m=&gt;m*p&lt;=max)*p;
+ $(&#x27;tick&#x27;).style.width=length*1000*k+&#x27;px&#x27;;
+ $(&#x27;um&#x27;).textContent=Number(length.toPrecision(2))+&#x27; µm&#x27;;
+ $(&#x27;zoom&#x27;).textContent=Number(z.toFixed(1))+&#x27;×&#x27;;
+}
+function drawPlacement(k,unit,x0,y0,blend){
+ ctx.globalAlpha=blend?.13:1;ctx.fillStyle=&#x27;#f2f5f5&#x27;;ctx.fillRect(x0,y0,W*k,H*k);
+ ctx.globalAlpha=blend?.62:1;
  const lo=wx(0),hi=wx(width),top=wy(0),bot=wy(height);
  let last=&#x27;&#x27;;
  for(const [y,start,end] of rows){
@@ -1607,7 +1697,12 @@ function draw(){
   if(X&gt;width||Y&gt;height||X+sw&lt;0||Y+sh&lt;0)continue;
   const on=mode===0&amp;&amp;(lane&lt;0||lane===i)||mode===1&amp;&amp;lane===i;
   ctx.fillStyle=on?colors[i]:mix(colors[i],mode&gt;=2?.09:.20);
+  ctx.globalAlpha=blend?(on?.74:.36):1;
   ctx.fillRect(X,Y,sw,sh);
+  ctx.globalAlpha=1;
+  if(blend&amp;&amp;on){
+   ctx.strokeStyle=&#x27;#fff&#x27;;ctx.lineWidth=1.25;ctx.strokeRect(X,Y,sw,sh);
+  }
   if(mode&gt;=2)continue;
   const color=on?&#x27;#ffffff&#x27;:colors[i],mx=X+sw/2,my=Y+sh/2;
   if(mx&lt;0||mx&gt;width||my&lt;0||my&gt;height)continue;
@@ -1620,18 +1715,13 @@ function draw(){
    if(big)text(&#x27;512 × 16&#x27;,mx,my+17,&#x27;500 11.5px ui-monospace,monospace&#x27;,color);
   }
  }
- ctx.lineWidth=1;ctx.strokeStyle=&#x27;#738c99&#x27;;ctx.strokeRect(x0,y0,W*k,H*k);
+ ctx.globalAlpha=1;ctx.lineWidth=1;ctx.strokeStyle=&#x27;#738c99&#x27;;ctx.strokeRect(x0,y0,W*k,H*k);
  if(mode&gt;0)drawRoutes();
  if(selected!==null){
   const c=cells[selected],x=px(c.x),y=py(c.y+3780);
   ctx.strokeStyle=&#x27;#132f46&#x27;;ctx.lineWidth=2;ctx.strokeRect(x-2,y-2,c.w*k+4,unit+4);
   if(unit&lt;5)mark(c,&#x27;&#x27;,&#x27;#132f46&#x27;);
  }
- const max=(width&lt;400?65:100)/(1000*k),p=10**Math.floor(Math.log10(max));
- const length=[5,2,1].find(m=&gt;m*p&lt;=max)*p;
- $(&#x27;tick&#x27;).style.width=length*1000*k+&#x27;px&#x27;;
- $(&#x27;um&#x27;).textContent=Number(length.toPrecision(2))+&#x27; µm&#x27;;
- $(&#x27;zoom&#x27;).textContent=Number(z.toFixed(1))+&#x27;×&#x27;;
 }
 function stroke(list,color,w){
  ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=color;
@@ -1665,6 +1755,7 @@ function write(a,b,s,d=&#x27;&#x27;){
  $(&#x27;summary&#x27;).textContent=s;$(&#x27;detail&#x27;).hidden=!d;$(&#x27;detail&#x27;).textContent=d;
 }
 function summary(){
+ describeSurface();
  if(selected!==null){
   const c=cells[selected],kind=c.q?&#x27;Register&#x27;:c.l===7?&#x27;Other cell&#x27;:&#x27;Inferred logic&#x27;;
   write(c.q||c.type,group(c.l)+&#x27; · &#x27;+kind,
@@ -1744,7 +1835,7 @@ $(&#x27;less&#x27;).onclick=()=&gt;magnify(.5);
 $(&#x27;more&#x27;).onclick=()=&gt;magnify(2);
 $(&#x27;info&#x27;).onclick=()=&gt;$(&#x27;guide&#x27;).showModal();
 $(&#x27;close&#x27;).onclick=()=&gt;$(&#x27;guide&#x27;).close();
-$(&#x27;pins&#x27;).textContent=Object.entries(data.pins).map(([k,v])=&gt;k.toUpperCase()+&#x27;\n&#x27;+v).join(&#x27;\n\n&#x27;);
+$(&#x27;pins&#x27;).textContent=Object.entries({...data.pins,&#x27;gds_render.png&#x27;:&#x27;38e495703922dacba39db77f4a03a0f43ed542550cb1f582c9d882a3116d367c&#x27;}).map(([k,v])=&gt;k.toUpperCase()+&#x27;\n&#x27;+v).join(&#x27;\n\n&#x27;);
 function inspect(x,y){
  const u=wx(x),v=wy(y);
  if(mode&lt;=1){

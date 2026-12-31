@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas • A programmable I/O engine</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; frame-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: file:; script-src 'unsafe-inline'; frame-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#142c40;--navy:#132f46;--sea:#006b5c;--dim:#465f73;--line:#d0dadd;--paper:#fafaf7;--mute:#eef3f3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}

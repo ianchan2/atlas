@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP = 'tt_um_ianchan2_proto'
 REPLAYS = ('replay.py', 'check_io.py', 'check_cold.py', 'check_catalogue.py')
 FROZEN = {
+    'guide/gds_render.png': '38e495703922dacba39db77f4a03a0f43ed542550cb1f582c9d882a3116d367c',
     'evidence/layout.json': '3722833320cb27f7b6186e9a30bf34dbb8457725e7dd376f39ca5655b61a9975',
     'evidence/checks.json': '40979360c1403645e948f041c9fd247c353e5d0e8228e64b4b74806db1cd075e',
     'evidence/precheck.json': '46d16e57b34866dee46a5e842b97fa8853ccc9e2129947db285fd25a7b9be8dc',

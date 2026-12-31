@@ -14,6 +14,12 @@ We used LibreLane, OpenROAD and OpenSTA. After moving the cells, the router fini
 
 We delayed the thirteen inputs, buffered five SRAM branches with slow transitions and split a load on the late path. That changed 19 cells. We checked which endpoints each change affected, routed the result again and extracted the wire delays.
 
+## Follow a memory into the layout
+
+In [Interactive → Layout](../Atlas.html#placement), select **B**, zoom in and switch from **Map** to **Blend**. The labels stay put. Choose **GDS** to see the original raster without the lane colors. One pixel represents about 0.10 µm. Extra zoom enlarges the pixels.
+
+The raster comes from the [Tiny Tapeout action](https://github.com/ianchan2/jane-street-asic/actions/runs/52927505074) on the same GDS. The viewer loads the 17,242 × 7,106 image only on request. Use the GDS itself in KLayout to inspect a layer or measure a spacing. The colored placement map and selected wire centerlines explain function. They cannot establish geometry or timing.
+
 ## At 90 MHz
 
 Each pair below is the least setup and hold slack in nanoseconds. The first budget reserves 20% of the period on each interface. The second keeps a longer absolute delay on the inputs and outputs. Both use 250 ps clock uncertainty, early and late derates of 0.95 and 1.05, and nominal interconnect extraction.

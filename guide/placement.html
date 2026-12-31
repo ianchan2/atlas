@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Atlas 6AD8 · Physical layout</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Atlas 6AD8 · Placement and GDS</title>
 <style>
 :root{--ink:#142c40;--navy:#132f46;--sea:#006b5c;--dim:#465f73;--line:#c9d6da;--paper:#fafaf7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -74,14 +74,39 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 }
 @media(max-width:375px){#lanes i{display:none}#lanes button{border-bottom:3px solid var(--chip,var(--line))}#lanes button[aria-pressed=true]{border-bottom-color:transparent}}
 @media(max-height:565px){header{padding:4px 0}article{min-height:85px}.bar{padding:6px 0;min-height:45px}}
+
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line)}
+.viewbar nav{border:0}
+#surface{display:flex;gap:2px;padding:2px;border-radius:6px;background:#e5eeed;margin-bottom:5px}
+#surface button{height:29px;min-width:64px;background:transparent;border:0;color:var(--dim);font-size:13px}
+#surface button:hover{color:var(--sea);background:#fff9}
+#surface button[aria-pressed=true]{background:var(--sea);color:white}
+#surface button:focus-visible{outline-offset:1px}
+#loadnote{position:absolute;top:10px;left:50%;transform:translateX(-50%);border-radius:5px;background:#132f46;color:white;padding:6px 14px;text-align:center;font-size:13px;pointer-events:none;width:max-content;max-width:95%}
+#loadnote:empty{display:none}
+#description{display:grid}
+#description p{grid-area:1 / 1}
+#rawnote,body.raw:not(.cell) #summary{visibility:hidden}
+body.raw:not(.cell) #rawnote{visibility:visible}
+@media(max-width:690px){
+ .viewbar{flex-direction:column-reverse;gap:0;align-items:stretch}
+ #surface{align-self:stretch;margin:3px 0}
+ #surface button{flex:1;height:32px}
+ .viewbar nav{justify-content:space-between}
+}
 </style>
 </head>
 <body>
 <main>
 <header><h1>Physical layout</h1><span class="stamp">Atlas · 6AD8</span><button id="info" aria-haspopup="dialog">Reading guide</button></header>
-<nav aria-label="Layout view">
+<div class="viewbar"><nav aria-label="Layout view">
 <button>Placement</button><button>SRAM reads</button><button>Setup</button><button>Hold</button>
 </nav>
+<div id="surface" role="group" aria-label="Drawing layers">
+<button aria-pressed="true" title="Colored placement and selected nets">Map</button>
+<button aria-pressed="false" title="Overlay the placement on the GDS render">Blend</button>
+<button aria-pressed="false" title="Show the original Tiny Tapeout raster without annotations">GDS</button>
+</div></div>
 <div class="bar">
 <div id="lanes" role="group" aria-label="Memory selection"><button id="all">All</button></div>
 <div id="steps" hidden>
@@ -92,7 +117,7 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 <span id="caption">Drag to pan · Scroll to zoom</span>
 </div>
 <div id="figure">
-<canvas tabindex="0" aria-label="Atlas layout. Plus and minus zoom. Arrow keys pan. Home fits the selection." aria-describedby="summary"></canvas>
+<canvas tabindex="0" aria-label="Atlas layout. Plus and minus zoom. Arrow keys pan. Home fits the selection." aria-describedby="summary"></canvas><span role="status" id="loadnote"></span>
 </div>
 <div class="tools">
 <div id="scale"><span id="tick"></span><span id="um"></span></div>
@@ -103,13 +128,17 @@ summary{cursor:pointer;color:var(--sea);font-weight:650}
 </div>
 <article aria-live="polite" aria-atomic="true">
 <div class="top"><h3 id="heading"></h3><span id="badge"></span></div>
-<p id="summary"></p><p id="detail" hidden></p>
+<div id="description"><p id="rawnote">Original GDS render. Switch to Blend for lane colors and selected nets.</p><p id="summary"></p></div><p id="detail" hidden></p>
 </article>
 </main>
 <dialog id="guide" aria-labelledby="heading2">
 <div class="top"><h2 id="heading2">Reading the layout</h2><button id="close">Close</button></div>
 <p>Atlas 6AD8 occupies 1,724.16 × 710.64 µm. The origin is at the lower left. A–F are programmable lanes. Each owns a single 512 × 16 SRAM with two 256-word program images. Trace stores 64 events in a seventh SRAM.</p>
 <p>Drag to pan, pinch or scroll to zoom, and tap a memory or cell to inspect it. Fit frames the current selection. For a keyboard, focus the drawing and use +, −, the arrow keys and Home.</p>
+
+<h3>Compare the map with the GDS render</h3>
+<p>Choose a lane, then switch layers without moving the view. <strong>Map</strong> shows the colored placement. <strong>Blend</strong> keeps labels and selected wire centerlines over the raster. <strong>GDS</strong> shows the original Tiny Tapeout PNG alone. In every view, taps inspect the underlying placement.</p>
+<p>The PNG spans the full die at 17,242 × 7,106 pixels, about 0.10 µm per pixel. Its top edge is the high-Y side of the map. Zooming past native resolution enlarges pixels. The render combines layers and cannot identify individual nets or establish clearances.</p>
 <h3>Which cells belong to a lane?</h3>
 <p>Solid colors mark memory footprints and registers named for each bank or trace. Lighter colors mark logic whose next register data inputs or functional memory inputs all belong to that one group. This estimate follows the gate netlist upstream and stops at register and memory outputs. Gray includes shared logic, infrastructure and unassigned cells. Spacers are hidden.</p>
 <p>Occupancy combines standard cells and SRAM footprints over the rectangular core. The drawing uses placed DEF origins and LEF cell sizes. It shows cell footprints and selected wire centerlines. Mask shapes, vias, patch rectangles and power grids are omitted.</p>
@@ -252,13 +281,71 @@ function mark(c,s,color){
  ctx.fill();ctx.stroke();
  if(s)text(s,x,y+.4,'bold 12px system-ui', '#fff');
 }
+
+const surfaceButtons=Array.from(document.querySelectorAll('#surface button'));
+const raster=new Image();
+let surface=0,fetching=false,loaded=false;
+function switchSurface(index){
+ surface=index;
+ surfaceButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ const raw=loaded&&surface===2;
+ document.body.classList.toggle('raw',raw);
+ describeSurface();
+ $('loadnote').textContent=index&&!loaded?'Loading the full GDS render…':'';
+ if(index&&!loaded&&!fetching){
+  fetching=true;
+  raster.src='./gds_render.png';
+ }
+ paint();
+}
+function describeSurface(){
+ document.body.classList.toggle('cell',selected!==null);
+ const note=selected===null&&loaded&&surface===2;
+ canvas.setAttribute('aria-describedby',note?'rawnote':'summary');
+}
+function missingPNG(){
+ fetching=false;
+ switchSurface(0);
+ $('loadnote').textContent='Map only. Keep the PNG in the guide folder when unzipping.';
+}
+raster.onerror=missingPNG;
+raster.onload=()=>{
+ if(raster.naturalWidth!==17242||raster.naturalHeight!==7106){missingPNG();return}
+ loaded=true;fetching=false;switchSurface(surface);
+};
+surfaceButtons.forEach((b,i)=>b.onclick=()=>switchSurface(i));
+// PNG row zero is the north edge. Clip to integral source pixels, then use the
+// placement transform for their true edges, including subpixel pan offsets.
+function drawRaster(k){
+ const w=raster.naturalWidth,h=raster.naturalHeight;
+ const x=clamp(Math.floor(wx(0)*w/W),0,w),u=clamp(Math.ceil(wx(width)*w/W),0,w);
+ const y=clamp(Math.floor((H-wy(0))*h/H),0,h),v=clamp(Math.ceil((H-wy(height))*h/H),0,h);
+ if(x>=u||y>=v)return;
+ ctx.save();
+ ctx.imageSmoothingEnabled=Math.max(k*ratio*W/w,k*ratio*H/h)<1;
+ if(ctx.imageSmoothingEnabled)ctx.imageSmoothingQuality='medium';
+ ctx.drawImage(raster,x,y,u-x,v-y,px(x*W/w),py(H-y*H/h),(u-x)*k*W/w,(v-y)*k*H/h);
+ ctx.restore();
+}
 function draw(){
  waiting=false;
  if(width<2||height<2)return;
  const k=scale(),unit=k*3780,x0=px(0),y0=py(H);
  ctx.setTransform(ratio,0,0,ratio,0,0);
  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#f2f5f5';ctx.fillRect(x0,y0,W*k,H*k);
+
+ const showRaster=surface!==0&&loaded;
+ if(showRaster)drawRaster(k);
+ if(!showRaster||surface!==2)drawPlacement(k,unit,x0,y0,showRaster);
+ const max=(width<400?65:100)/(1000*k),p=10**Math.floor(Math.log10(max));
+ const length=[5,2,1].find(m=>m*p<=max)*p;
+ $('tick').style.width=length*1000*k+'px';
+ $('um').textContent=Number(length.toPrecision(2))+' µm';
+ $('zoom').textContent=Number(z.toFixed(1))+'×';
+}
+function drawPlacement(k,unit,x0,y0,blend){
+ ctx.globalAlpha=blend?.13:1;ctx.fillStyle='#f2f5f5';ctx.fillRect(x0,y0,W*k,H*k);
+ ctx.globalAlpha=blend?.62:1;
  const lo=wx(0),hi=wx(width),top=wy(0),bot=wy(height);
  let last='';
  for(const [y,start,end] of rows){
@@ -279,7 +366,12 @@ function draw(){
   if(X>width||Y>height||X+sw<0||Y+sh<0)continue;
   const on=mode===0&&(lane<0||lane===i)||mode===1&&lane===i;
   ctx.fillStyle=on?colors[i]:mix(colors[i],mode>=2?.09:.20);
+  ctx.globalAlpha=blend?(on?.74:.36):1;
   ctx.fillRect(X,Y,sw,sh);
+  ctx.globalAlpha=1;
+  if(blend&&on){
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.25;ctx.strokeRect(X,Y,sw,sh);
+  }
   if(mode>=2)continue;
   const color=on?'#ffffff':colors[i],mx=X+sw/2,my=Y+sh/2;
   if(mx<0||mx>width||my<0||my>height)continue;
@@ -292,18 +384,13 @@ function draw(){
    if(big)text('512 × 16',mx,my+17,'500 11.5px ui-monospace,monospace',color);
   }
  }
- ctx.lineWidth=1;ctx.strokeStyle='#738c99';ctx.strokeRect(x0,y0,W*k,H*k);
+ ctx.globalAlpha=1;ctx.lineWidth=1;ctx.strokeStyle='#738c99';ctx.strokeRect(x0,y0,W*k,H*k);
  if(mode>0)drawRoutes();
  if(selected!==null){
   const c=cells[selected],x=px(c.x),y=py(c.y+3780);
   ctx.strokeStyle='#132f46';ctx.lineWidth=2;ctx.strokeRect(x-2,y-2,c.w*k+4,unit+4);
   if(unit<5)mark(c,'','#132f46');
  }
- const max=(width<400?65:100)/(1000*k),p=10**Math.floor(Math.log10(max));
- const length=[5,2,1].find(m=>m*p<=max)*p;
- $('tick').style.width=length*1000*k+'px';
- $('um').textContent=Number(length.toPrecision(2))+' µm';
- $('zoom').textContent=Number(z.toFixed(1))+'×';
 }
 function stroke(list,color,w){
  ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=color;
@@ -337,6 +424,7 @@ function write(a,b,s,d=''){
  $('summary').textContent=s;$('detail').hidden=!d;$('detail').textContent=d;
 }
 function summary(){
+ describeSurface();
  if(selected!==null){
   const c=cells[selected],kind=c.q?'Register':c.l===7?'Other cell':'Inferred logic';
   write(c.q||c.type,group(c.l)+' · '+kind,
@@ -416,7 +504,7 @@ $('less').onclick=()=>magnify(.5);
 $('more').onclick=()=>magnify(2);
 $('info').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
-$('pins').textContent=Object.entries(data.pins).map(([k,v])=>k.toUpperCase()+'\n'+v).join('\n\n');
+$('pins').textContent=Object.entries({...data.pins,'gds_render.png':'38e495703922dacba39db77f4a03a0f43ed542550cb1f582c9d882a3116d367c'}).map(([k,v])=>k.toUpperCase()+'\n'+v).join('\n\n');
 function inspect(x,y){
  const u=wx(x),v=wy(y);
  if(mode<=1){
