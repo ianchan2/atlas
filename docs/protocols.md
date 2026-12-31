@@ -1,6 +1,6 @@
-# What counts as a reply?
+# Protocol experiments
 
-A trace can look right when the host already knows every bit. Ask a different question. Which bit does the peripheral get to choose, and how would changing it show up in the reply?
+A device that always returns the same byte can pass a test that always asks the same question. The table below shows which input to change in each experiment and what to look for on the wire.
 
 Run `python3 -IB examples/extensions/run.py --help` for the complete list. For example, `python3 -IB examples/extensions/run.py live_memory` checks the repeated START read from the repository root. The root inventory `SHA256SUMS` covers all the programs. The historical extension inventories cover the first eight and the next two separately.
 
@@ -11,7 +11,7 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 | [Blind retry ledger](../examples/extensions/ledger/README.md) | Discard the first reply. Retry more slowly, then corrupt the checksum. Two neighboring services keep their own timing. | Custom digital exercise with 1–4 payload bytes. |
 | [Ethernet clock recovery](../examples/extensions/ether_sync/README.md) | Reverse drift halfway through a request. Recover the frame and return the right address. Flip one FCS bit to suppress the reply. | Sliced Manchester with carrier, serial data out, restricted ARP. |
 | [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Lose the status ACK and damage its retry. The address changes only on the third ACK. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
-| [Blind FSI relay](../examples/extensions/fsi/README.md) | Change the four-bit tag. Both edges of the clock carry reply data. | Established link, ping only. |
+| [FSI tag relay](../examples/extensions/fsi/README.md) | Change the four-bit tag. Both edges of the clock carry reply data. | Established link, ping only. |
 | [Competing deadlines](../examples/extensions/stress/README.md) | Move an I²C edge one tick. The same byte can commit or time out while a UART shares the deadline. | Seeded schedule, ideal pull-ups. |
 | [Six at once](experiment.md) | Break a UART stop bit or change a command in a live SPI transfer. Only the addressed lane changes its reply. | Scheduled peers and distinct pins. |
 | [iBus sensor](challenge.md) | Crossing a checksum carry changes three reply bytes. A bad poll gets no drive. | One synthetic temperature sensor. |
@@ -29,11 +29,11 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 | [USB control read](../examples/extensions/usb_control/README.md) | Complete the setup, data and status stages or stop on an unexpected packet. | Fixed nine-packet probe for the first eight descriptor bytes. |
 | [Ethernet ARP](../examples/extensions/ethernet10/README.md) | Insert a different requester ID. The reply address and frame check sequence must follow. | Four cooperating lanes and a synchronous 10 Mbit/s digital PHY interface. |
 
-## When losing is the right answer
+## Losing arbitration on CAN
 
-Queue `A5` for CAN identifier `403`. On a quiet bus the transmitter finishes normally. Now make a second transmitter win with `402`. At the last identifier bit, Atlas tries to send a recessive one and sees a dominant zero.
+Queue `A5` for CAN identifier `403`. On a quiet bus the transmitter finishes normally. Now introduce a second transmitter with identifier `402`. On the last identifier bit, Atlas sends a recessive one but reads a dominant zero. It has lost arbitration.
 
-It must stop transmitting. Leaving the bus alone forever would be a different bug. If the rest of the winning frame is valid, Atlas owes it one dominant ACK bit. If we corrupt its CRC, even that one bit would be a mistake.
+Atlas must stop transmitting and receive the rest of the winning frame. If the frame is valid, Atlas must drive one dominant ACK bit. Corrupt the CRC and that bit must disappear.
 
 ```sh
 python3 -IB examples/extensions/run.py arbitration
@@ -54,5 +54,17 @@ At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for
 Compare rows 7 and 8 in the [Ethernet pin log](../examples/extensions/ether_sync/capture/decision.txt). Both inputs last 5,184 clocks and carry the same address. Their midpoints move in opposite directions by about three bits before the rates reverse. Even choosing the best of nine fixed phases and either polarity gives 247 and 251 wrong bits. B follows transitions. E restores byte order. C and D check and build the restricted ARP reply. A transmits. F keeps pulsing through both requests.
 
 The [USB status retry](../examples/extensions/usb_ep0/capture/decision.txt) tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.
+
+## Programming trial records
+
+These are elapsed times for the automated programming sessions described in [Development and review](method.md#protocol-trials). They cover implementation and prediction. Task selection, integration, simulation and review are outside the timed interval.
+
+| Task | Test vectors during programming | Program | Session time |
+|---|---|---:|---:|
+| [iBus sensor](challenge.md) | Withheld | 111 words | 133 s active |
+| [FSI relay](../examples/extensions/fsi/README.md) | Supplied in order | 47 words | 89 s |
+| [Retry ledger](../examples/extensions/ledger/README.md) | Supplied in order | 103 words | 109 s |
+
+The iBus session took 287 seconds including a 154-second pause. These measurements give no estimate of human development time.
 
 [Inspect the waves](inspection.md) · [Verify the results](verification.md) · [Smaller protocol examples](catalogue.md)

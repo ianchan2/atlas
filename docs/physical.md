@@ -6,13 +6,17 @@ A lane can fetch its next word while the host writes a different lane's memory. 
 
 The map comes from the [placed cells](../evidence/placement.json) in an 8 × 4 IHP SG13CMOS5L Tiny Tapeout block. Memories occupy 23.76% of the core. The other cells, excluding spacers, occupy 42.34%. The total is 66.10%.
 
-Why leave a third of the core free? Consider the region above B. The first layout put a clock buffer in a narrow strip behind the memory. Its escape wire crossed a supply shape. We discouraged placement in the strip and the number of cells there fell from 99 to 37. Across the chip, some regions already use more than three quarters of their available standard cell sites. A global utilization number hides that difference.
+The average hides a problem above lane B. The first layout put a clock buffer in a narrow strip behind the SRAM. The wire leaving the buffer crossed a supply shape. Discouraging placement in that strip reduced the cell count there from 99 to 37. Elsewhere, some regions already used more than three quarters of their available standard cell sites.
 
 ## A route that missed timing
 
-We used LibreLane, OpenROAD and OpenSTA. After moving the cells, the router finished with no reported design rule violations. The setup slack was still −151 ps. A data path arrived too late. Thirteen input paths had the opposite problem. The worst hold slack was −39 ps.
+I used LibreLane, OpenROAD and OpenSTA for physical design. A fair amount of my work was manual. For the timing repair, I wanted to know exactly which paths changed and whether the rest of the placement stayed put.
 
-We delayed the thirteen inputs, buffered five SRAM branches with slow transitions and split a load on the late path. That changed 19 cells. We checked which endpoints each change affected, routed the result again and extracted the wire delays.
+After the placement change, the router reported no remaining routing violations. One data path still missed setup by 151 ps. Thirteen input paths failed hold, with worst slack of −39 ps. Speeding up every path would have made the hold problem worse.
+
+The repair added delay to the thirteen inputs, buffered five SRAM branches with slow transitions and split a load on the late path. That took 19 additional cells. The [repair driver](../hardening/repair/repair.py) checks all 34,476 existing placements, then reverses the edits in memory to verify that both the logical and powered netlists match the originals.
+
+After rerouting and extracting the wire delays, the smallest margins across [the six timing checks](#at-90-mhz) were 240 ps for setup and 34 ps for hold. A [clean rebuild](hardening.md#what-reproduced) reproduced the original misses and all six final reports.
 
 ## Follow a memory into the layout
 

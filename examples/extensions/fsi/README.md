@@ -1,17 +1,10 @@
-# A blind FSI programming trial
+# Relaying a four-bit FSI tag
 
-Can a new programmer relay a tag on both clock edges using only the published
-interface? After the 8a028519 freeze, a separate AI selector sealed the
-[task](SPEC.md) and [ordered vectors](vectors.json) at 18:39:26 UTC on
-31 December 2026. A fresh AI session received just those files, programmer
-docs, assembler, host tools and fixture. See [the input hashes](KIT.sha256).
-It had no RTL, gate trace, other examples or checker. The implementer used
-89 seconds from first read to handoff, with first assembly and predictions
-passing. This measures one constrained AI task, excluding integration,
-test development and simulation. It does not estimate human effort.
+The relay reads a tag on both edges of the incoming clock. For a valid ping, the first outgoing clock edge must follow the final input edge within 64 clocks. A malformed or truncated ping must leave both outputs idle.
 
-The [47-word program](answer/A.asm) and [predictions](answer/expected.json)
-were fixed before wrapper simulation. From the project root, run
+The [task](SPEC.md) and [ordered vectors](vectors.json) were fixed at 18:39:26 UTC on 31 December 2026, after revision `8a028519`. The [programming kit](KIT.sha256) included those files, the programming guide, assembler, host tools and fixture. The RTL, gate traces, other examples and checker were withheld. See the [trial records](../../../docs/protocols.md#programming-trial-records) for the timing and scope of the exercise.
+
+The [47-word program](answer/A.asm) and [predictions](answer/expected.json) were fixed before wrapper simulation. The first assembly and prediction run both succeeded. To check the model, observer and saved trace, run these commands from the project root.
 
 ```sh
 python3 -IB examples/extensions/fsi/case.py model
@@ -19,16 +12,10 @@ python3 -IB examples/extensions/fsi/test_observer.py
 python3 -IB examples/extensions/run.py fsi
 ```
 
-One boot, 60 MHz, 235,088 clocks. A starts one tick after the host accepts
-a zero byte. Each 1,200-clock window is externally driven, with no host
-traffic. A separately authored observer decodes both directions and checks
-all output transitions, idle periods and margins. The second pass repeats
-the same 12 requests alongside two B UART frames per request at 1.2 Mbaud.
-A's data, clocks and enables match the isolated pass tick for tick.
+The simulation covers 235,088 clocks at 60 MHz with a single boot. Lane A starts one tick after the host accepts a zero byte. An external source drives each 1,200-clock window with the host idle. A separate observer decodes both directions and checks every output transition, idle interval and timing margin.
 
-Both RTL and functional gates passed on first replay. Per pass, seven tags
-were relayed with exactly 18 clocks of response latency, four malformed
-inputs returned FF locally and one truncated input timed out. None of the
-five rejections drove a reply. The 576 additional cases exercise only the
-instruction model. See [limits and pin assignments](SPEC.md) and the
-[original pre-simulation record](answer/effort.md).
+The first pass runs A alone. The second repeats the same 12 requests while B sends two UART frames per request at 1.2 Mbaud. A’s data, clocks and output enables match the first pass on every tick.
+
+The RTL and functional gate simulations both passed on the first replay. In each pass, seven tags were relayed with exactly 18 clocks of latency. Four malformed inputs returned `FF` locally and one truncated input timed out. All five left the reply pins idle.
+
+The 576 additional cases exercise only the instruction model. See the [pin assignments and limits](SPEC.md) and the [original predictions and timing record](answer/effort.md).

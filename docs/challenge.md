@@ -1,25 +1,25 @@
-# A new protocol
+# An iBus temperature sensor
 
-Suppose the chip is already in the lab. A receiver polls a temperature sensor on a single wire. Can we impersonate that sensor by loading a program?
+A FlySky iBus receiver polls a temperature sensor, then releases the wire. The sensor has to recognize its address, check the request and take over that same wire in time to reply.
 
-We froze the hardware, assembler, programming guide and earlier examples before selecting an iBus telemetry task. A separate AI programmer received a limited kit. It made a prediction before seeing the simulation. The [selection record](../examples/extensions/ibus/selection.md) describes the novelty check. This tests the kit with fresh context. It is not an independent human evaluation.
+Could Atlas do this without a hardware change? The [task was chosen](../examples/extensions/ibus/selection.md) after the hardware, assembler, guide and earlier examples were frozen. In this [programming trial](method.md#protocol-trials), the program and its timing predictions were recorded before the test vectors were revealed.
 
 ## Two temperatures, one carry
 
-On a good poll the receiver lets go of the line. The sensor replies at 115,200 bit/s. The host supplies a sample. The peer chooses which question to ask. Here it asks for the measurement twice, using the same poll bytes at different start times and rates. The host increments the decimal sample from 86 to 87. Three bytes of the reply change.
+The host supplies a sample and the receiver chooses what to ask for. Here it sends the same measurement request twice, at different start times and rates. Both replies use 115,200 bit/s. Increasing the sample from 86 to 87 changes three bytes of the reply.
 
 ```diff
 -06 A1 56 02 00 FF
 +06 A1 57 02 FF FE
 ```
 
-Add the first four bytes of the first reply. The sum is `00FF` in hexadecimal. Subtract from `FFFF` to get `FF00`. The low byte goes first. With the next sample the sum increases by one. The sum crosses the byte boundary, and the two check bytes become `FF FE` on the wire.
+The first four bytes sum to `00FF` in the first reply and `0100` in the second. Subtracting each sum from `FFFF` gives `FF00` and `FEFF`. The sensor transmits the low byte first, so the last two bytes change from `00 FF` to `FF FE`.
 
-In [the pin viewer](../Atlas.html#signals), compare **Temperature sample** and **Checksum carry**. Watch the external drive, Atlas’s output enable and the resulting wire separately. For a closer control, compare **Temperature sample** with **Bad checksum**. The sample, launch time and bit rate stay fixed. Change the poll from `04 A1 5A FF` to `04 A1 5B FF`. This one altered bit makes Atlas leave the wire entirely to the peer.
+In [the pin viewer](../Atlas.html#signals), compare **Temperature sample** with **Checksum carry**. Watch the external drive, the output enable and the resulting level on the wire. Now compare **Temperature sample** with **Bad checksum**. The sample, launch time and bit rate stay fixed. Changing the poll from `04 A1 5A FF` to `04 A1 5B FF` flips one bit. Atlas leaves the wire released for the entire request and response window.
 
-## Does the answer move under load?
+## Does a second lane change the response time?
 
-Lane A uses [111 words](../examples/extensions/ibus/A.asm) and one bidirectional pad. Fifteen polls run first in isolation, then while B sends 390 UART frames. Each pass has seven replies and eight refusals. The replies start between 5,948 and 6,048 clocks after the request ends at 60 MHz. No A edge moves between passes.
+The [program](../examples/extensions/ibus/A.asm) uses 111 words on lane A and one bidirectional pad. We replayed 15 polls twice, first with A alone and then with B sending 390 UART frames. In each pass A replied seven times and ignored eight polls. At 60 MHz, the replies began 5,948 to 6,048 clocks after the request ended. Every transition on A occurred at the same offset in both passes.
 
 ```sh
 python3 -IB examples/extensions/ibus/history.py
@@ -32,6 +32,6 @@ The first two checks reconstruct the inputs and test predictions. The last two c
 
 The experiment covers one addressed, host-armed sensor, with synthetic input and ideal pull-up timing. It leaves multiple sensors on the wire, radio operation and real line timing untested.
 
-## Try a second frozen task
+## A second test with both clock edges
 
-The [FSI relay](../examples/extensions/fsi/README.md) came later, after the next software freeze. A new programmer had to forward a four-bit tag using both clock edges and stay quiet on damaged framing. Try changing only the tag. The reply changes while the first outgoing edge stays 18 clocks after the last input edge, both alone and while B sends UART data.
+The [FSI relay](../examples/extensions/fsi/README.md) forwards a four-bit tag using both clock edges. Changing the tag changes the outgoing data. The first outgoing edge still occurs 18 clocks after the last input edge, whether B is idle or sending UART data.

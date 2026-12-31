@@ -1,17 +1,17 @@
 # What appears on the pins?
 
-We check the wrapper where a peripheral would see it. Each test supplies a reset, a serial program load, host commands and external inputs. At each falling edge the bench saves three bytes in order. They are the dedicated outputs, the bidirectional output enables and the bidirectional output data.
+I reviewed the simulation results myself. One detail I looked for was whether a lane released its pin at the right time. A pull-up can make a released pin and a pin driven high look identical. The decoded byte can be correct in both cases, even though the second device may be unable to take over the bus.
 
-The enables matter. A controller that drives high when it should let go can return the right byte while holding another device off the bus.
+Each test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data. The second byte lets us distinguish those two cases.
 
 ## A comparison, then a counterexample
 
-In [the change to F](inspect.html), the quiet run and the update run match on all 23 nonserial bits for 41,000 consecutive clocks. There are two ways this test could be too easy. The other lanes might ignore their inputs, or the replacement might never take effect.
+In [the experiment that replaces F](inspect.html), all 23 nonserial output and enable bits match the host-idle run for 41,000 clocks. I wanted to rule out two ways the experiment could pass for the wrong reason. The other lanes might have ignored their inputs, or F might still be running its old program.
 
-- Delay the five inputs by 17, 19, 21, 23 and 25 clocks. The five corresponding output edges move by exactly those amounts.
-- Give F the same input before and after replacement. Both its returned byte and the bit stream on UIO5 change from `96` to `69`.
+- Delay the five inputs by 17, 19, 21, 23 and 25 clocks. Each corresponding output edge moves by exactly the same amount as its input.
+- Give F the same input before and after replacement. Both the byte returned to the host and the bit stream on UIO5 change from `96` to `69`.
 
-Run `python3 -IB replay.py --details` to find the first failing sample for each intentional error. The checker rejects a displaced edge, unrelated pin drift, an incorrect F bit, a changed memory echo and a missing acknowledgement. These mutations change the saved observation in memory. They test the checker.
+Run `python3 -IB replay.py --details` to see the first failing sample for each deliberate error. The checker rejects a displaced edge, drift on an unrelated pin, an incorrect F bit, a changed memory echo and a missing acknowledgement. These tests alter the saved observations in memory to check the decoder.
 
 ## What survives a reset?
 
@@ -40,19 +40,25 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [20 additional experiments](protocols.md) use the same frozen wrapper and routed netlist. The [iBus](challenge.md) and [FSI](../examples/extensions/fsi/README.md) programmers made predictions before their first wrapper runs. The [retry ledger](../examples/extensions/ledger/README.md) adds a check on what happens after a silent rejection. A later success could hide a premature write, so the peer immediately requests the previous receipt. Each replay regenerates the complete host stimulus, checks both capture hashes and runs its pin decoder.
+The [20 additional experiments](protocols.md) use the same wrapper and routed netlist. The last five account for 3,202,740 clocks per model. Each replay regenerates the host inputs, checks both capture hashes and decodes the pins.
 
-For one boundary, try `python3 -IB examples/extensions/run.py stress`. At tick 457,657 a timeout releases the I²C wire as the UART starts a reply. The [seeded schedule](../examples/extensions/stress/README.md) checks 23 bus windows and 29 UART attempts. An independent challenge to the USB checker exposed a blind spot. The decoder accepted a flipped leading zero at tick 197,118 because the host parser consumes only the last 15 bits. The [runner](../examples/extensions/run.py) now checks all three prefix bits on ordinary frames.
+For the [iBus and FSI trials](method.md#protocol-trials), the firmware and timing predictions were recorded before simulation. The iBus test withheld the polls. The FSI test supplied the requests in advance, so it also checks whether changing the incoming tag changes the outgoing data at the predicted time.
 
-Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see [the runner](../examples/extensions/README.md). For the whole set see below.
+The [retry ledger](../examples/extensions/ledger/README.md) adds a check on what happens after a silent rejection. A later success could hide a premature write, so the peer immediately requests the previous receipt.
 
-## Try to break an invariant
+A deliberate error in the USB test exposed a gap in the checker. Flipping a leading zero in a host reply at tick 197,118 left the decoded result unchanged. The parser read only the last 15 bits of the 18-bit frame. The [runner](../examples/extensions/run.py) now checks all three prefix bits on every ordinary reply.
+
+To examine a timeout that coincides with a transmission, run `python3 -IB examples/extensions/run.py stress`. At tick 457,657 the I²C lane releases the wire just as the UART starts a reply. The [test](../examples/extensions/stress/README.md) checks 23 bus windows and 29 UART attempts.
+
+Run `python3 -IB ci/verify.py --replay` in a clean checkout to verify the inventory, local links and saved experiments without a PDK. To run simulations from source, see the [individual examples](../examples/extensions/README.md) or the [full suite](#run-the-simulator).
+
+## Formal checks and deliberate faults
 
 Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/run.py` with Icarus Verilog. Neither uses the PDK. The [unit results](../evidence/units.txt) list the outcomes for those two suites and the values observed on each edited copy.
 
 - [Module safety](../test/formal/README.md) covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.
 - [Two copies of the wrapper](../test/isolation/README.md) agree on five neighbors’ outputs and enables throughout B-only management under explicit wiring, state and SRAM assumptions. Five deliberate RTL faults break this guarantee. A parity-preserving change that addresses A shows why the received command matters.
-- [Directed mutations](../test/mutation/README.md) change one RTL operator at a time. The four pristine benches passed 166 checks. All 13 selected edits failed at the intended assertion. No compile or runtime failure earned credit. This tests specific contracts, without estimating overall mutation coverage.
+- [Directed mutations](../test/mutation/README.md) change one RTL operator at a time. The four pristine benches passed 166 checks. Each of the 13 edits triggered the intended assertion. A compile error or simulator failure did not count as a detection. These targeted checks give no estimate of overall mutation coverage.
 
 ## Between samples
 
@@ -79,7 +85,7 @@ The offline workflow checks stored observations and file digests without recompi
 
 ## A limit worth reproducing
 
-The [Manchester receiver](../examples/receiver.asm) assumes a 24-clock symbol. It samples the first half 18 clocks after the last centre and waits for the next centre transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.
+The [Manchester receiver](../examples/receiver.asm) assumes a 24-clock symbol. It samples the first half 18 clocks after the last center and waits for the next center transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.
 
 Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py). The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. Resynchronizing at the center decoded all 51,200 cases. Sampling at a fixed cadence after the same initial sync gave 16,576 payload errors. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte `07` decoded as `06` with no fault. Check frame integrity separately.
 
@@ -102,4 +108,4 @@ Use `--bin` to specify the directory containing iverilog and vvp. Use `--model r
 
 For [Set 3](../examples/collection/README.md), `python3 -IB collection.py build /tmp/atlas-inputs` writes the assembly listings and complete stimulus without a PDK. The simulator builds the same stream internally. Supply `--lock /tmp/atlas-inputs/lock.json` to check the stimuli, assembly listings and programs before simulation. The [receipt](../evidence/collection/receipt.json) binds both captures to the source modules, design manifest and input bytes. `python3 -IB collection.py verify` replays the shared capture and checks the report, example counts and every plotted pin against the saved samples and applied inputs.
 
-[What ran in the catalogue](catalogue.md) · [Physical timing](physical.md) · [Development method](method.md)
+[What ran in the catalogue](catalogue.md) · [Physical timing](physical.md) · [Development and review](method.md)
