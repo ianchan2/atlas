@@ -34,6 +34,8 @@ Each comparison covers 32,928 clocks. The [checker](case.py) compares all 23 out
 
 Across the three pairs, 98,784 quiet clocks match their busy counterparts. In each active window the output groups for A, C, D, E and F change on 6, 52, 6, 14 and 140 ticks respectively. Only rollback has all five changing on a single clock. During both image transfers, the changes are spread out.
 
+A [two-copy RTL proof](../../../test/isolation/README.md) checks unlinked B against the other five lanes across arbitrary numbers of cycles. Separate runs from identical cold prefixes suppress one frame at a time. The proof needs matching peer inputs and memories, an inactive A/B listener and a restricted set of received commands.
+
 ## What B actually handles
 
 For the UART request `69`, B returns `96` before the attempted change, after refusal and after rollback. With the [31-word replacement](joy.asm), a console sends `00` and a stop bit. B answers `09 00` followed by a queued status byte, either `23` or `03`, then a stop bit. A wrong request `01` must produce no drive and one fault 2. The host drains the fault, checks the diagnostic and clears it before continuing.

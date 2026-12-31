@@ -1142,9 +1142,10 @@ live_tag = crc_hqx(bank, 0xFFFF) ^ (0x5AB0 + lane)  # 512 bytes, lane 0–5</pre
 <p>For one boundary, try <code>python3 -IB examples/extensions/run.py stress</code>. At tick 457,657 a timeout releases the I²C wire as the UART starts a reply. The <a href="#source-examplesextensionsstressreadmemd">seeded schedule</a> checks 23 bus windows and 29 UART attempts. An independent challenge to the USB checker exposed a blind spot. The decoder accepted a flipped leading zero at tick 197,118 because the host parser consumes only the last 15 bits. The <a href="#source-examplesextensionsrunpy">runner</a> now checks all three prefix bits on ordinary frames.</p>
 <p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see <a href="#source-examplesextensionsreadmemd">the runner</a>. For the whole set see below.</p>
 <h2 id="verification--try-to-break-an-invariant">Try to break an invariant</h2>
-<p>Run <code>python3 -IB test/formal/run.py</code> with Yosys and <code>python3 -IB test/mutation/run.py</code> with Icarus Verilog. Neither uses the PDK. The <a href="#source-evidenceunitstxt">unit results</a> list every outcome and the values observed on each edited copy.</p>
+<p>Run <code>python3 -IB test/formal/run.py</code> with Yosys and <code>python3 -IB test/mutation/run.py</code> with Icarus Verilog. Neither uses the PDK. The <a href="#source-evidenceunitstxt">unit results</a> list the outcomes for those two suites and the values observed on each edited copy.</p>
 <ul>
 <li><a href="#source-testformalreadmemd">Module safety</a> covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.</li>
+<li><a href="#source-testisolationreadmemd">Two copies of the wrapper</a> agree on five neighbors’ outputs and enables throughout B-only management under explicit wiring, state and SRAM assumptions. Five deliberate RTL faults break this guarantee. A parity-preserving change that addresses A shows why the received command matters.</li>
 <li><a href="#source-testmutationreadmemd">Directed mutations</a> change one RTL operator at a time. The four pristine benches passed 166 checks. All 13 selected edits failed at the intended assertion. No compile or runtime failure earned credit. This tests specific contracts, without estimating overall mutation coverage.</li>
 </ul>
 <h2 id="verification--between-samples">Between samples</h2>
@@ -2229,6 +2230,8 @@ Each comparison covers 32,928 clocks. The [checker](case.py) compares all 23 out
 - The reject pair advances the SPI peer 17 clocks and delays quadrature 37 clocks. The install pair delays SPI 31 and advances quadrature 23. These offsets apply identically inside each pair. The raw isolation comparison has no realignment. Only the format decoder shifts those two groups back to reuse the original timing model.
 
 Across the three pairs, 98,784 quiet clocks match their busy counterparts. In each active window the output groups for A, C, D, E and F change on 6, 52, 6, 14 and 140 ticks respectively. Only rollback has all five changing on a single clock. During both image transfers, the changes are spread out.
+
+A [two-copy RTL proof](../../../test/isolation/README.md) checks unlinked B against the other five lanes across arbitrary numbers of cycles. Separate runs from identical cold prefixes suppress one frame at a time. The proof needs matching peer inputs and memories, an inactive A/B listener and a restricted set of received commands.
 
 ## What B actually handles
 
@@ -39555,6 +39558,44 @@ reachability from power-up. No such boundary is forced in induction.
 The checks are unit safety properties. They leave progress, top-level
 wiring, analog behavior and end-to-end boot to other evidence. See the
 [host contract](../../docs/host.md) and [pin regressions](../../docs/verification.md).
+</pre></article>
+<article class="srcpage" id="source-testisolationreadmemd"><h1>test/isolation/README.md</h1><p>Use Back to return to the guide.</p><pre># Can a B update move another lane’s pins?
+
+**No, within the contract below.** On each clock the two copies agree on UO1–3, UO5–7 and the seven non-B pads’ data and enables. That covers 20 bits, including data on released pins, across all eight pin maps. B itself can run different code. If B starts idle in both copies with equal pin registers, all 23 bits except the serial reply agree.
+
+From the project root with Python 3.10+ and Yosys on PATH (tested with 0.72+120, `792a22c39`), run
+
+```sh
+python3 -IB test/isolation/run.py --logs /tmp/atlas-proof
+```
+
+Choose a fresh directory outside the checkout, or omit `--logs`. No PDK is needed.
+
+## Where the guarantee starts
+
+- Start with equal peer and configuration state in a live session, including unused queue storage. A pending peer event must have an enabled source. Keep reset inactive and the chip selected. Disable the A/B listener. No route may enter or leave B. The other five lanes can interact.
+- Match external inputs and their sampled histories except UI0–2, UI5 and B’s mapped UIO4 or UIO0. Wiring B back into another input can violate this condition.
+- Either host can stay quiet or send the [listed frames](property.svh) for B pause, resume, replacement, rollback, retirement, query or cache read. Restrictions apply to the **received** lane and header on synchronized strobes 4 and 18. Start with a consistent parser as defined by `valid`. Payloads, complements and tags can differ or be wrong.
+- Each peer SRAM starts equal across copies, including pending reads. Assume deterministic identical read and hold behavior. The proof shares an arbitrary read word per peer, checks equal addresses and enables and rules out writes. BIST is tied off. B and trace reads vary independently.
+- For the stronger idle case, B has empty queues, no busy, stop or waiting flag and service mode zero.
+
+## What passed
+
+[The driver](run.py) checks the RTL hashes, flattens the actual wrapper, then exposes all 3,462 flop bits and seven memory interfaces. It ties 2,642 current state bits across two copies and proves equality of their **next** values. Three SAT checks passed. Pending peer events retain a source. Every allowed edge preserves the relation and agrees on peer pins. Idle B also stays idle with matching pins. Repeating the step gives safety for any length. This assumes a related binary starting state. It does not establish convergence from cold boot, progress, tag arithmetic, macro internals, trace or host equality, or timing between clocks.
+
+The checks also predict B’s final tag decision, inactive half selection, close acknowledgement and bank changes on install, rollback or retirement. Six single-edge witnesses exercise a B write while A drives, good and bad tags, installation while A launches, rollback and mismatch rejection. They illustrate local decisions without proving full histories. Five [RTL edits](mutants.py), each applied to both copies, exposed an extra C bank flip, a rollback targeting A, an A memory write, lost A drive and a missed A launch.
+
+## A reachable check
+
+With the [switch](../../examples/extensions/switch/README.md) models and Icarus installed, set `KIT` to the matching IHP `libs.ref` and use a new output directory.
+
+```sh
+python3 -IB test/isolation/fork.py /tmp/atlas-forks --kit &quot;$KIT&quot; --bin &quot;$(dirname &quot;$(command -v iverilog)&quot;)&quot;
+```
+
+The fresh 568,544-clock RTL run matched the stored RTL and functional gates. Three new RTL controls each repeat the same cold prefix, then suppress one reject, install or rollback frame. All 23 non-host bits matched for 32,928 clocks each. UO0 differed on 17,686, 17,675 and 67 samples respectively.
+
+Flip two bits in pause `09A03` to form `01803`. Both commands pass parity and get acknowledged. A’s UO1 first differs at tick 241,957 because the second command pauses A.
 </pre></article>
 <article class="srcpage" id="source-testmutationreadmemd"><h1>test/mutation/README.md</h1><p>Use Back to return to the guide.</p><pre># Which RTL faults do these checks catch?
 
