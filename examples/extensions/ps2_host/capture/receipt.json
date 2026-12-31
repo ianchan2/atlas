@@ -1,0 +1,18 @@
+{
+  "case": "ps2_host",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 775916,
+  "inputs": {
+    "boot.asm": "af78bb0857685be9e8cba81d7f82198eaeb3d01f58e6829c005dc55ec0bc9575",
+    "calls.json": "df7ab8792ab0998f79e019ced1960437737c8a657c66c6cbca02447a1f920e7c",
+    "image.bin": "12327eb83f013a3a7a6a9b423fb7209dd01f2e19b45e26f219c1afa3a5793703",
+    "stim.txt": "b0cfb85b8ea0d5260df50e186f96d155b688fe76121d7bb37a4f26e0d4d151d5"
+  },
+  "capture": {
+    "rtl": "44b5fa8df7a312b5e1bc1f2c2f39e7e00487bcab6cce215cd112a90272a98701",
+    "gate": "44b5fa8df7a312b5e1bc1f2c2f39e7e00487bcab6cce215cd112a90272a98701"
+  },
+  "decision": "ba28cf02631c4ad778b1b2e57c567d791f1c6efa97d4518082a0facc9e316be0"
+}

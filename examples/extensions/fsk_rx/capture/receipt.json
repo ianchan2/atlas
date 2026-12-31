@@ -1,0 +1,18 @@
+{
+  "case": "fsk_rx",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 545312,
+  "inputs": {
+    "boot.asm": "89ed096d302fecb1baa0b55ee6a52fc88927936a4c7d6b770a814b5b3e2c4f77",
+    "calls.json": "62a8f510c8d9581f70f0300405fc5eb64295e2e512558b7dfafc2b0e914364fc",
+    "image.bin": "436f7bb5a1e19aa569d82acde2c304193e4f885bba4ab12b80444a07eb06fdf2",
+    "stim.txt": "830e9512b2b9b6d1f05c23303220cb05ef99e18fb649efbdf9d546d827d8478a"
+  },
+  "capture": {
+    "rtl": "88060a6eefdf5afa573c3a896993354767f6f0a258bce2312b052eb88bc00c8f",
+    "gate": "88060a6eefdf5afa573c3a896993354767f6f0a258bce2312b052eb88bc00c8f"
+  },
+  "decision": "d1da77a31bef754e5462aa0175b75ed26f2c22e18aa70f8a212b7cbebbf9b591"
+}

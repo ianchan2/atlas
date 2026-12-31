@@ -1,0 +1,13 @@
+way byte first_fall last_rise period_ticks inhibit_ticks result
+tx EE 211804 251044 3740 7200 fault2-ack
+tx F2 267052 307862 3890 7200 ok
+rx FA 317104 357484 3840 0 ok
+rx AB 367036 406276 3740 0 ok
+rx 83 415888 456698 3890 0 fault2-parity
+tx FE 473056 513436 3840 7200 ok
+rx 83 522698 561938 3740 0 fault2-start
+tx FE 578256 619066 3890 7200 ok
+rx 83 628308 668688 3840 0 fault2-stop
+tx FE 684986 724226 3740 7200 ok
+rx 83 733528 774338 3890 0 ok
+PASS keyboard FA AB 83, four recovered faults, 11 mutations rejected, 775916 ticks, 68 words
