@@ -1,6 +1,6 @@
-# 6AD7 R4 · Latch queue intent before the close edge
+# R5 study · Allow a programmable CRC polynomial
 
-Register the intended lane early. Validate eligibility at the synchronized close edge. This is the selected R4 source and R5 baseline.
+Cost the coefficient register and bit operation in isolation. Single-feature area control only.
 
 ## Recovered checkpoint
 

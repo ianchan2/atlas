@@ -11,6 +11,9 @@ module proto_codec (
     output wire pair
 );
     reg [15:0] crc;
+    // Left-aligned polynomial with implicit top term. Load both bytes
+    // after reset for a custom width. Fixed step commands are unchanged.
+    reg [15:0] poly;
     reg [2:0] ones;
     reg line;
     wire b = x[cmd[2:0]];
@@ -27,6 +30,7 @@ module proto_codec (
     always @(posedge clk) begin
         if (clear || (step && cmd == 0)) begin
             crc <= 0;
+            poly <= 0;
             ones <= 0;
             line <= 0;
         end else if (step) begin
@@ -34,9 +38,12 @@ module proto_codec (
                 3'b000: case (cmd[2:0])
                     1: crc[7:0] <= x;
                     2: crc[15:8] <= x;
+                    6: poly[7:0] <= x;
+                    7: poly[15:8] <= x;
                     5: begin line <= x[0]; ones <= 0; end
                     default: ;
                 endcase
+                3'b001: crc <= {crc[14:0],1'b0} ^ ({16{crc[15]^b}} & poly);
                 3'b010: crc <= {8'b0,crc[6:0],1'b0} ^ ({16{crc[7]^b}} & 16'h0007);
                 3'b011: crc <= {crc[14:0],1'b0} ^ ({16{crc[15]^b}} & 16'h1021);
                 3'b100,3'b101,3'b110,3'b111: begin
