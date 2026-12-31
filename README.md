@@ -1,6 +1,6 @@
-# FF04 · Connect the fourth lane and its UART output
+# FF05 · Compare a fifth lane with full storage
 
-Extend the host count and bank selection to four lanes. D takes UO7. Keep the engine, queue and instruction checks unchanged.
+Assign E to UIO1 and UO5. Test the wider link and the cost of five full banks.
 
 ## Recovered checkpoint
 
