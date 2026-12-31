@@ -1,0 +1,164 @@
+{
+  "clocks": 568544,
+  "host": {
+    "refused": [
+      292505,
+      0,
+      "907568225b3a255081d5edb48234d4913e91f9820e8ce2af0f80eb963105a3e4"
+    ],
+    "matched": [
+      388777,
+      1,
+      "907568225b3a255081d5edb48234d4913e91f9820e8ce2af0f80eb963105a3e4"
+    ],
+    "rollback": [
+      523958,
+      1
+    ]
+  },
+  "pins": {
+    "pairs": {
+      "reject": {
+        "starts": [
+          225412,
+          259588
+        ],
+        "ticks": 32928,
+        "phase": [
+          -17,
+          37
+        ],
+        "sha256": "6236a17a4b2fff72e58f4e429fc687e4e72d2ef8e820807acfe2b9f7d047f613"
+      },
+      "install": {
+        "starts": [
+          321684,
+          355860
+        ],
+        "ticks": 32928,
+        "phase": [
+          31,
+          -23
+        ],
+        "sha256": "628cd26ef96328fd2fa4fe79beca9ab091fb1b384d5fae5b987edfe949659981"
+      },
+      "rollback": {
+        "starts": [
+          473220,
+          507396
+        ],
+        "ticks": 32928,
+        "phase": [
+          0,
+          0
+        ],
+        "sha256": "924f1a3d8bbfa790d7123bad1faf26336363e2d6d88b1dbcf6cfe9a2dcc63ed1"
+      }
+    },
+    "endpoint": {
+      "before": {
+        "start": 197780,
+        "mode": "uart",
+        "ticks": 26000,
+        "request": {
+          "start": 14580,
+          "end": 16380,
+          "bit_ticks": 180,
+          "hex": "69"
+        },
+        "response": {
+          "start": 16562,
+          "end": 18362,
+          "bit_ticks": 180,
+          "hex": "96"
+        },
+        "gap_ticks": 182
+      },
+      "retained": {
+        "start": 294052,
+        "mode": "uart",
+        "ticks": 26000,
+        "request": {
+          "start": 14580,
+          "end": 16380,
+          "bit_ticks": 180,
+          "hex": "69"
+        },
+        "response": {
+          "start": 16562,
+          "end": 18362,
+          "bit_ticks": 180,
+          "hex": "96"
+        },
+        "gap_ticks": 182
+      },
+      "unknown": {
+        "start": 390324,
+        "mode": "bad",
+        "ticks": 26000,
+        "request": {
+          "start": 10989,
+          "end": 15039,
+          "bit_ticks": 450,
+          "hex": "01"
+        },
+        "response": null,
+        "gap_ticks": null
+      },
+      "status_23": {
+        "start": 418244,
+        "mode": "id",
+        "ticks": 26000,
+        "request": {
+          "start": 9692,
+          "end": 13742,
+          "bit_ticks": 450,
+          "hex": "00"
+        },
+        "response": {
+          "start": 13745,
+          "end": 22745,
+          "bit_ticks": 360,
+          "hex": "090023"
+        },
+        "gap_ticks": 3
+      },
+      "status_03": {
+        "start": 445588,
+        "mode": "id",
+        "ticks": 26000,
+        "request": {
+          "start": 11986,
+          "end": 16036,
+          "bit_ticks": 450,
+          "hex": "00"
+        },
+        "response": {
+          "start": 16039,
+          "end": 25039,
+          "bit_ticks": 360,
+          "hex": "090003"
+        },
+        "gap_ticks": 3
+      },
+      "restored": {
+        "start": 541860,
+        "mode": "uart",
+        "ticks": 26000,
+        "request": {
+          "start": 14580,
+          "end": 16380,
+          "bit_ticks": 180,
+          "hex": "69"
+        },
+        "response": {
+          "start": 16562,
+          "end": 18362,
+          "bit_ticks": 180,
+          "hex": "96"
+        },
+        "gap_ticks": 182
+      }
+    }
+  }
+}

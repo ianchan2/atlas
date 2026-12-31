@@ -1,6 +1,6 @@
 # Atlas
 
-At clock **214342**, six pins change together. One sends a UART start bit. One releases an I²C clock. Another carries the first bit of a reply that depends on the SPI command we just received.
+On clock **214342**, six pins change. With routed delays, the first and last changes fall 1,161 ps apart. One sends a UART start bit. One releases an I²C clock. Another carries the first bit of a reply that depends on the SPI command we just received.
 
 What happens if we break the UART request?
 
@@ -19,6 +19,12 @@ python3 -IB examples/extensions/run.py mixed
 ```
 
 This checks 360,000 saved clocks. Find `windows` in the output. The lanes that change at the center of each window are `ABCDEF`, `ACDEF` and `BCDEF` in the first three trials.
+
+## Change what one wire means
+
+Run `python3 -IB examples/extensions/run.py switch`. B answers a UART byte on UIO4. Damage a load and it still speaks UART. Install 31 different instructions and the same pin becomes a bidirectional Joybus ID line. Roll back the change and the UART reply returns without rebooting.
+
+[Compare each host operation with an idle control](examples/extensions/switch/README.md). During each 32,928-clock comparison, five other lanes handle SPI, I²C, quadrature, Manchester and MDIO. Their pin data and enables match on every sampled clock. In the final transfer a single management frame rolls back B while all five lanes change pins.
 
 ## Read memory during an update
 
@@ -61,4 +67,4 @@ Open [Atlas.html](Atlas.html#interactive) locally after extracting the repositor
 - [More protocols](docs/protocols.md) covers arbitration, a USB descriptor read and a four-lane Ethernet reply.
 - [Verification](docs/verification.md), [physical results](docs/physical.md), [design history](docs/history.md) and [AI disclosure](docs/method.md) describe the evidence and its limits.
 
-The captures come from digital simulation. The 90 MHz timing result comes from the routed design. No fabricated chip has been measured.
+The [routed propagation experiment](timed/README.md) resolves six changes on clock 214342 over 1,161 ps. The captures come from digital simulation. The 90 MHz timing result comes from the routed design. No fabricated chip has been measured.

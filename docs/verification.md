@@ -42,9 +42,15 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 The [additional programs](protocols.md) run against the same wrapper. The first ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
 
-The [I²C page](../examples/extensions/eeprom/README.md) adds 405,729 clocks and the [USB retry test](../examples/extensions/usb_retry/README.md) adds 406,417. The [concurrent read](../examples/extensions/live_memory/README.md) adds 293,882 and [fault recovery](../examples/extensions/recovery/README.md) adds 438,868. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.
+The [I²C page](../examples/extensions/eeprom/README.md) adds 405,729 clocks and the [USB retry test](../examples/extensions/usb_retry/README.md) adds 406,417. The [concurrent read](../examples/extensions/live_memory/README.md) adds 293,882 and [fault recovery](../examples/extensions/recovery/README.md) adds 438,868. The [UART to Joybus change](../examples/extensions/switch/README.md) adds 568,544. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.
 
 Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see [the runner](../examples/extensions/README.md). For the whole set see below.
+
+## Between samples
+
+We also replayed six protocols at 90 MHz and the live EEPROM read at 60 MHz with [routed delays](../timed/README.md). All 653,882 falling samples matched. Two late samples differed, one per run. Both show the host reply clearing after reset and deselect were asserted at the preceding falling edge. After the first eleven reset clocks of each run, the transition checker accounted for 5,232 bit changes. The last of the six edges on [clock 214342](experiment.md) came 3,039 ps after the rise. The [checker](../timed/check.py) rejects a bit that toggles twice during one clock, even if the final value is right.
+
+Run `python3 -IB timed/check.py` to inspect the saved events. The model uses prebound typical SDF delays, with no timing checks. Digital inertial filtering can suppress narrow pulses. Use [static analysis](physical.md) for setup and hold. These two repetitions add no new functional clocks below.
 
 ## Count each capture once
 
@@ -52,15 +58,16 @@ Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file 
 |---|---:|---|
 | 13 core and port tests | 6,243,803 | `ci/pins.py` |
 | Cold reload | 593,676 | `ci/pins.py` |
-| 14 additional programs | 7,430,150 | `ci/pins.py` |
+| 15 additional programs | 7,998,694 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
 | Set 3 | 7,301,036 | `simulate.py collection` |
-| Total | **65,967,928** | One count per matched pair |
+| Set 4 | 4,594,523 | `simulate.py set4` |
+| Total | **71,130,995** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests. Of these clocks, 61,137,943 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 28 cases without running them.
+The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 66,301,010 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 29 cases without running them.
 
 ## A limit worth reproducing
 
@@ -79,10 +86,11 @@ python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both
 python3 -IB simulate.py catalogue /tmp/atlas-token --kit "$KIT" --cards usb
 python3 -IB simulate.py packets /tmp/atlas-packets --kit "$KIT" --model both
 python3 -IB simulate.py collection /tmp/atlas-set3 --kit "$KIT" --model both
+python3 -IB simulate.py set4 /tmp/atlas-set4 --kit "$KIT" --model both
 python3 -IB simulate.py suite /tmp/atlas-deadline --kit "$KIT" --case deadline
 ```
 
-Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for all 246 original examples. The `packets` command covers the next 26 entries. The last 39 use `collection`. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
+Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for all 246 original examples. The `packets` command covers the next 26 entries. Use `collection` for Set 3 and `set4` for Set 4. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
 
 For [Set 3](../examples/collection/README.md), `python3 -IB collection.py build /tmp/atlas-inputs` writes the assembly listings and complete stimulus without a PDK. The simulator builds the same stream internally. Supply `--lock /tmp/atlas-inputs/lock.json` to check the stimuli, assembly listings and programs before simulation. The [receipt](../evidence/collection/receipt.json) binds both captures to the source modules, design manifest and input bytes. `python3 -IB collection.py verify` replays the shared capture and checks the report, example counts and every plotted pin against the saved samples and applied inputs.
 

@@ -2,6 +2,8 @@
 
 A trace can look right when the host already knows every bit. Ask a different question. Which bit does the peripheral get to choose, and how would changing it show up in the reply?
 
+Run `python3 -IB examples/extensions/run.py --help` for the complete list. For example, `python3 -IB examples/extensions/run.py live_memory` checks the repeated START read from the repository root. The root inventory `SHA256SUMS` covers all the programs. The historical extension inventories cover the first eight and the next two separately.
+
 The experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.
 
 | Experiment | Change at the pins | Boundary |
@@ -11,6 +13,7 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 | [PS/2 keyboard](../examples/extensions/ps2_host/README.md) | Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend. | One command or reply byte per job. The host sequences retries. |
 | [Cassette receiver](../examples/extensions/fsk_rx/README.md) | Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet. | A one-byte BBC Micro block. Compressed timing and a sliced digital input. |
 | [CAN arbitration](../examples/extensions/arbitration/README.md) | Lose arbitration, listen to the winner and decide whether to drive ACK. | Base identifiers and a modeled dominant wire. |
+| [Change protocols](../examples/extensions/switch/README.md) | Damage a replacement, try the original UART, install a Joybus ID responder and roll back to UART without a second boot. | Same pad, fixed map and scripted peers. ID only. |
 | [Replace B during a read](../examples/extensions/live_memory/README.md) | Compare a repeated START read after a failed write, with and without a simultaneous 512-byte replacement. | F stores a volatile page. A, C, D and E run pulse trains. |
 | [Service and recovery](../examples/extensions/recovery/README.md) | Force D to stop while linked, then try to detach, clear or discard. With no link, discard and clear can restore service. | The linked case needs a cold restart. |
 | [I²C page memory](../examples/extensions/eeprom/README.md) | Write past the end of a page and read across the wrap with a repeated START. Delay STOP after ACK and the previous page survives. | One volatile two-byte page, controller supplies all clocks. |
@@ -45,4 +48,4 @@ At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for
 
 The USB descriptor demonstration recognizes a specific exchange. It cannot enumerate an arbitrary device. The Ethernet example computes a reply for a family of requesters. It can still miss a correctly formed frame if the peer is early. Neither experiment includes a physical transceiver.
 
-The [first eight records](../examples/extensions/README.md) and the two receivers together contain 5,885,254 clocks in each simulation model. Use the [trace viewer](inspection.md) to inspect the waveforms or [verification guide](verification.md) to check the outputs. The [catalogue](catalogue.md) separately lists individual frames, device transactions and smaller pieces of protocols.
+The [first eight records](../examples/extensions/README.md) and the two receivers together contain 5,885,254 clocks in each simulation model. Five additional experiments cover page writes, USB retries, event overflow, a concurrent read and live protocol replacement. Use the [trace viewer](inspection.md) to inspect the waveforms or [verification guide](verification.md) to check the outputs. The [catalogue](catalogue.md) separately lists individual frames, device transactions and smaller pieces of protocols.

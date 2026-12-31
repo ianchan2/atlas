@@ -150,11 +150,19 @@ def main():
             run('test/test_first_program.py')
             run('evidence/check_markers.py')
             run('examples/extensions/eeprom/sensitivity.py')
+            run('test/switch_raw.py')
+            for test in ('sensitivity','word_model','test_decode_b'):
+                run('examples/extensions/switch/'+test+'.py')
             run('test/phase.py')
             run('test/checksum.py')
             run('examples/extensions/fsk_rx/review.py')
             run('collection.py', 'verify')
+            run('collection.py', '--set', '4', 'verify')
+            run('test/set4/check.py')
             run('guide/live_figure.py', '--check')
+            run('timed/check.py')
+            run('timed/test_edges.py')
+            run('timed/terminal.py')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'
             for entry in ('history', 'prediction_check'):

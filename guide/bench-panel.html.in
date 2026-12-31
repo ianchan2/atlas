@@ -62,10 +62,10 @@ function draw(){
 }
 function show(){
  trial=db[name][+pick.value];slider.max=trial.ticks-1;slider.value=0;zoom.value='0';
- get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   '+(trial.collection?'Set 3':trial.supplement?'Supplement':'Original')+' image '+trial.image+' at sample '+fmt(trial.offset);
+ get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   '+(trial.set4?'Set 4':trial.collection?'Set 3':trial.supplement?'Supplement':'Original')+' image '+trial.image+' at sample '+fmt(trial.offset);
  const bytes=s=>s.length?s.toUpperCase().match(/../g).join(' '):'empty';
  get('probe-fields').textContent='Queued '+bytes(trial.tx)+'    ·    Lane result '+bytes(trial.rx)+'    ·    Software decoder '+bytes(trial.decoded)+(trial.listener?'    ·    Lane B '+bytes(trial.listener):'');
- get('probe-note').textContent='UO shows a sampled output. UI appears when a scripted peer supplies an input. Byte fields are hexadecimal. The decoder reports the fields selected by this test.'+(trial.listener?' UI5 on B follows UO1 on A. The second program observes that signal and returns its own bytes.':'');
+ get('probe-note').textContent='UO shows a sampled output. UI appears when a test supplies scripted input. Byte fields are hexadecimal. The decoder reports the fields selected by this test.'+(trial.listener?' UI5 on B follows UO1 on A. The second program observes that signal and returns its own bytes.':'');
  guide();draw();
 }
 function openProbe(which,index=0,when=0,span=0){
@@ -81,7 +81,15 @@ function guide(){
  function offer(title,run){
    let b=document.createElement('button');b.textContent=title;b.type='button';b.onclick=run;btn.append(b)
  }
- if(trial.collection){
+ if(name==='Arm SWD AP write with WAIT retry' && k>0){
+   help.textContent='UI3 carries the acknowledgement beginning at tick 177. The queue stays 04 03 02 01. A second request delays the write by 260 clocks. FAULT and repeated WAIT suppress data.';
+   const modes=['OK','WAIT then OK','FAULT','WAIT twice'];
+   for(const next of [2,1,3,4]){
+    if(next===k)continue;
+    offer('Trial '+(next+1)+' · '+modes[next-1],()=>{pick.value=next;show();focusOn(177,256)})
+   }
+   offer('See whole transfer',()=>focusOn(177,0))
+ }else if(trial.collection||trial.set4){
    const other=db[name].findIndex(t=>t.tx===trial.tx && t.decoded!==trial.decoded);
    if(other>=0){
     help.textContent='Keep the queued bytes fixed and compare the input, the output and the decoded fields.';
@@ -125,6 +133,8 @@ placeTours(document.querySelector('#catalogue p'),[['1-Wire · compare branches'
 placeTours(document.querySelector('#usb pre'),[usb]);
 const set3=document.querySelector('#catalogue--set-3');
 if(set3)placeTours(set3,[['CAN FD · with and without ACK','ISO CAN FD rate-switched base frame',1,912,256],['Elan · choose a key','Elan complemented fields',0,0,0]]);
+const set4=document.querySelector('#catalogue--set-4');
+if(set4)placeTours(set4,[['SWD · accept or retry','Arm SWD AP write with WAIT retry',1,177,256],['Kermit · check a packet','Kermit short data packet exchange',1,0,0]]);
 const after=document.querySelector('#catalogue--after-layout');
 if(after)placeTours(after,[['JVS · change the request','JAMMA JVS switch poll',0,0,0]])
 svg.onclick=e=>{let r=svg.getBoundingClientRect();slider.value=Math.round(lo+(hi-lo)*(e.clientX-r.left-42)/(r.width-64));draw()};

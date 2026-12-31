@@ -1,0 +1,111 @@
+{
+  "bit_transitions": 2056,
+  "changed_ticks": 2053,
+  "checked_ticks": 293871,
+  "clear_event": {
+    "after_fall_ps": 2433,
+    "rise_ps": 10766,
+    "tick": 293869
+  },
+  "distinct_instants": 2056,
+  "duplicate_records": 0,
+  "edges_sha256": "16a910b694b4e5460020516b0d0e2d87fb26744dc9c28307a1104e8530cb9e62",
+  "falling_sha256": "371157a0c8741c5cc8f072d73b23be785afb829bbf2eabd9457ad9a5bf38b2ca",
+  "gate_sha256": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "generator": {
+    "check.py": "7e3b2ed57e8917557fc25efdd37aafd31a779cb1f994666c0bae08bf92685ed3",
+    "delays.py": "f0cf5b8d5e2e8b0ccd151e54431aba57c225e5b368509035dc2a6d03ff655262",
+    "edges.py": "1e1dad570a306dd20840ccc390664afb02c8c8b3d60528d07707ffd0e1e62c8f",
+    "observe.py": "9bf95767d021dbaaf81a8092512a60cbfe9b54a709a068a55a8b5c81ea041fe7",
+    "run.py": "4808263b1f15fcb91de393989b08c701ce807dcaeaa98f4b07e7b4c4547b9932"
+  },
+  "instrumented_bench_sha256": "b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99",
+  "late_ps": 16550,
+  "late_sha256": "fd80f4555274684ee0f59ef60288375123f58c4f78b997efd749b25f6b1b7945",
+  "latest_delta_ps": 3172,
+  "matched_windows": {
+    "bit_transitions_per_window": 142,
+    "compared_bits": 23,
+    "different_delta_count": 0,
+    "max_abs_skew_ps": 0,
+    "quiet_start": 216191,
+    "swap_start": 250847,
+    "window_ticks": 32928
+  },
+  "max_vector_skew_ps": 139,
+  "memory_probes_ps": {
+    "0": [
+      3733,
+      3737,
+      3745,
+      3748
+    ],
+    "1": [
+      3723,
+      3727,
+      3735,
+      3736
+    ],
+    "2": [
+      3701,
+      3702,
+      3718,
+      3736
+    ],
+    "3": [
+      3755,
+      3758,
+      3763,
+      3769
+    ],
+    "4": [
+      3756,
+      3759,
+      3767,
+      3768
+    ],
+    "5": [
+      3712,
+      3716,
+      3717,
+      3720
+    ]
+  },
+  "mhz": 60,
+  "min_before_fall_ps": 5161,
+  "min_hold_ps": 1842,
+  "multi_bit_ticks": 2,
+  "profile_sha256": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+  "sdf_sha256": "f11aa94a949769b052926c050058761f3d06d2841011b731724ff705f9a61d54",
+  "skewed_ticks": 2,
+  "stimulus_sha256": "9f60f22eaceebd2327610591834c22eeca456693c065f04273234248be1a05ef",
+  "ticks": 293882,
+  "transitions_by_pin": {
+    "uio_oe[0]": 64,
+    "uio_oe[1]": 64,
+    "uio_oe[2]": 64,
+    "uio_oe[3]": 0,
+    "uio_oe[4]": 14,
+    "uio_oe[5]": 70,
+    "uio_oe[6]": 64,
+    "uio_oe[7]": 0,
+    "uio_out[0]": 0,
+    "uio_out[1]": 0,
+    "uio_out[2]": 0,
+    "uio_out[3]": 0,
+    "uio_out[4]": 0,
+    "uio_out[5]": 0,
+    "uio_out[6]": 0,
+    "uio_out[7]": 0,
+    "uo_out[0]": 1716,
+    "uo_out[1]": 0,
+    "uo_out[2]": 0,
+    "uo_out[3]": 0,
+    "uo_out[4]": 0,
+    "uo_out[5]": 0,
+    "uo_out[6]": 0,
+    "uo_out[7]": 0
+  },
+  "vector_updates": 2056,
+  "verdict_sha256": "33c9b011575609067bfb42b85408de7b7a8868c9948ecdc13d17623f4970e828"
+}

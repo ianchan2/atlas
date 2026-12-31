@@ -1,4 +1,5 @@
 """Regenerate the interactive selections directly from the published pin records."""
+from bisect import bisect_right
 from pathlib import Path
 import itertools
 import json
@@ -51,12 +52,78 @@ def segments():
     yield 'fsk_rx', 'Good block', 'The simulated cassette runs at compressed timing. The file passes both checksums. Read 96 hex on eight rising clocks while valid is high. The return to idle is outside the byte. Zoom in to see individual data bits.', 230715, 231794, 231582, tape
     yield 'fsk_rx', 'Damaged byte', 'Changing a file byte without updating its CRC gives status 3. The qualification line stays low and no output byte appears.', 369915, 370994, 370782, tape
 
+    i2c = ['PAD3 SCL', 'EXT5 peer', 'OE5 Atlas', 'PAD5 SDA']
+    yield 'eeprom', 'Five ACKs, late STOP', (
+        'Each OE5 pulse acknowledges a byte. At tick 266,625 SCL rises. The controller holds SDA low for 1,500 more clocks. F times out before STOP and leaves the old page visible.'
+    ), 259560, 268315, 266625, i2c
+    yield 'eeprom', 'Read after timeout', (
+        'After the repeated START and A5 address, sample SDA on SCL rises from tick 287,976. The old two-byte page returns AD 36 AD in hex. The pointer wraps and the controller NACKs the third byte. Reset erases this page.'
+    ), 281800, 304700, 287976, i2c
+
+    for focus, title, detail in [
+        (202280, 'First delivery', 'Lane A accepts DATA0 carrying 5A hex. At the marker A starts an ACK lasting 19 bit times. At the right edge the host reads two bytes on UO0. Together they form one record, 5A 01 hex.'),
+        (209203, 'Retry after lost ACK', 'The peer repeats DATA0 as if it missed the first ACK. A sends the same ACK again. This time the host reads 00 81 hex. Bit 7 flags a retry by PID, so there is no second delivery.'),
+        (216089, 'Damaged retry', 'One payload bit changes without a CRC update. At the expected ACK tick UO3 stays low through the entire reply slot. The first UO0 reply reports fault 4.'),
+    ]:
+        yield 'usb_retry', title, detail, focus - 2820, focus + 1572, focus, usb + ['UO0 host']
+
+    events = ['UI3 A input', 'UO1 A pulse', 'UI5 B input', 'UO4 B pulse', 'UI2 host CS']
+    yield 'recovery', 'Ninth event', (
+        'Both lanes pulse on event eight. Six clocks after the ninth falling edge, only B pulses. B discards results locally. A has eight results waiting while the host replaces F.'
+    ), 413200, 415030, 414914, events
+    yield 'recovery', 'Drain the backlog', (
+        'The host resumes reading. A emits nine delayed pulses with no new falling edges. Of 20 scheduled events, A retained 17 and lost three at this spacing. B has already finished.'
+    ), 436060, 437034, 436160, events
+
+    for base, title, detail in [
+        (216191, 'Quiet read', 'B is paused. UO0 stays high. At tick 233,506 F pulls SDA low to acknowledge the read address. Compare the same edge during the update.'),
+        (250847, 'Read during update', 'The host sees the first bit of B’s echo at 267,313. F still acknowledges at exactly the same offset, 17,315 clocks into the trial. The read returns AD 36 hex in both trials.'),
+    ]:
+        yield 'live_memory', title, detail, base + 16279, base + 29500, base + 17315, i2c + ['UO0 host', 'PAD0 A pulse']
+
+
+    # Center each view on a decoded event in the saved wire capture.
+    results = json.loads((ROOT / 'examples/extensions/switch/capture/decision.txt').read_bytes())
+    pin = ['UI5 UART RX','EXT4 console','OE4 B drive','PAD4 wire']
+    for key,title,hint in [
+        ('retained','After a bad tag','B still returns 96 hex to UART request 69. UIO4 sinks the start bit.'),
+        ('unknown','An unsupported command','The console sends 01 on UIO4. The line releases after stop. B never takes ownership.'),
+        ('status_23','One wire, two owners','The console sends 00 and releases UIO4. B now sinks the first bit of the ID reply 09 00 23.'),
+        ('restored','Back to UART','After rollback the same 69 on UI5 gets 96 again on UIO4. The console remains silent.')
+    ]:
+        item = results['pins']['endpoint'][key]
+        request = item['request']
+        reply = item['response']
+        edge = reply['start'] if reply else request['end']
+        end = reply['end'] if reply else edge+1300
+        yield 'switch',title,hint,item['start']+request['start']-240,item['start']+end+240,item['start']+edge,pin
+    center = results['host']['rollback'][0]
+    yield 'switch','Rollback on five edges',(
+        'UO0 acknowledges the rollback of B. Five other wires change on the same clock.'
+    ),center-360,center+361,center,['UO0 receipt',mixed[0],*mixed[2:]]
+
+
+def sample(line, tick):
+    """Initial level followed by transition offsets, including the marked tick."""
+    return line[0] ^ ((bisect_right(line, tick, lo=1) - 1) % 2)
+
+
+def i2c_cells(observed, count):
+    """Last data cells on SCL rises, excluding the rise for STOP."""
+    scl = observed['PAD3']
+    rises = scl[1+scl[0]::2][-(9*count+1):-1]
+    assert len(rises) == 9*count
+    bits = [sample(observed['PAD5'], t) for t in rises]
+    return rises[0], [(sum(bits[i+j] << (7-j) for j in range(8)), bits[i+8])
+                      for i in range(0, len(bits), 9)]
+
 
 def capture():
     cases = []
     for name, group in itertools.groupby(segments(), lambda item: item[0]):
         stim, values = pins.load(name)
         intervals = []
+        quiet = None
         pos = 0
         for pair in stim.splitlines():
             n, bits = pair.split()
@@ -90,6 +157,16 @@ def capture():
                 targets=[k for k in data if focus-start in data[k][1:]]
                 assert len(targets)==(6 if title=='Six edges' else 5), (title, targets)
             observed = {k.split()[0]: v for k, v in data.items()}
+            if name == 'switch':
+                at = focus-start
+                if 'OE4' in observed:
+                    if title == 'An unsupported command':
+                        assert observed['OE4']==[0]
+                    else:
+                        assert observed['OE4'][:2]==[0,at]
+                else:
+                    assert sample(observed['UO0'],at)==1
+                    assert all(at in values[1:] for label,values in observed.items() if label!='UO0')
             if name=='arbitration':
                 slot = focus - start
                 drives = [t for t in observed['OE0'][1:] if t >= slot]
@@ -112,6 +189,46 @@ def capture():
                     assert int(''.join(str(bits[0] ^ (sum(t<=at for t in bits[1:])%2)) for at in rises),2)==0x96
                 else:
                     assert not rises and observed['UO3']==[0]
+            if name == 'eeprom':
+                scl, sda = observed['PAD3'], observed['PAD5']
+                assert scl[0] == sda[0] == 1
+                if focus == 266625:
+                    assert i2c_cells(observed, 5)[1] == [(b, 0) for b in bytes.fromhex('a4 01 9c 47 01')]
+                    assert len(observed['OE5'][1:]) == 10
+                    assert scl[-1] == focus-start and sda[-1] == scl[-1]+1500
+                else:
+                    first, cells = i2c_cells(observed, 3)
+                    assert first == focus-start and cells == [(0xad, 0), (0x36, 0), (0xad, 1)]
+            if name == 'usb_retry':
+                slot = focus-start
+                replies = {202280: [0x0cb4, 0x4c02], 209203: [0x6c00, 0x0d02], 216089: [0x2608]}
+                assert observed['UO3'] == ([0] if focus == 216089 else [0, slot, slot+19*60])
+                # Each host POP starts 96 clocks after the previous one.
+                for i, expected in enumerate(replies[focus]):
+                    first = slot + 1390 + 96*i
+                    reply = observed['UO0']
+                    assert sum(sample(reply, first+4*j) << (17-j) for j in range(18)) == expected
+                    assert sample(reply, first+75) == 1
+            if name == 'recovery':
+                assert observed['UI3'] == observed['UI5']
+                if focus == 414914:
+                    ninth = focus-start
+                    eighth = ninth-1601
+                    assert observed['UI3'] == [1, eighth-6, eighth+18, ninth-6, ninth+18]
+                    assert observed['UO1'] == [1, eighth, eighth+9]
+                    assert observed['UO4'] == [1, eighth, eighth+9, ninth, ninth+9]
+                else:
+                    assert observed['UI3'] == observed['UO4'] == [1]
+                    assert observed['UO1'] == [1] + [focus-start+96*i+d for i in range(9) for d in (0, 9)]
+            if name == 'live_memory':
+                assert observed['OE5'][1] == focus-start
+                assert i2c_cells(observed, 2)[1] == [(0xad, 0), (0x36, 1)]
+                common = {k:v for k,v in observed.items() if k != 'UO0'}
+                if focus == 233506:
+                    assert observed['UO0'] == [1]
+                    quiet = common
+                else:
+                    assert common == quiet and observed['UO0'][:2] == [0, 267313-start]
             cases.append(dict(name=name, title=title, detail=desc, wave=data, rate=speeds.pop(),
                               start=start, end=stop, cursor=focus))
     return json.dumps(cases, separators=(',',':'))

@@ -1,6 +1,20 @@
 # Read the pins
 
-Open [Interactive](../Atlas.html#signals) in the local guide. Choose **Protocols** to step through a saved transaction. The twenty views use the same sampled bytes as the checkers. A transition shows the first sample at the new level.
+Open [Interactive](../Atlas.html#signals) in the local guide. Choose **Protocols** to step through a saved transaction. Each view uses the same sampled bytes as the checkers. A transition shows the first sample at the new level.
+
+## Compare two captures
+
+Choose these views in the **Capture** menu. Ticks are zero-based within each experiment. Click a sample to center the zoom on it. **Reset** returns to the original window.
+
+| Experiment | Views | What to check |
+|---|---|---|
+| [Change B](../examples/extensions/switch/README.md) | After a bad tag → One wire, two owners → Back to UART | EXT4 is the external pull-up level or console drive. OE4 is the target enable. See both change ownership on the middle read. |
+| [EEPROM](../examples/extensions/eeprom/README.md) | Five ACKs, late STOP → Read after timeout | Count five OE5 pulses. SCL rises at 266,625 but SDA stays low until 268,125. On the next read, sample PAD5 from 287,976 on SCL rises. Read eight bits then skip the ninth. The volatile page still gives `AD 36 AD` in hex. |
+| [USB OUT](../examples/extensions/usb_retry/README.md) | First delivery → Retry after lost ACK → Damaged retry | UO3 rises at 202,280 and 209,203 for 1,140 clocks each time. At 216,089 it stays low. The peer repeats DATA0 as if it missed an ACK. The first two USB replies look alike, but the [host replies](host.md#reading-a-frame) on UO0 carry different results. |
+| [Recovery](../examples/extensions/recovery/README.md) | Ninth event → Drain the backlog | At 414,914 only B responds. A can still act later. At 436,160 it starts nine queued pulses while both inputs stay high. Three of the twenty events were lost on A in this test. |
+| [Live I²C](../examples/extensions/live_memory/README.md) | Quiet read → Read during update | F pulls SDA low at 233,506 and 268,162. Both edges occur 17,315 clocks into their trial. Look just left of the marker for B’s echo on UO0 in the second view. The checker compares all 23 nonserial output bits over both 32,928-clock trials. |
+
+To see why the USB retry matters, select the UO0 transitions at the right end of each good response and zoom in. Sample the first 18-bit UO0 reply every four clocks starting at **203,670** or **210,593**. Start the next reply 96 clocks later. Bits 8–1 of each reply give one byte. Treat the two bytes together as one record. The first contains `5A 01`, the retry `00 81`. The high bit in `81` tells the application to ignore the padding byte. The firmware uses the packet toggle to identify retries and cannot tell whether the payload was identical.
 
 ## One small edit
 

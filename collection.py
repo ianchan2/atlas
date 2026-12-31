@@ -12,10 +12,25 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-EXAMPLES = ROOT / 'examples/collection'
-EVIDENCE = ROOT / 'evidence/collection'
-MODULES = ('bus7', 'coded7', 'frames7', 'optical7', 'tones7')
-FILES = [EXAMPLES / (stem + '.py') for stem in MODULES]
+SETS = {'collection': ('bus7', 'coded7', 'frames7', 'optical7', 'tones7'),
+        'set4': ('direct', 'fieldbus', 'peripheral', 'radio')}
+
+
+def files(name):
+    return [ROOT/'examples'/name/(stem + '.py') for stem in SETS[name]]
+
+
+def select(name):
+    """Select one immutable group of inputs per invocation."""
+    global NAME, EXAMPLES, EVIDENCE, MODULES, FILES
+    NAME = name
+    EXAMPLES = ROOT/'examples'/name
+    EVIDENCE = ROOT/'evidence'/name
+    MODULES = SETS[name]
+    FILES = files(name)
+
+
+select('collection')
 sys.path[:0] = [str(ROOT / 'breadth'), str(ROOT / 'guide'), str(ROOT)]
 import wires
 
@@ -142,7 +157,7 @@ def inventory(report, plots):
 
 def receipt(stim, models, digest):
     from simulate import sha
-    return dict(test='collection', cards=[], stimulus=sha(stim),
+    return dict(test=NAME, cards=[], stimulus=sha(stim),
                 design=sha(ROOT / 'evidence/design.json'),
                 capture={kind: digest for kind in models}, programs=sources())
 
@@ -174,9 +189,10 @@ def replay(work, runs):
     before = sources()
     with redirect_stdout(io.StringIO()):
         wires.main(work, 'build', FILES)
-        sys.path.insert(0, str(ROOT/'test'))
-        from check_ebus import check as syn_check
-        syn_check(work)
+        if NAME == 'collection':
+            sys.path.insert(0, str(ROOT/'test'))
+            from check_ebus import check as syn_check
+            syn_check(work)
     clocks = json.loads((work / 'boundaries.json').read_bytes())[-1][1]
     if runs:
         rtl, gate = runs[0] / 'rtl/out.hex', runs[-1] / 'gate/out.hex'
@@ -218,27 +234,34 @@ def process(runs):
     if runs and not EVIDENCE.exists():
         # Publish the directory together, after all checks pass. Never replace a capture.
         with tempfile.TemporaryDirectory(dir=EVIDENCE.parent) as tmp:
-            pending = Path(tmp) / 'collection'
+            pending = Path(tmp) / NAME
             pending.mkdir()
             for name, payload in data.items():
                 (pending / name).write_bytes(payload)
             pending.rename(EVIDENCE)
     for name, payload in data.items():
-        require((EVIDENCE / name).read_bytes() == payload, 'evidence mismatch in ' + name)
+        saved = (EVIDENCE / name).read_bytes()
+        if name == 'pins.hex.gz':
+            # The release seal fixes the distribution bytes. Other zlib
+            # versions may produce different encodings of the same samples.
+            saved, payload = gzip.decompress(saved), gzip.decompress(payload)
+        require(saved == payload, 'evidence mismatch in ' + name)
     print('Matched RTL and functional gates')
     print(json.dumps({k: v for k, v in counts.items() if k != 'examples'}, indent=2))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--set', type=int, choices=(3,4), default=3, help='example set, default 3')
     commands = parser.add_subparsers(dest='command', required=True)
     stimulus = commands.add_parser('build', help='write listings and stimuli in a fresh directory')
     stimulus.add_argument('out', type=Path)
-    export = commands.add_parser('export', help='archive verified runs under evidence/collection')
+    export = commands.add_parser('export', help='archive verified runs under evidence/')
     export.add_argument('run', type=Path, help='combined run or RTL run directory')
     export.add_argument('gate', nargs='?', type=Path, help='separate gate run directory')
     commands.add_parser('verify', help='replay the archived pins and check all plots and counts')
     args = parser.parse_args()
+    select('set4' if args.set==4 else 'collection')
     if args.command == 'build':
         build(args.out)
     elif args.command == 'export':

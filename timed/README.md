@@ -1,0 +1,58 @@
+# When did the pins settle?
+
+A falling-edge sample can miss a short pulse. Here we record each change visible to the simulator, alongside a second sample late in the same clock. The falling-edge reference is the archived functional gate capture of exactly the same reset, load and peer inputs. The second sample sees any response to the next input, including the final assertion of reset.
+
+## Recorded samples
+
+| Input | MHz | Clocks | Late sample after rise | Bit transitions | Latest high-phase change | Least time before fall |
+|---|---:|---:|---:|---:|---:|---:|
+| [Six protocols](capture/mixed.json) | 90 | 360,000 | 11,000 ps | 3,176 | 3,172 ps | 2,383 ps |
+| [Live read](capture/live_memory.json) | 60 | 293,882 | 16,550 ps | 2,056 | 3,172 ps | 5,161 ps |
+
+For the live read, compare windows starting at ticks 216,191 and 250,847. All 142 non-host bit changes occur on the same relative clock and in the same direction. Of these, 0 have different simulated delays. Maximum absolute difference is 0 ps. These are matched digital events under one timing model.
+
+Both records reuse the original functional workloads. The counts do not add new stimuli to the functional regression. All falling samples match. The original assertion that the late samples must also match failed once per trace. The [bench](../test/pins.sv) asserts reset and deselect immediately after the last active falling sample. The [wrapper](../src/project.v) combinationally clears the host reply when either takes effect. In both traces the pins go from `f30000` to `f20000` before the next rise.
+
+| Terminal clear | Tick | Delay from rising edge | Delay from falling edge |
+|---|---:|---:|---:|
+| Six protocols | 359,987 | 7,989 ps | 2,433 ps |
+| Live read | 293,869 | 10,766 ps | 2,433 ps |
+
+The raw simulation outputs were retained. We rechecked them with a prediction that includes this input change. No other low-phase changes are accepted. The additional check on [all recorded events](edges.py) compares single-bit transitions even when the bus is changing several bits.
+
+### Why 2,433 ps?
+
+An [independent path sum](terminal.py) follows 18 cell arcs and 19 connections from enable to UO0, reading typical falling delays directly from the SDF. With the reply initially high, enable reaches the first AND output in 233 ps. The rest of the path takes 2,200 ps. The reset path totals 2,444 ps. When both controls fall together, the earlier input clears the reply. This case starts with the bidirectional enables already low. It does not characterize independent reset or the release time of a driven bus.
+
+## Replay
+
+From the project root, use Python 3.10 or later. These checks use only the standard library.
+
+```sh
+python3 -IB timed/check.py
+python3 -IB timed/test_edges.py
+python3 -IB timed/terminal.py
+```
+
+For a fresh run point `KIT` to the matching IHP `libs.ref` directory and `BIN` to Icarus Verilog and vvp. Use a new output directory. The tested Icarus build reports 14.0 (devel) s20260301-1737-g2ddf78877-dirty. With two jobs the programs run in separate processes from a single compilation. For less memory use `--jobs 1`.
+
+```sh
+python3 -IB timed/run.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-delay --jobs 2
+python3 -IB timed/check.py --run /tmp/atlas-delay
+```
+
+The saved check regenerates each [program and peer schedule](../examples/extensions/run.py), verifies the functional pin stream and decoder verdict and checks the recorded transitions against every predicted bit change. Each compressed edge row is a zero-based clock, an integer delay in ps after its rising edge and the resulting hexadecimal UO, UIO enable and UIO data. Clock 10 seeds the edge comparison. The recorder starts at clock 11 to omit startup transients. Every synchronous change must occur once during the high phase. The checker separately requires the single falling reply at terminal clear, after the bench changes its inputs and before the late sample. Distinct bits may switch at different times. Unknowns, missing changes, early or late edges and extra toggles fail the check.
+
+Each saved JSON records the SHA-256 of the falling and late samples. The shared capture stores the falling-edge bytes once. The [late reference](edges.py) derives the clear tick from the regenerated stimuli and applies the combinational park value. The fresh check requires both newly simulated files to match their respective predictions, compares the edge records and checks the clock and SRAM probes. The saved check alone cannot establish that the late samples came from a new simulation.
+
+## What is delayed?
+
+The [runner](run.py) compiles the [original gate netlist](../physical/gates.v) with functional PDK models pinned by the [freeze profile](../examples/extensions/profile.json). The timing source is the accompanying `routed.sdf.gz`, an OpenSTA export at the nominal RC corner, typical silicon, 1.2 V and 25 °C. Direct Icarus SDF annotation did not support the required interconnect paths in this setup. The [converter](delays.py) reads the routed SDF before compilation and creates Verilog wrappers. It renames functional library modules in a temporary copy, preserves logic and binds delay parameters by exact instance name. The netlist stays byte-for-byte unchanged.
+
+- The model uses the middle rise and fall values at 1 ps resolution. Of 67,506 interconnect entries, 67,486 reach modeled sinks, including 24 wrapper output pins. The other 20 terminate at passive antenna loads.
+- All 30,687 named timing instances are bound across 48 cell types. The 97,174 IOPATH entries include 33,599 conditional arcs. Standard cells use `specify` paths with `-gspecify -Ttyp`. Where conditional and unconditional paths share endpoints the converter treats the unconditional arc as `ifnone`. Blank reset-rise fields on tied-high resets map to zero.
+- The seven synchronous SRAMs use their functional models with a separate clock-to-output delay on each of 112 data bits. Probe logs sample the first clock buffer and early SRAM data transitions. A clock rising at the wrapper reaches this buffer's input 12 ps later and its output after another 108 ps.
+
+## Limits
+
+This is a propagation experiment. It omits 3,427 SDF timing-check groups. The 6,840 zero-window setup/hold warnings from the functional library mean those checks cannot fire. Use the separate [extracted timing results](../docs/physical.md) for setup and hold across operating corners. Digital resolution, inertial filtering and event coalescing limit the pulse test. Ideal external levels, clock sources and pull-ups omit pad and board behavior, analog I/O and metastability.

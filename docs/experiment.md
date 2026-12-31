@@ -6,6 +6,19 @@ The host starts six jobs in sequence. We choose when the peers send their inputs
 
 ![Pin transitions in three trials](simultaneous.svg)
 
+The [routed delay replay](../timed/README.md) resolves the center of the first window. The edges share a clock, yet the first and last transitions are 1,161 ps apart. Here are the wrapper events after the rising edge at tick 214342, with nominal interconnect, typical cells at 1.2 V and 25 °C and ideal external drives.
+
+| Delay | Change |
+|---:|---|
+| 1,878 ps | A lowers SPI MISO on UO1. |
+| 1,929 ps | B enables the UIO4 pull-down for UART. |
+| 2,362 ps | E lowers Manchester data on UO5. |
+| 2,553 ps | F raises MDC on UIO3. |
+| 2,906 ps | C releases SCL on UIO6. |
+| 3,039 ps | D lowers direction on UO7. |
+
+The plot shows sampled digital levels. The delays above come from a separate propagation model at the wrapper boundary. Neither includes package or board effects.
+
 | Lane | Job | At the center of the first window |
 |---|---|---|
 | A | SPI target | The CRC of command `76` is `45`. MISO falls for its first bit. |

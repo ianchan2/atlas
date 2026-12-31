@@ -43,9 +43,12 @@ def main():
     p.add_argument('--out',type=Path,help='fresh output directory')
     a=p.parse_args()
     cards=list(programs()) + list(programs(sorted((ROOT/'examples/packets').glob('*.py'))))
-    from collection import FILES
-    cards.extend(programs(FILES))
+    import collection
+    for group in collection.SETS:
+        cards.extend(programs(collection.files(group)))
     hits=[c for c in cards if a.name.casefold() in c['name'].casefold()]
+    exact=[c for c in hits if a.name.casefold()==c['name'].casefold()]
+    if exact:hits=exact
     if not hits:p.error('no such example')
     if a.out:
         if len(hits)!=1:p.error('choose one example')

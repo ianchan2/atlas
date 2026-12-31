@@ -1,0 +1,16 @@
+{
+  "test": "set4",
+  "cards": [],
+  "stimulus": "b074c11a77c527af4cd9c90e147549caef832ead9ff6d994d4e0a81373a9d381",
+  "design": "9faf555c4f645cfc74de72ffeb3eaf58dc43cf769765dda71fdb02451e2ee07a",
+  "capture": {
+    "rtl": "0854a4f24e821058887bb1590f58cb9d433f840b6d55fc27622aa8715137a7bb",
+    "gate": "0854a4f24e821058887bb1590f58cb9d433f840b6d55fc27622aa8715137a7bb"
+  },
+  "programs": {
+    "examples/set4/direct.py": "3ce4148f51ccd2ed4f13745978ca9e14a4ae439c19535bc1bcf3f9b11dd0f486",
+    "examples/set4/fieldbus.py": "3aac7b90c468ea4c4e422a2cf859f86459bcdb2e6fe0a9912569f0763a8ad671",
+    "examples/set4/peripheral.py": "f9c7027dcdc068b020ed1161fdc4a4ae3e2606b2a41efa52001aef39757b05f3",
+    "examples/set4/radio.py": "bba791ec0ba56305c5b13c13b70a9b82dbc7f850348ebdaaf016b19d21cf4aae"
+  }
+}

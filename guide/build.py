@@ -133,7 +133,15 @@ if (root/'evidence/waves.json').exists():
     for trials in third.values():
         for trial in trials:
             trial['collection']=True
-    blob=json.dumps({**waves,**more,**third},separators=(',',':')).replace('<','\\u003c')
+    fourth=json.loads((root/'evidence/set4/waves.json').read_bytes())
+    rows=[line.split('](',1)[0][3:] for line in (root/'docs/catalogue.md').read_text().splitlines()
+          if line.startswith('| [') and '**Set 4.**' in line]
+    assert len(rows)==len(fourth) and set(rows)==set(fourth)
+    assert not (set(waves) | set(more) | set(third)).intersection(fourth)
+    for trials in fourth.values():
+        for trial in trials:
+            trial['set4']=True
+    blob=json.dumps({**waves,**more,**third,**fourth},separators=(',',':')).replace('<','\\u003c')
     panel=(here/'bench-panel.html.in').read_text().replace('TRACE_TABLE',blob).replace('CAPTURE_KIND','RTL OBSERVATIONS' if (root/'DRAFT').exists() else 'MATCHED PIN OBSERVATIONS')
     s=s.replace('</body></html>',panel+'</body></html>')
 from html.parser import HTMLParser
