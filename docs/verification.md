@@ -48,7 +48,7 @@ Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file 
 
 ## Try to break an invariant
 
-Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/run.py` with Icarus Verilog. Neither uses the PDK.
+Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/run.py` with Icarus Verilog. Neither uses the PDK. The [unit results](../evidence/units.txt) list every outcome and the values observed on each edited copy.
 
 - [Module safety](../test/formal/README.md) covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.
 - [Directed mutations](../test/mutation/README.md) change one RTL operator at a time. The four pristine benches passed 166 checks. All 13 selected edits failed at the intended assertion. No compile or runtime failure earned credit. This tests specific contracts, without estimating overall mutation coverage.

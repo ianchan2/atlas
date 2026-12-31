@@ -173,6 +173,7 @@ def main():
             run('test/formal/run.py', '--check')
             run('test/mutation/run.py', '--check')
             run('test/headers.py')
+            run('hardening/repair/test_compare.py')
             run('examples/extensions/fsi/case.py', 'model')
             run('examples/extensions/fsi/test_observer.py')
             run('timed/terminal.py')

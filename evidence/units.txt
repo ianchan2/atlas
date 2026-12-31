@@ -1,0 +1,44 @@
+Yosys SAT task results, extracted from the verbose run
+bridge/induction  proved
+bridge/refill  witness
+bridge/drop  expected counterexample
+queue/induction  proved
+queue/fault  witness
+queue/full  witness
+link/induction  proved
+link/bad-profile  witness
+link/good-profile  witness
+link/install  witness
+link/prelatched-mismatch  witness
+link/revoked  witness
+link/grant  witness
+engine-A/induction  proved
+engine-A/release  witness
+engine-BD/induction  proved
+engine-BD/release  witness
+engine-C/induction  proved
+engine-C/release  witness
+engine-E/induction  proved
+engine-E/release  witness
+engine-F/induction  proved
+engine-F/release  witness
+
+Icarus directed mutations
+pristine lane pass 94 checks
+pristine fifo pass 50 checks
+pristine bridge pass 14 checks
+pristine coding pass 8 checks
+late_store engine.v:146 ==->> assertion_kill late_store expected 0x25 observed 0x28
+store_atomic engine.v:175 &&->|| assertion_kill store_atomic expected 0x5a observed 0xa7
+stale_high engine.v:73 ==->!= assertion_kill stale_high expected 0x20 observed 0x28
+poll_expired engine.v:251 -->+ assertion_kill poll_expired expected 0x21 observed 0x20
+wrong_preset engine.v:102 &->| assertion_kill wrong_preset expected 0x24 observed 0x20
+stray_data word_legal.v:41 ==-><= assertion_kill stray_data expected 0x24 observed 0x20
+publish_head queue.v:47 ==->!= assertion_kill publish_head expected 0x230 observed 0x231
+exact_room queue.v:36 >=->> assertion_kill exact_room expected 0x1 observed 0x0
+retain_next_job queue.v:39 -->+ assertion_kill retain_next_job expected 0x2 observed 0x3
+sticky_reject state_port.v:37 ==->!= assertion_kill sticky_reject expected 0x15 observed 0x11
+both_pending state_port.v:47 &&->^ assertion_kill both_pending expected 0x17 observed 0x7
+crc_vector codec.v:48 ^->| assertion_kill crc_vector expected 0x29b1 observed 0x99db
+stuff_pair codec.v:25 &&->|| assertion_kill stuff_pair expected 0x6 observed 0x7
+edits=13 trace_kills=0 assertion_kill=13

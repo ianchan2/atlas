@@ -15,17 +15,19 @@ python3 -IB hardening/portability/audit.py \
   --stage hardening/portability/reconstructed
 ```
 
-Use an empty destination. Omitting the last line verifies the inputs without writing the directory. The script derives two SRAM declarations from the kit and checks all 15 input files. Keep the PDK external. The two [power-grid adapters](credits.md) carry change notices. Staging verifies the notices and recovers the exact original run files for the layout tools.
+Choose a new directory that does not exist. Omitting the last line verifies the inputs without writing the directory. The script derives two SRAM declarations from the kit and checks all 15 input files. Keep the PDK external. The two [power-grid adapters](credits.md) carry change notices. Staging verifies the notices and recovers the exact original run files for the layout tools.
 
 ## Why step 47 matters
 
 The selected run used LibreLane 3.1.0 Classic with `src/config_merged.json`, tag `compare`, and the directory containing the plugin as the run root. Global routing ended at step 40. Our original route continued from the antenna checks through extraction and the voltage-drop estimate at step 60. The repair starts from the detailed route at step 47, using constraints from step 45. The step numbers describe this pinned flow only.
 
-The 19 changes delayed thirteen inputs, buffered five SRAM branches and split one load on a late data path. The [repair driver](../hardening/repair/repair.py) checks the exact incoming database and constraints, all retained placements and both netlists. It reverses the edits in memory and compares to the original netlists. Only then can the next run resume from 47 with the four changed views. Strict mode checks the archived states. Use `--fresh` on each repair command to compare a new run independent of 14 elapsed times. Never substitute a different routed database.
+The 19 changes delayed thirteen inputs, buffered five SRAM branches and split one load on a late data path. The [repair driver](../hardening/repair/repair.py) checks the exact incoming database and constraints, all retained placements and both netlists. It reverses the edits in memory and compares to the original netlists. Only then can the next run resume from 47 with the four changed views. The default mode requires the recorded state fingerprints. For a new run, `--fresh` accounts for 14 elapsed-time fields and an unused default index in the three generated output libraries. All 864 lookup tables explicitly supply their own indexes. Every table and value matched. The comparison rejects changes to explicit indexes. The routed database must match byte for byte.
 
-## Reproduction boundary
+## What reproduced
 
-We verified the input reconstruction, then [rehearsed the edit handoffs](../hardening/repair/verified.json) on the saved route. The original hardening and qualification ran locally. A clean rebuild from this review folder through place, route, GDS export and precheck remains untested. The [physical results](physical.md) apply to the exact files above.
+A [clean rebuild](../evidence/rebuild.json) took about 53 minutes through export on one six-CPU Linux arm64 guest. It reproduced the original −151 ps setup and −39 ps hold misses, the 19 edits, 34,476 retained placements and all six [post-repair timing reports](../hardening/repair/reports.sha256) byte for byte. The logical and powered netlists, DEF and LEF also matched.
+
+The GDS writer stamped a new date on the library and 326 structures. The [stream comparison](../hardening/repair/compare.py) matched every other byte, including the order of all 595,617 elements. The release keeps the original files. [Magic, abstract LVS and stock precheck](physical.md) are separate results on that original export. We did not repeat them on the newly dated copy.
 
 ## What runs on GitHub
 

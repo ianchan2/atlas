@@ -47,7 +47,22 @@ def plan(stage,old,new,pdk):
             files.add(f'{r.RUN}/66-magic-drc/'+suffix)
     return rel,files,writes
 
-def stage_run(stage,old,new,pdk):
+def stream_id(old,rel,expected,dates):
+    gds=r.checked(old,rel['gds'])
+    actual=r.sha(gds)
+    if actual!=expected and dates:
+        from compare import compare, SOURCE, PIN
+        ref=SOURCE.read_bytes()
+        r.require(r.digest(ref)==expected==PIN,'reference GDS')
+        result=compare(ref,gds.read_bytes())
+        r.require(result['status']=='dates_only' and result['equal_after_date_zeroing'],
+                  'GDS changed beyond dates')
+        print('Date-only stream difference, raw SHA-256',actual)
+        return actual
+    return expected
+
+
+def stage_run(stage,old,new,pdk,dates=False):
     for d in (old,new,pdk):
         r.safe(d)
         r.require(d.resolve()==d,'use canonical paths')
@@ -61,8 +76,8 @@ def stage_run(stage,old,new,pdk):
     files.add('inputs.json')
     if stage in ('signoff','conditional'):
         pin=r.read(r.ROOT.parents[1]/'evidence/flow-exits.json')['common_sha256']
-        targets={rel[k]:pin[k] for k in ('gds','def','nl','pnl')}
-        targets[rel['klayout_gds']]=pin['gds']
+        targets={rel[k]:pin[k] for k in ('def','nl','pnl')}
+        targets[rel['gds']]=targets[rel['klayout_gds']]=stream_id(old,rel,pin['gds'],dates)
         targets[rel['lef']]=r.read(r.ROOT.parents[1]/'evidence/layout.json')['files']['physical/'+r.TOP+'.lef']
         if stage=='conditional':
             for key,suffix in [('raw','rpt'),('xml','lyrdb')]:
@@ -83,6 +98,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('stage',choices=STAGES)
     for k in ('source','output','pdk_root'):p.add_argument(k,type=Path)
+    p.add_argument('--dates',action='store_true',help='allow only BGNLIB and BGNSTR date payload changes')
     a=p.parse_args()
-    try:stage_run(a.stage,a.source,a.output,a.pdk_root)
+    if a.dates and a.stage not in ('signoff','conditional'):
+        p.error('use --dates only on exported stream checks')
+    try:stage_run(a.stage,a.source,a.output,a.pdk_root,a.dates)
     except (OSError,ValueError,KeyError) as exc:sys.exit('HOLD. '+str(exc))

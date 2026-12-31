@@ -1,10 +1,16 @@
 # Rebuilding the exported block
 
-Use a disposable project copy with the updated `repair.py`, `handoff.py`, `screens.py`, `reports.tcl` and `reports.sha256` together under `hardening/repair`. The Python scripts prepare or compare files. Each CAD command below runs separately. The arguments, handoff states and timing decks have been checked against archived records. **A clean physical run of this recipe remains untested.**
+Run from a disposable checkout. The 31 December 2026 reconstruction reached **step 65** from clean inputs. Wall time was about 53 minutes on one local machine, including a stop to investigate output library metadata. The physical tool never consumes the release GDS or gate netlist to build the design. The comparison steps use the originals as references. See [the record](../../evidence/rebuild.json).
 
 ## Inputs and working directories
 
-Use Python 3.10+, Bash, a local Linux arm64 LibreLane 3.1.0 image, the SG13CMOS5L kit and Tiny Tapeout support revisions in `hardening/portability/flow-eco1/lock.json`. Set `IMAGE` to the local image whose manifest digest matches `linux_arm64_digest`, `PDK_ROOT` to the kit parent and `TT_SUPPORT` to the support root. Use canonical absolute paths containing only letters, digits, slash, dot, underscore and hyphen. All mounts must resolve identically inside and outside the image. The reference used six visible CPUs, six OpenROAD flow threads and four threads for the manual edit.
+Use Python 3.10+, Bash and the [locked inputs](../portability/flow-eco1/lock.json). The reference machine ran Docker 29.10.2 with six visible CPUs, six OpenROAD flow threads and four threads for the manual edit. Prepare the dependencies separately.
+
+- Set `IMAGE` to a local tag for Linux arm64 LibreLane 3.1.0 from `ghcr.io/librelane/librelane@sha256:ba8fb4d80f3139dc02d0034c0f0f34b9cdcab6fc1db4bb0d6c87543b864b6a66`. Check the platform manifest digest, not the image config ID.
+- Set `TT_SUPPORT` to the root of [tt-support-tools at 18d8371](https://github.com/TinyTapeout/tt-support-tools/tree/18d837117bb87eb958fb0bd8702b498aed1652f7).
+- Use the prepared IHP kit from [Tiny Tapeout’s pinned Ciel setup](https://github.com/TinyTapeout/tt-gds-action/blob/cb8b42247b1281559588339aa31dc0229e10a273/precheck/action.yml#L46-L76). Use `ihp-sg13cmos5l` at `e73adb4045731ddec21634146d536380057f6a26`. Set `PDK_ROOT` to the kit parent. Symlinks must resolve inside that mount.
+
+Use canonical absolute paths containing only letters, digits, slash, dot, underscore and hyphen. All mounted directories must resolve identically inside and outside the image.
 
 From the copy's root, use new directories for every run. Keep the kit read-only. Check each exit before continuing.
 
@@ -36,9 +42,19 @@ printf '%s\n' --pdk-root "$PDK_ROOT" --pdk "$PDK" --run-tag compare \
 lane "$G"
 handoff finish "$G" "$B"
 lane "$B"
+python3 -IB - "$B/$RUN/60-openroad-irdropreport/state_out.json" <<'PYTHON'
+import json, sys
+m = json.load(open(sys.argv[1]))["metrics"]
+pre = json.load(open("evidence/rebuild.json"))["original_failure_ns"]
+for field, key in [("setup","setup__ws"), ("hold","hold__ws"), ("hold_count","hold_vio__count")]:
+    value = m["timing__" + key]
+    print(field, value)
+    if value != pre[field]:
+        sys.exit("Changed pre-edit timing")
+PYTHON
 ```
 
-The first invocation ends at 40. The second starts at 41 and originally ran through 60, including the failing pre-edit timing check. For a shorter, untested path, change only the finish `--to` value in the new `args` file to `OpenROAD.DetailedRouting` before invoking it. The repair consumes views through 47. Retain steps 05, 12, 30, 45 and 46. Do not use the earlier discarded floorplan.
+The first invocation ends at 40. The second starts at 41 and originally ran through 60, including the failing pre-edit timing check. The repair consumes views through 47. Retain steps 05, 12, 30, 45 and 46. Do not use the earlier discarded floorplan.
 
 ## Apply the 19 changes and repeat extraction
 
@@ -51,7 +67,7 @@ lane "$E"
 repair check
 ```
 
-`--fresh` ignores only 14 elapsed-time values when comparing state fingerprints. It preserves the measured values in the actual states. All other metrics and design checks still apply. The driver checks 34,476 retained placements, recovers both original netlists and resumes at 47 with the four edited views in the state from 46. Stop on drift. Starting from another ODB or changing branch names requires a new repair.
+`--fresh` ignores only 14 elapsed-time values when comparing state fingerprints. It preserves the measured values in the actual states. The output Liberty generator also chose a different default capacitance index in our fresh run. All 288 tables per corner specify their own indexes. The driver requires all 288 overrides and the default must be one of the three explicit vectors. With the original default reinstated in memory, the whole file must hash to the archive. This applies to the three generated output libraries only. No timing input library is changed. All other metrics and design checks still apply. The driver checks 34,476 retained placements, recovers both original netlists and resumes at 47 with the four edited views in the state from 46. Stop on drift. Starting from another ODB or changing branch names requires a new repair.
 
 ## Repeat the six block timing cases
 
@@ -66,12 +82,26 @@ done
 
 Compare complete report bytes first. Investigate any difference, including tool formatting. Review effective SDC, propagated clock, annotation, setup checks, pulse width and electrical reports. Match both endpoint censuses (3,637 each, including 193 SRAM inputs), zero negative slack totals and the extrema in `evidence/layout.json`. The only 25 unannotated drivers were open clock loads. Both I/O budgets use the same nominal SPEF and the four pinned libraries per corner. The fast SRAM models are at −55 °C. Raw SPEF and SDF timestamps can differ. The repair driver checks their date-normalized hashes.
 
-## Export and check
+## Export and compare
 
 ```bash
 handoff export "$E" "$X"
 lane "$X"
-handoff signoff "$X" "$M"
+F="$X/$RUN/final"
+cmp "$F/lef/$T.lef" "physical/$T.lef"
+cmp "$F/nl/$T.nl.v" physical/gates.v
+python3 -IB "$H/compare.py" "$F/gds/$T.gds" > "$X/comparison.json"
+python3 -IB -c 'import json,sys; s=json.load(open(sys.argv[1])); print(s["status"]); sys.exit(s["status"] not in ("identical","dates_only"))' "$X/comparison.json"
+python3 -IB "$H/handoff.py" signoff "$X" "$M" "$PDK_ROOT" --dates
+```
+
+The last command stages files and checks both streams, DEF, LEF and both netlists without launching Magic. Require `identical` or `dates_only`. The comparison tool reports other differences for diagnosis. A change in ordering alone also stops this recipe. The fresh stream differed only at the 24-byte date payloads of BGNLIB and BGNSTR records. All 595,617 elements, including duplicates, stayed identical and in order.
+
+## Optional continuation past the reproduced checkpoint
+
+The remaining steps describe the original qualification. We did not rerun them on the newly dated copy. Use the unmodified global settings above. The handoff is strict by default. The explicit `--dates` option requires identical record bytes outside those date fields and preserves the actual new stream. Never replace a release file with this result.
+
+```bash
 rc=0
 lane "$M" || rc=$?
 test "$rc" = 2
@@ -81,15 +111,15 @@ python3 -IB evidence/check_markers.py
 The signoff handoff checks the exported GDS, LEF, DEF and both netlists before Magic. Inspect `$M/route.log` and compare with `evidence/flow-exits.json`. Continue only if the sole deferred error is 355,400 Magic markers wholly inside SRAM and the recorded exception applies. The marker script checks the archive. The next handoff separately requires identical new raw and XML reports and verifies the stage 66 transition. Preserve the failed run.
 
 ```bash
-handoff conditional "$M" "$C"
+python3 -IB "$H/handoff.py" conditional "$M" "$C" "$PDK_ROOT" --dates
 lane "$C"
 F="$C/$RUN/final"
-cmp "$F/gds/$T.gds" "physical/$T.gds"
+cmp "$F/gds/$T.gds" "$X/$RUN/final/gds/$T.gds"
 cmp "$F/lef/$T.lef" "physical/$T.lef"
 cmp "$F/nl/$T.nl.v" physical/gates.v
 ```
 
-Only `ERROR_ON_MAGIC_DRC=false` changes for 67–76. Exit 0 still reports failed DRC. Netgen compares abstract DEF/LEF connectivity with powered Verilog. Verify post-fill VPWR and VGND connectivity, 392 supply rectangles against signal routes, antenna checks and zero routing violations independently. A changed export requires fresh acceptance, including gate checks.
+Only `ERROR_ON_MAGIC_DRC=false` changes for 67–76. Exit 0 still reports failed DRC. Netgen compares abstract DEF/LEF connectivity with powered Verilog. Verify post-fill VPWR and VGND connectivity, 392 supply rectangles against signal routes, antenna checks and zero routing violations independently. Keep the unfiltered failing result. Any changed design requires fresh acceptance, including gate checks.
 
 ## Stock digital precheck
 

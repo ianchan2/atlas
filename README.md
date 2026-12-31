@@ -24,7 +24,7 @@ In each altered trial, the other five lanes [match the control](docs/experiment.
 
 ## Check a result
 
-Run from the project root with Python 3.10+ and its standard library.
+This command decodes a saved gate capture. Run it from the project root with Python 3.10+ and its standard library.
 
 ```sh
 python3 -IB examples/extensions/run.py mixed
