@@ -1,0 +1,163 @@
+{
+  "case": "recovery",
+  "clocks": 438868,
+  "memory_probes_ps": {
+    "0": [
+      3706,
+      3716,
+      3717,
+      3718
+    ],
+    "1": [
+      3715,
+      3723,
+      3727,
+      3735
+    ],
+    "2": [
+      3701,
+      3702,
+      3712,
+      3716
+    ],
+    "3": [
+      3732,
+      3750,
+      3752,
+      3758
+    ],
+    "4": [
+      3738,
+      3739,
+      3748,
+      3756
+    ],
+    "5": [
+      3712,
+      3716,
+      3717,
+      3720
+    ]
+  },
+  "reports": [
+    {
+      "mhz": 90,
+      "ticks": 201152,
+      "checked_ticks": 201141,
+      "clear_event": {
+        "tick": 201139,
+        "rise_ps": 7989,
+        "after_fall_ps": 2433
+      },
+      "changed_ticks": 357,
+      "multi_bit_ticks": 0,
+      "skewed_ticks": 0,
+      "max_vector_skew_ps": 0,
+      "min_hold_ps": 2339,
+      "latest_delta_ps": 2836,
+      "min_before_fall_ps": 2719,
+      "vector_updates": 358,
+      "duplicate_records": 0,
+      "distinct_instants": 358,
+      "bit_transitions": 358,
+      "transitions_by_pin": {
+        "uio_out[0]": 0,
+        "uio_out[1]": 0,
+        "uio_out[2]": 0,
+        "uio_out[3]": 0,
+        "uio_out[4]": 0,
+        "uio_out[5]": 0,
+        "uio_out[6]": 0,
+        "uio_out[7]": 0,
+        "uio_oe[0]": 0,
+        "uio_oe[1]": 0,
+        "uio_oe[2]": 0,
+        "uio_oe[3]": 0,
+        "uio_oe[4]": 0,
+        "uio_oe[5]": 0,
+        "uio_oe[6]": 0,
+        "uio_oe[7]": 0,
+        "uo_out[0]": 354,
+        "uo_out[1]": 0,
+        "uo_out[2]": 0,
+        "uo_out[3]": 0,
+        "uo_out[4]": 0,
+        "uo_out[5]": 4,
+        "uo_out[6]": 0,
+        "uo_out[7]": 0
+      },
+      "first_checked_tick": 11
+    },
+    {
+      "mhz": 90,
+      "ticks": 237727,
+      "checked_ticks": 237716,
+      "clear_event": {
+        "tick": 438855,
+        "rise_ps": 7989,
+        "after_fall_ps": 2433
+      },
+      "changed_ticks": 775,
+      "multi_bit_ticks": 16,
+      "skewed_ticks": 16,
+      "max_vector_skew_ps": 152,
+      "min_hold_ps": 1739,
+      "latest_delta_ps": 2836,
+      "min_before_fall_ps": 2719,
+      "vector_updates": 792,
+      "duplicate_records": 0,
+      "distinct_instants": 792,
+      "bit_transitions": 792,
+      "transitions_by_pin": {
+        "uio_out[0]": 0,
+        "uio_out[1]": 0,
+        "uio_out[2]": 0,
+        "uio_out[3]": 0,
+        "uio_out[4]": 0,
+        "uio_out[5]": 0,
+        "uio_out[6]": 0,
+        "uio_out[7]": 0,
+        "uio_oe[0]": 0,
+        "uio_oe[1]": 0,
+        "uio_oe[2]": 0,
+        "uio_oe[3]": 0,
+        "uio_oe[4]": 0,
+        "uio_oe[5]": 0,
+        "uio_oe[6]": 0,
+        "uio_oe[7]": 0,
+        "uo_out[0]": 718,
+        "uo_out[1]": 34,
+        "uo_out[2]": 0,
+        "uo_out[3]": 0,
+        "uo_out[4]": 40,
+        "uo_out[5]": 0,
+        "uo_out[6]": 0,
+        "uo_out[7]": 0
+      },
+      "first_checked_tick": 201152
+    }
+  ],
+  "verdict_sha256": "edd00710748cb6937c87f9f7d9c2430a9275c4f0dba2a79bff33ac5c4c10edf4",
+  "comparison": {
+    "extend.py": "48578514fd08c2d9b91a5c8a5b297e348cd089dba3bf313cef68d48946dda2ad",
+    "terminal.py": "f96ff0aaf8f65b487cc62be65cec3df5509673be1f2b5d32ce6a4d72c788cb1d",
+    "pairs.py": "def32ee4c112ea206e8efebedc783d98e8407a1dba007df29b8239efe2522696"
+  },
+  "files": {
+    "stim.txt": "2fbf1867c13b248f1392b8cedbfd17aaf42a0414c8f2af1f4d1784a5e09c522e",
+    "out.hex": "d1de139902c467eb455c5245f7434e4c32c2adce11b9e94dd8272d395c692516",
+    "late.hex": "13ff5dbc2cae11ee5d5471a936875266e6e273e9b697a559f2d583165bd29e39",
+    "edges.txt": "68d92ad8f29df1507c742a946c3be0464a4ecfbee2459e2b19152e29a23eb789"
+  },
+  "sdf_sha256": "f11aa94a949769b052926c050058761f3d06d2841011b731724ff705f9a61d54",
+  "instrumented_bench_sha256": "b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99",
+  "gate_sha256": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "profile_sha256": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+  "generator": {
+    "delays.py": "f0cf5b8d5e2e8b0ccd151e54431aba57c225e5b368509035dc2a6d03ff655262",
+    "observe.py": "9bf95767d021dbaaf81a8092512a60cbfe9b54a709a068a55a8b5c81ea041fe7",
+    "run.py": "4808263b1f15fcb91de393989b08c701ce807dcaeaa98f4b07e7b4c4547b9932",
+    "edges.py": "1e1dad570a306dd20840ccc390664afb02c8c8b3d60528d07707ffd0e1e62c8f",
+    "check.py": "7e3b2ed57e8917557fc25efdd37aafd31a779cb1f994666c0bae08bf92685ed3"
+  }
+}

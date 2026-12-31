@@ -8,17 +8,38 @@ A falling-edge sample can miss a short pulse. Here we record each change visible
 |---|---:|---:|---:|---:|---:|---:|
 | [Six protocols](capture/mixed.json) | 90 | 360,000 | 11,000 ps | 3,176 | 3,172 ps | 2,383 ps |
 | [Live read](capture/live_memory.json) | 60 | 293,882 | 16,550 ps | 2,056 | 3,172 ps | 5,161 ps |
+| [UART to Joybus](capture/switch.json) | 90 | 568,544 | 11,000 ps | 5,576 | 3,172 ps | 2,383 ps |
+| [Recovery](capture/recovery.json) | 90 | 438,868 | 11,000 ps | 1,150 | 2,836 ps | 2,719 ps |
+
+## Did the edges move?
+
+We ran the entire [protocol switch](../examples/extensions/switch/README.md) and [recovery schedule](../examples/extensions/recovery/README.md) again at 90 MHz. The switch uses one cold boot. Recovery uses two, with one continuous simulation clock. The 1,007,412 falling samples matched the recorded functional gates. We predicted the three reset effects below before these two runs.
+
+During each switch comparison one 32,928-clock window contains a host operation and the other is quiet. Pair every transition by relative tick, bit and direction across all 23 nonserial bits, including enables. Compare its delay after the rising edge.
+
+| Transfer | Matched transitions | Different delays | Maximum difference in ps |
+|---|---:|---:|---:|
+| Reject | 218 | 0 | 0 |
+| Install | 218 | 0 | 0 |
+| Rollback | 218 | 0 | 0 |
+
+The earlier mixed trace also has three comparisons. Alter the UART stop bit, change one SPI bit or replace B under load. All 218 unaffected transitions per pair match in tick, direction and delay. On UIO4 the enable assertions occur 1,929 ps after a rise and releases occur at 1,842 ps. No UART reply appears on the bad stop trial. The next valid request gets `96`. After replacement the reply is `18` at twice the rate.
+
+## Why the late sample matters
 
 For the live read, compare windows starting at ticks 216,191 and 250,847. All 142 non-host bit changes occur on the same relative clock and in the same direction. Of these, 0 have different simulated delays. Maximum absolute difference is 0 ps. These are matched digital events under one timing model.
 
-Both records reuse the original functional workloads. The counts do not add new stimuli to the functional regression. All falling samples match. The original assertion that the late samples must also match failed once per trace. The [bench](../test/pins.sv) asserts reset and deselect immediately after the last active falling sample. The [wrapper](../src/project.v) combinationally clears the host reply when either takes effect. In both traces the pins go from `f30000` to `f20000` before the next rise.
+All four records reuse the original functional workloads. The counts do not add new stimuli to the functional regression. All falling samples match. In the first two runs we expected late samples to match too. That prediction failed once per trace. The [bench](../test/pins.sv) asserts reset and deselect after the last active falling sample in each boot interval. The [wrapper](../src/project.v) combinationally clears the host reply when either takes effect. In both traces the pins go from `f30000` to `f20000` before the next rise.
 
-| Terminal clear | Tick | Delay from rising edge | Delay from falling edge |
+| Reset and deselect | Tick | Delay from rising edge | Delay from falling edge |
 |---|---:|---:|---:|
 | Six protocols | 359,987 | 7,989 ps | 2,433 ps |
 | Live read | 293,869 | 10,766 ps | 2,433 ps |
+| Switch | 568,531 | 7,988 ps | 2,433 ps |
+| Recovery | 201,139 | 7,989 ps | 2,433 ps |
+| Recovery | 438,855 | 7,989 ps | 2,433 ps |
 
-The raw simulation outputs were retained. We rechecked them with a prediction that includes this input change. No other low-phase changes are accepted. The additional check on [all recorded events](edges.py) compares single-bit transitions even when the bus is changing several bits.
+The raw simulation outputs were retained. The prediction accounts for the input change. In recovery the first clear occurs between the two loads. No other low-phase changes are accepted. The additional check on [all recorded events](edges.py) compares single-bit transitions even when the bus is changing several bits.
 
 ### Why 2,433 ps?
 
@@ -30,6 +51,9 @@ From the project root, use Python 3.10 or later. These checks use only the stand
 
 ```sh
 python3 -IB timed/check.py
+python3 -IB timed/pairs.py
+python3 -IB timed/extend.py both --saved
+python3 -IB timed/test_extend.py
 python3 -IB timed/test_edges.py
 python3 -IB timed/terminal.py
 ```
@@ -39,6 +63,8 @@ For a fresh run point `KIT` to the matching IHP `libs.ref` directory and `BIN` t
 ```sh
 python3 -IB timed/run.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-delay --jobs 2
 python3 -IB timed/check.py --run /tmp/atlas-delay
+python3 -IB timed/extend.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-next --jobs 2
+python3 -IB timed/extend.py both --out /tmp/atlas-next --check
 ```
 
 The saved check regenerates each [program and peer schedule](../examples/extensions/run.py), verifies the functional pin stream and decoder verdict and checks the recorded transitions against every predicted bit change. Each compressed edge row is a zero-based clock, an integer delay in ps after its rising edge and the resulting hexadecimal UO, UIO enable and UIO data. Clock 10 seeds the edge comparison. The recorder starts at clock 11 to omit startup transients. Every synchronous change must occur once during the high phase. The checker separately requires the single falling reply at terminal clear, after the bench changes its inputs and before the late sample. Distinct bits may switch at different times. Unknowns, missing changes, early or late edges and extra toggles fail the check.

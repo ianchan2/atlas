@@ -2,7 +2,7 @@
 
 Atlas is a six-lane programmable I/O engine for Tiny Tapeout. The host can replace one lane’s 256-word program while the other five run.
 
-**[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip)**, extract it and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
+[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
 
 If the UART sees a bad stop bit, do the other five lanes still switch on time?
 
@@ -32,7 +32,7 @@ python3 -IB examples/extensions/run.py mixed
 
 Expect `mixed saved 360000`. Under `windows`, check `lanes` for `control` (`ABCDEF`), `bad_stop` (`ACDEF`) and `one_bit` (`BCDEF`).
 
-Now try `python3 -IB examples/extensions/run.py switch`. A damaged replacement leaves B speaking UART. Install 31 instructions and the same wire answers a Joybus request. Roll back without rebooting. [Check all five neighbors](examples/extensions/switch/README.md) while the host changes B.
+Now try `python3 -IB examples/extensions/run.py switch`. A damaged replacement leaves B speaking UART. Install 31 instructions and the same wire answers a Joybus request. Roll back without rebooting. [Check all five neighbors](examples/extensions/switch/README.md) while the host changes B. In each comparison, all 218 nonserial transitions also match their quiet control down to the picosecond in the typical delay model.
 
 ## Where to look next
 

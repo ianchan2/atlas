@@ -1,0 +1,135 @@
+{
+  "case": "switch",
+  "clocks": 568544,
+  "memory_probes_ps": {
+    "0": [
+      3733,
+      3734,
+      3737,
+      3745
+    ],
+    "1": [
+      3723,
+      3727,
+      3741,
+      3743
+    ],
+    "2": [
+      3712,
+      3736,
+      3763,
+      3765
+    ],
+    "3": [
+      3758,
+      3763,
+      3769,
+      3772
+    ],
+    "4": [
+      3759,
+      3768,
+      3803,
+      3804
+    ],
+    "5": [
+      3727,
+      3731,
+      3777,
+      3781
+    ]
+  },
+  "reports": [
+    {
+      "mhz": 90,
+      "ticks": 568544,
+      "checked_ticks": 568533,
+      "clear_event": {
+        "tick": 568531,
+        "rise_ps": 7988,
+        "after_fall_ps": 2433
+      },
+      "changed_ticks": 4946,
+      "multi_bit_ticks": 538,
+      "skewed_ticks": 538,
+      "max_vector_skew_ps": 1197,
+      "min_hold_ps": 1842,
+      "latest_delta_ps": 3172,
+      "min_before_fall_ps": 2383,
+      "vector_updates": 5576,
+      "duplicate_records": 0,
+      "distinct_instants": 5576,
+      "bit_transitions": 5576,
+      "transitions_by_pin": {
+        "uio_out[0]": 0,
+        "uio_out[1]": 0,
+        "uio_out[2]": 0,
+        "uio_out[3]": 1560,
+        "uio_out[4]": 0,
+        "uio_out[5]": 0,
+        "uio_out[6]": 0,
+        "uio_out[7]": 0,
+        "uio_oe[0]": 0,
+        "uio_oe[1]": 0,
+        "uio_oe[2]": 0,
+        "uio_oe[3]": 24,
+        "uio_oe[4]": 118,
+        "uio_oe[5]": 96,
+        "uio_oe[6]": 456,
+        "uio_oe[7]": 168,
+        "uo_out[0]": 2842,
+        "uo_out[1]": 72,
+        "uo_out[2]": 0,
+        "uo_out[3]": 0,
+        "uo_out[4]": 0,
+        "uo_out[5]": 168,
+        "uo_out[6]": 0,
+        "uo_out[7]": 72
+      },
+      "first_checked_tick": 11
+    }
+  ],
+  "verdict_sha256": "d8f5e7ca8ecdda3431755c8b870b8b02213857ed6c0ab1bed0959dba01369ff2",
+  "comparison": {
+    "extend.py": "48578514fd08c2d9b91a5c8a5b297e348cd089dba3bf313cef68d48946dda2ad",
+    "terminal.py": "f96ff0aaf8f65b487cc62be65cec3df5509673be1f2b5d32ce6a4d72c788cb1d",
+    "pairs.py": "def32ee4c112ea206e8efebedc783d98e8407a1dba007df29b8239efe2522696"
+  },
+  "files": {
+    "stim.txt": "8f11900064f723e2dc4965c39a35ff10b891c15462a0a5a143881e295d6e0b7f",
+    "out.hex": "aafb41095dca77a2041478b822b13644c72115beb4b47c11188ddd512c9f2a7c",
+    "late.hex": "e67a5b9945b4077656d47819084b94e2026ebe58a561ce1c3ba9a798f147c981",
+    "edges.txt": "9810ac9f61b2a0b98989181f3a6f189ba089edb4b87f4adfc414fc571d659396"
+  },
+  "sdf_sha256": "f11aa94a949769b052926c050058761f3d06d2841011b731724ff705f9a61d54",
+  "instrumented_bench_sha256": "b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99",
+  "gate_sha256": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "profile_sha256": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+  "generator": {
+    "delays.py": "f0cf5b8d5e2e8b0ccd151e54431aba57c225e5b368509035dc2a6d03ff655262",
+    "observe.py": "9bf95767d021dbaaf81a8092512a60cbfe9b54a709a068a55a8b5c81ea041fe7",
+    "run.py": "4808263b1f15fcb91de393989b08c701ce807dcaeaa98f4b07e7b4c4547b9932",
+    "edges.py": "1e1dad570a306dd20840ccc390664afb02c8c8b3d60528d07707ffd0e1e62c8f",
+    "check.py": "7e3b2ed57e8917557fc25efdd37aafd31a779cb1f994666c0bae08bf92685ed3"
+  },
+  "pairs": {
+    "reject": {
+      "transitions": 218,
+      "different": 0,
+      "max_delta_ps": 0,
+      "latest_ps": 3172
+    },
+    "install": {
+      "transitions": 218,
+      "different": 0,
+      "max_delta_ps": 0,
+      "latest_ps": 3172
+    },
+    "rollback": {
+      "transitions": 218,
+      "different": 0,
+      "max_delta_ps": 0,
+      "latest_ps": 3172
+    }
+  }
+}

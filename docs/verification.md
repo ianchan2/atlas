@@ -55,9 +55,9 @@ Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/r
 
 ## Between samples
 
-We also replayed six protocols at 90 MHz and the live EEPROM read at 60 MHz with [routed delays](../timed/README.md). All 653,882 falling samples matched. Two late samples differed, one per run. Both show the host reply clearing after reset and deselect were asserted at the preceding falling edge. After the first eleven reset clocks of each run, the transition checker accounted for 5,232 bit changes. The last of the six edges on [clock 214342](experiment.md) came 3,039 ps after the rise. The [checker](../timed/check.py) rejects a bit that toggles twice during one clock, even if the final value is right.
+We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change and a fault recovery test with [routed delays](../timed/README.md). All 1,661,294 falling samples matched the functional captures. Late sampling exposed five reply clears, one at each reset with deselection. Each occurred 2,433 ps after the falling edge. The first two exposed an incorrect assumption in our checker. We predicted the remaining three before starting the new simulations. Rejecting, installing and rolling back B each matched a quiet comparison over 32,928 clocks, including 218 transitions with no change in modeled delay.
 
-Run `python3 -IB timed/check.py` to inspect the saved events. The model uses prebound typical SDF delays, with no timing checks. Digital inertial filtering can suppress narrow pulses. Use [static analysis](physical.md) for setup and hold. These two repetitions add no new functional clocks below.
+Run `python3 -IB timed/extend.py both --saved` for the switch and recovery, and `python3 -IB timed/pairs.py` for the earlier mixed experiment. These checks inspect recorded transitions and regenerate expected samples. The model uses typical interconnect and cell delays. Inertial filtering can suppress narrow pulses. Use [static timing](physical.md) for setup and hold.
 
 ## Count each capture once
 

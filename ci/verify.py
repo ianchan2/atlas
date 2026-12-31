@@ -169,6 +169,7 @@ def main():
             run('timed/check.py')
             run('timed/test_edges.py')
             run('timed/pairs.py')
+            run('timed/extend.py', 'both', '--saved')
             run('timed/test_extend.py')
             run('test/formal/run.py', '--check')
             run('test/mutation/run.py', '--check')
