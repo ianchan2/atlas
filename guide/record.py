@@ -67,6 +67,14 @@ def segments():
     ]:
         yield 'usb_retry', title, detail, focus - 2820, focus + 1572, focus, usb + ['UO0 host']
 
+    ledger = ['UI3 trigger', 'UI4 request', 'OE0 A reply', 'PAD0 return', 'OE4 B byte', 'OE2 D pulse']
+    for focus, title, detail in [
+        (480346, 'Discarded reply', 'The requester ignores DC 1A. At the marker A begins its reply with a low start bit. B and D are already driving their own pads.'),
+        (485026, 'Slower retry', 'The request now takes 33 clocks per bit instead of 31. A repeats DC 1A at 32 clocks per bit. B changes its byte from 36 to C9.'),
+        (489598, 'Damaged checksum', 'The check byte changes from 5C to DC. At the expected start A stays silent. B and D still drive. D now holds its line low for 160 clocks.'),
+    ]:
+        yield 'ledger', title, detail, focus - 1664, focus + 752, focus, ledger
+
     events = ['UI3 A input', 'UO1 A pulse', 'UI5 B input', 'UO4 B pulse', 'UI2 host CS']
     yield 'recovery', 'Ninth event', (
         'Both lanes pulse on event eight. Six clocks after the ninth falling edge, only B pulses. B discards results locally. A has eight results waiting while the host replaces F.'
@@ -199,6 +207,18 @@ def capture():
                 else:
                     first, cells = i2c_cells(observed, 3)
                     assert first == focus-start and cells == [(0xad, 0), (0x36, 0), (0xad, 1)]
+            if name == 'ledger':
+                at = focus - start
+                assert observed['OE4'][:2] == [0, at-15]
+                assert observed['OE2'] == [0, at-7, at-7+(160 if focus == 489598 else 96)]
+                if focus == 489598:
+                    assert observed['OE0'] == [0] and observed['PAD0'] == [1]
+                else:
+                    assert observed['OE0'][:2] == [0, at]
+                    for k, byte in enumerate((0xdc, 0x1a)):
+                        t = at + k*352 + 16
+                        bits = [sample(observed['PAD0'], t+32*i) for i in range(10)]
+                        assert bits == [0] + [(byte >> i) & 1 for i in range(8)] + [1]
             if name == 'usb_retry':
                 slot = focus-start
                 replies = {202280: [0x0cb4, 0x4c02], 209203: [0x6c00, 0x0d02], 216089: [0x2608]}

@@ -2,6 +2,8 @@
 
 Open [Interactive](../Atlas.html#signals) in the local guide. Choose **Protocols** to step through a saved transaction. Each view uses the same sampled bytes as the checkers. A transition shows the first sample at the new level.
 
+From a trusted checkout, run `node ci/viewer.js` with Node 18 or newer to compare the displayed output and enable bits with stored wrapper samples. The test exercises all 37 selections, steps across each marker and injects a one-clock error. It uses simulated controls and leaves browser layout untested.
+
 ## Compare two captures
 
 Choose these views in the **Capture** menu. Ticks are zero-based within each experiment. Click a sample to center the zoom on it. **Reset** returns to the original window.
@@ -11,6 +13,7 @@ Choose these views in the **Capture** menu. Ticks are zero-based within each exp
 | [Change B](../examples/extensions/switch/README.md) | After a bad tag → One wire, two owners → Back to UART | EXT4 is the external pull-up level or console drive. OE4 is the target enable. See both change ownership on the middle read. |
 | [EEPROM](../examples/extensions/eeprom/README.md) | Five ACKs, late STOP → Read after timeout | Count five OE5 pulses. SCL rises at 266,625 but SDA stays low until 268,125. On the next read, sample PAD5 from 287,976 on SCL rises. Read eight bits then skip the ninth. The volatile page still gives `AD 36 AD` in hex. |
 | [USB OUT](../examples/extensions/usb_retry/README.md) | First delivery → Retry after lost ACK → Damaged retry | UO3 rises at 202,280 and 209,203 for 1,140 clocks each time. At 216,089 it stays low. The peer repeats DATA0 as if it missed an ACK. The first two USB replies look alike, but the [host replies](host.md#reading-a-frame) on UO0 carry different results. |
+| [Retry ledger](../examples/extensions/ledger/README.md) | Discarded reply → Slower retry → Damaged checksum | At 480,346 and 485,026 all three lanes pull low. At 489,598 only B and D drive. Check OE0 to distinguish A releasing its pad from actively driving a high. |
 | [Recovery](../examples/extensions/recovery/README.md) | Ninth event → Drain the backlog | At 414,914 only B responds. A can still act later. At 436,160 it starts nine queued pulses while both inputs stay high. Three of the twenty events were lost on A in this test. |
 | [Live I²C](../examples/extensions/live_memory/README.md) | Quiet read → Read during update | F pulls SDA low at 233,506 and 268,162. Both edges occur 17,315 clocks into their trial. Look just left of the marker for B’s echo on UO0 in the second view. The checker compares all 23 nonserial output bits over both 32,928-clock trials. |
 

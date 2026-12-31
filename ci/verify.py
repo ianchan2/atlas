@@ -177,6 +177,9 @@ def main():
             run('hardening/repair/test_compare.py')
             run('examples/extensions/fsi/case.py', 'model')
             run('examples/extensions/fsi/test_observer.py')
+            run('examples/extensions/ledger/test_monitor.py')
+            run('examples/extensions/ledger/predict.py')
+            run('examples/extensions/ledger/probes.py', 'examples/extensions/ledger/vectors.json')
             run('timed/terminal.py')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'

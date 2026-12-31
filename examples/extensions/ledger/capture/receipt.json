@@ -1,0 +1,16 @@
+{
+  "case": "ledger",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 1450500,
+  "inputs": {
+    "calls.json": "fd1c9b032ec794c9c441332fe565aec4ae1a59ffed1319eb3de078569385efe8",
+    "stim.txt": "d32d57405ed7309d732d85d90af090e88d4bf0bab88eb43710de08ddba37fec6"
+  },
+  "capture": {
+    "rtl": "23f3dd13183f6aae5a287f83b740e689c49275acac63920bd7bd395cfa63e10c",
+    "gate": "23f3dd13183f6aae5a287f83b740e689c49275acac63920bd7bd395cfa63e10c"
+  },
+  "decision": "accfac3089430f6982c286f94cebbbc2c65f0be64ab1cc51b5c5f219300f95d9"
+}

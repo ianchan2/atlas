@@ -40,7 +40,7 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [19 additional experiments](protocols.md) use the same frozen wrapper and routed netlist. The [iBus](challenge.md) and [FSI](../examples/extensions/fsi/README.md) programmers made predictions before their first wrapper runs. The four latest experiments add 1,752,240 clocks per model. Each replay regenerates the complete host stimulus, checks both capture hashes and runs its pin decoder.
+The [20 additional experiments](protocols.md) use the same frozen wrapper and routed netlist. The [iBus](challenge.md) and [FSI](../examples/extensions/fsi/README.md) programmers made predictions before their first wrapper runs. The [retry ledger](../examples/extensions/ledger/README.md) adds a check on what happens after a silent rejection. A later success could hide a premature write, so the peer immediately requests the previous receipt. Each replay regenerates the complete host stimulus, checks both capture hashes and runs its pin decoder.
 
 For one boundary, try `python3 -IB examples/extensions/run.py stress`. At tick 457,657 a timeout releases the I²C wire as the UART starts a reply. The [seeded schedule](../examples/extensions/stress/README.md) checks 23 bus windows and 29 UART attempts. An independent challenge to the USB checker exposed a blind spot. The decoder accepted a flipped leading zero at tick 197,118 because the host parser consumes only the last 15 bits. The [runner](../examples/extensions/run.py) now checks all three prefix bits on ordinary frames.
 
@@ -65,16 +65,16 @@ Run `python3 -IB timed/extend.py both --saved` for the switch and recovery, and 
 |---|---:|---|
 | 13 core and port tests | 6,243,803 | `ci/pins.py` |
 | Cold reload | 593,676 | `ci/pins.py` |
-| 19 additional programs | 9,750,934 | `ci/pins.py` |
+| 20 additional programs | 11,201,434 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
 | Set 3 | 7,301,036 | `simulate.py collection` |
 | Set 4 | 4,594,523 | `simulate.py set4` |
-| Total | **72,883,235** | One count per matched pair |
+| Total | **74,333,735** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 68,053,250 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 33 cases without running them.
+The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 69,503,750 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 34 cases without running them.
 
 ## A limit worth reproducing
 

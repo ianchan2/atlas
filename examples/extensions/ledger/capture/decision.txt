@@ -1,0 +1,44 @@
+90 MHz | clocks 1450500 | first slots 197908 478792 759676 1040560 1395172 | A+B+D all driving low 487
+id input / outcome / response / latency from C / B byte / D low ticks
+a 01 47 01 5c / new (reply discarded) / dc 1a / 374 / 36 / 96
+b 01 47 01 5c / retry of a / dc 1a / 374 / c9 / 96
+c 01 47 01 dc / crc / - / - / 36 / 160
+d 02 d2 6c 01 db / retry / dc 1a / 374 / c9 / 160
+e 04 00 7b 81 ff 00 f3 / crc / - / - / 36 / 96
+f 04 00 7f 81 ff 00 f3 / new (reply discarded) / 2f cd / 374 / c9 / 96
+g 04 00 7f 81 ff 00 f3 / retry of f / 2f cd / 374 / 36 / 160
+h 00 01 07 / length / - / - / c9 / 160
+i 05 18 23 34 48 aa 01 02 / length / - / - / 36 / 96
+j 03 14 28 51 03 9b / sequence / - / - / c9 / 96
+k 03 14 28 51 01 95 / stop / - / - / 36 / 160
+l 03 14 28 51 01 95 / stop / - / - / c9 / 160
+m 03 14 28 51 01 95 / new / ba 2f / 374 / 36 / 96
+n 02 b2 69 00 59 / crc / - / - / c9 / 96
+o 02 b2 69 00 58 / new / 62 29 / 374 / 36 / 160
+p 01 47 01 5c / new / be 33 / 374 / c9 / 160
+q 01 47 01 5c / retry / be 33 / 374 / 36 / 96
+r 01 46 00 4e / new / 70 57 / 374 / c9 / 96
+After rejection / previous receipt and CRC, then fresh requests
+after-c 01 47 01 5c / retry / dc 1a
+after-e 02 d2 6c 01 db / retry / dc 1a
+after-h 04 00 7f 81 ff 00 f3 / retry / 2f cd
+after-i 04 00 7f 81 ff 00 f3 / retry / 2f cd
+after-j 04 00 7f 81 ff 00 f3 / retry / 2f cd
+after-k 04 00 7f 81 ff 00 f3 / retry / 2f cd
+after-l 04 00 7f 81 ff 00 f3 / retry / 2f cd
+after-n 03 14 28 51 01 95 / retry / ba 2f
+fresh-1 01 de 01 00 / new / f0 de
+fresh-2 02 ff c1 00 ff / new / 0f 2d
+fresh-3 03 00 00 00 01 a1 / new / ae 43
+fresh-4 04 55 aa 00 ff 00 07 / new / 29 df
+fresh-5 01 c6 01 ff / new / d6 2c
+fresh-6 02 00 2a 00 00 / new / 56 a5
+fresh-7 03 81 7e 80 01 7b / new / ad 4a
+fresh-8 04 f0 0f ff 01 00 41 / new / 6c 03
+After a new request / same sequence with different check byte
+store-0-a store-1-d / dc 1a / dc 1a
+store-2-g store-3-o / 2f cd / 2f cd
+store-4-m store-5-a / ba 2f / ba 2f
+store-6-o store-7-r / 62 29 / 62 29
+store-8-p store-9-d / be 33 / be 33
+store-10-r store-11-o / 70 57 / 70 57

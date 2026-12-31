@@ -35,4 +35,15 @@ The [layout workflow](../.github/workflows/gds.yml) packages the checked-in GDS,
 
 The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench. The custom export is a technical choice. A precheck result alone does not establish competition eligibility.
 
-The [other workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. Both workflows take an explicit revision. Neither submits a design.
+The [saved replay workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. Both manual workflows take an explicit revision. Neither submits a design.
+
+## Audit the separate ARM rebuild
+
+The [branch workflow](../.github/workflows/atlas-rebuild.yml) runs on pushes to `ci/atlas-hosted-rebuild` that change its workflow or hosted driver. It has read-only repository permissions. It cannot submit a design.
+
+1. Check the commit and tree against `commit-tree.txt` in `atlas-evidence`. Match `release.sha256` to the checkout's `SHA256SUMS`, then run `python3 -IB ci/verify.py` there. The image digest, PDK and 15 staged input hashes are in `lock.json` and `inputs.json`. Run `sha256sum -c SHA256SUMS` inside the unpacked evidence directory. These are integrity checks. They do not authenticate a separate signer.
+2. In `timing.json`, look for the original failure before the edit and six positive slack pairs afterwards. Compare each raw report digest to [the pinned six](../hardening/repair/reports.sha256). `stream.json` compares the new GDS with the release, allowing only dates to differ.
+3. Read `stock.json` before `conditional.json`. Both retain **355,400 Magic errors**. The [containment and LVS tests](../ci/hosted/QUALIFY.md) require the original failure and check which abstract devices Netgen compared. `gates.json` records 622,838 zero-delay samples against the newly generated netlist.
+4. Compare `package.json` with the GDS, LEF and Verilog in `tt_submission`. The separate Tiny Tapeout job checks that transfer and requires all ten test cases and three empty KLayout databases. The two build artifacts have one-day retention. The official precheck manages its own report archive.
+
+For a separate local check on the repaired run, run `python3 -IB ci/rails.py "$E/src/runs/compare/60-openroad-irdropreport"` with `E` from the rebuild recipe. This checks both OpenROAD connectivity messages and both terminal tables, including 21 SRAM supply pins. The local reconstruction gave worst modeled drops of 575 µV on VPWR and 396 µV on VGND. These estimates depend on assumed sources.

@@ -15,7 +15,7 @@ Set PDK_ROOT to the directory containing ihp-sg13cmos5l and ICARUS_BIN to the di
 
 The receipt includes the netlist SHA256 and separate full-trace hashes. Replays check both the successful replies and refusals. Pin predictions, fresh simulations and software-only sweeps are different kinds of evidence. All simulations here use zero-delay digital models. They give no measured board frequency, external timing margin or PHY qualification.
 
-The [experiment index](../../docs/protocols.md) lists all 19 programs. Check the entire set with `python3 -IB ci/verify.py --replay` in a clean checkout. The runner checks ordinary host reply prefixes on UO0 as well as clocks, capture digests and case decisions.
+The [experiment index](../../docs/protocols.md) lists all 20 programs. Check the entire set with `python3 -IB ci/verify.py --replay` in a clean checkout. The runner checks ordinary host reply prefixes on UO0 as well as clocks, capture digests and case decisions.
 
 ## Original eight programs
 

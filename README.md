@@ -2,7 +2,7 @@
 
 Atlas is a six-lane programmable I/O engine for Tiny Tapeout. The host can replace one lane’s 256-word program while the other five run.
 
-[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
+On GitHub choose **Code → Download ZIP** from the branch you want to inspect. Extract the archive and open **Atlas.html** in a browser. Choose **Interactive → Protocols**. No server or installation needed.
 
 If the UART sees a bad stop bit, do the other five lanes still switch on time?
 

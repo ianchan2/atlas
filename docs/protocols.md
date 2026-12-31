@@ -8,6 +8,7 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
+| [Blind retry ledger](../examples/extensions/ledger/README.md) | Discard the first reply. Retry more slowly, then corrupt the checksum. Two neighboring services keep their own timing. | Custom digital exercise with 1–4 payload bytes. |
 | [Ethernet clock recovery](../examples/extensions/ether_sync/README.md) | Reverse drift halfway through a request. Recover the frame and return the right address. Flip one FCS bit to suppress the reply. | Sliced Manchester with carrier, serial data out, restricted ARP. |
 | [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Lose the status ACK and damage its retry. The address changes only on the third ACK. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
 | [Blind FSI relay](../examples/extensions/fsi/README.md) | Change the four-bit tag. Both edges of the clock carry reply data. | Established link, ping only. |

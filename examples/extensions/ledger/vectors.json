@@ -1,0 +1,20 @@
+[
+  {"id":"a","bit_ticks":31,"wire_hex":"01 47 01 5C","bad_stop_byte":-1,"ignore_reply":true},
+  {"id":"b","bit_ticks":33,"wire_hex":"01 47 01 5C","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"c","bit_ticks":32,"wire_hex":"01 47 01 DC","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"d","bit_ticks":31,"wire_hex":"02 D2 6C 01 DB","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"e","bit_ticks":33,"wire_hex":"04 00 7B 81 FF 00 F3","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"f","bit_ticks":32,"wire_hex":"04 00 7F 81 FF 00 F3","bad_stop_byte":-1,"ignore_reply":true},
+  {"id":"g","bit_ticks":31,"wire_hex":"04 00 7F 81 FF 00 F3","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"h","bit_ticks":32,"wire_hex":"00 01 07","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"i","bit_ticks":33,"wire_hex":"05 18 23 34 48 AA 01 02","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"j","bit_ticks":31,"wire_hex":"03 14 28 51 03 9B","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"k","bit_ticks":33,"wire_hex":"03 14 28 51 01 95","bad_stop_byte":2,"ignore_reply":false},
+  {"id":"l","bit_ticks":32,"wire_hex":"03 14 28 51 01 95","bad_stop_byte":5,"ignore_reply":false},
+  {"id":"m","bit_ticks":33,"wire_hex":"03 14 28 51 01 95","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"n","bit_ticks":31,"wire_hex":"02 B2 69 00 59","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"o","bit_ticks":31,"wire_hex":"02 B2 69 00 58","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"p","bit_ticks":32,"wire_hex":"01 47 01 5C","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"q","bit_ticks":33,"wire_hex":"01 47 01 5C","bad_stop_byte":-1,"ignore_reply":false},
+  {"id":"r","bit_ticks":32,"wire_hex":"01 46 00 4E","bad_stop_byte":-1,"ignore_reply":false}
+]
