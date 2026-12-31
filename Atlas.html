@@ -118,7 +118,7 @@ body:not(.in-lab) main{padding-top:12px}
 <span class="tag">Six programmable I/O lanes</span>
 </div></div>
 <div class="shell">
-<nav id="toc" aria-label="Sections"><b>Start here</b><a href="#intro">The experiment</a><a href="#guide">How it works</a><b>Firmware</b><a href="#first-program">First program</a><a href="#peripherals">Three peripherals</a><a href="#usb">A USB token</a><a href="#catalogue">Examples</a><b>Reference</b><a href="#lanes">Programming</a><a href="#isa">Instruction set</a><a href="#host">Driving the chip</a><b>Evidence</b><a href="#verification">Verification</a><a href="#physical">Physical design</a><a href="#hardening">Layout inputs</a><a href="#method">Development</a></nav>
+<nav id="toc" aria-label="Sections"><b>Start here</b><a href="#intro">The experiment</a><a href="#guide">How it works</a><b>Firmware</b><a href="#first-program">First program</a><a href="#peripherals">Three peripherals</a><a href="#usb">A USB token</a><a href="#catalogue">Examples</a><b>Reference</b><a href="#lanes">Programming</a><a href="#isa">Instruction set</a><a href="#host">Driving the chip</a><b>Evidence</b><a href="#verification">Verification</a><a href="#physical">Physical design</a><a href="#hardening">Layout inputs</a><a href="#history">Design history</a><a href="#method">Development</a></nav>
 <main>
 <div class="subtabs" id="views" aria-label="Interactive views"><a href="#interactive">Architecture</a><a href="#trace">Pin timing</a><a href="#placement">Physical design</a><a href="#catalogue">Waveforms</a></div>
 <header><button id="menu" aria-controls="toc" aria-expanded="false">Sections</button><span class="small">FIELD GUIDE</span><span class="small">6AD8 · GATE REPLAY</span></header>
@@ -136,7 +136,8 @@ body:not(.in-lab) main{padding-top:12px}
 F returned 0x96 before the change and 0x69 after it.
 A-E matched the control for 41,000 clocks, including 32,922 during the update.
 Rejected 5 deliberate errors.</pre>
-<p>Open the <a href="#trace">pin trace</a> locally. Select C, then <strong>Later inputs</strong>. Moving the input by 21 clocks moves the output by 21 clocks. Replacing F leaves it alone.</p>
+<p>For the full walkthrough open <code>Atlas.html</code> locally and select <strong>Interactive</strong>. You can step through F, zoom into the floorplan or follow a read from a physical memory.</p>
+<p>Open the <a href="#trace">pin trace</a> under <strong>Pin timing</strong>. Select C, then <strong>Later inputs</strong>. Moving the input by 21 clocks moves the output by 21 clocks. Replacing F leaves it alone.</p>
 <h2 id="intro--read-on">Read on</h2>
 <ul>
 <li><a href="#guide">How it works</a> follows a byte into a lane and an edge back out.</li>
@@ -144,7 +145,7 @@ Rejected 5 deliberate errors.</pre>
 <li><a href="#lanes">Program a lane</a> with the <a href="#isa">instruction set</a> and <a href="#host">host interface</a>.</li>
 <li><a href="#catalogue">Explore the examples</a> or <a href="#usb">read the USB token program</a>.</li>
 <li><a href="#verification">Check the experiments</a> and <a href="#physical">inspect the physical results</a>.</li>
-<li><a href="#method">Development tools and AI assistance</a></li>
+<li><a href="#history">How the design changed</a> and <a href="#method">how we used AI</a>.</li>
 </ul>
 <p>These are digital simulations and extracted timing reports. No fabricated chip has been measured.</p></article>
 <article id="guide"><h1 id="guide--a-lane-of-its-own">A lane of its own</h1>
@@ -950,10 +951,56 @@ python3 -IB simulate.py suite /tmp/atlas-deadline --kit &quot;$KIT&quot; --case 
 </ol>
 <h2 id="hardening--reproduction-boundary">Reproduction boundary</h2>
 <p>We verified the input reconstruction, then <a href="#source-hardeningrepairverifiedjson">rehearsed the edit handoffs</a> on the saved route. The original hardening and qualification ran locally. A clean rebuild from this review folder through place, route, GDS export and precheck remains untested. The <a href="#physical">physical results</a> apply to the exact files above.</p></article>
+<article id="history"><h1 id="history--why-the-engine-changed">Why the engine changed</h1>
+<p>The first design could already speak three protocols at once. We wanted to try a fourth without changing the hardware. That changed the question from “how many ports fit?” to “which resource would the fourth program have to share?”</p>
+<h2 id="history--three-lanes-then-six">Three lanes, then six</h2>
+<p>Our first <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/ca6556a1b8359bb74b2f3942708c39d5a4471feb">three-lane implementation</a> used 64 flip-flop words per lane. Each engine could wait on its own clock edge. <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/eaaf1adeeacba7230de0b3041e1844052c16427e">Programmable delays</a> let a program change its rate after boot. A <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/a840e4ba9c2ac916ac1f4467430d6a99c8c3e75c">shorter fetch path</a> helped the three-lane layout meet 60 MHz.</p>
+<p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/924f4c87b061a6235489abe37caf48bb35b713fc">fourth lane</a> paid for itself when a workload had a fourth independent job. It did little for a host that still had to feed every operation. Two more lanes increased the cost of storing six copies of the program bank. We squeezed the six programs into 176 words in total. That made the long program fit in only one lane.</p>
+<h2 id="history--the-next-address-matters">The next address matters</h2>
+<p>A private <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/e51b3b7732df55f6b0d516c43f57c35f00686304">SRAM per lane</a> restored equal capacity. The price was synchronous fetch. A branch now costs a refill clock. Stalls also have to preserve the pending word. We accepted that cost because a long instruction stream on A cannot take a fetch slot away from B.</p>
+<p>Next we moved work off the host. A peripheral could wait for a command on the pins. A result could become a byte of work for the next lane. That required a rule for a full queue, a stalled consumer and an interrupted transaction. The <a href="#lanes--job-timing">job contract</a> and <a href="#host--services-and-faults">host recovery rules</a> describe the limits.</p>
+<h2 id="history--replacing-a-live-program">Replacing a live program</h2>
+<p>Atlas first used all 256 words of one bank for code. A second bank lets the host prepare an image while the other five engines keep running. It also gives us a way back if the comparison fails. Only the instructions roll back. A device may already have seen a pin change.</p>
+<p>The last revision chose a deadline, three pin swaps, a readback check and a programmable polynomial. A fifth idea, recovering the sampling phase after each transition, fit in an ordinary <a href="#verification--a-limit-worth-reproducing">30-word program</a>. That leaves the policy open to the next author.</p>
+<h2 id="history--reading-the-history">Reading the history</h2>
+<p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/c0373ac6e0dac6ee5a44a06baa678962faeb0e3f">initial import</a> through the <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/cd003d643d3b905433118bbca186b3a3bc402413">three-lane baseline</a> are original commits. Later experiments were often saved as source bundles. Commits headed <strong>Recover</strong> reproduce the source files whose checksums matched those bundles. Their timestamps record recovery. Their parents show which designs to compare. The supporting tests in those snapshots are selected examples and can depend on old environments.</p>
+<p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/2e2ed01b07036b7ecd09a5cddeb319ee74e146c7">release freeze</a> has an independent root. The recovered 6AD8 source tree matches it byte for byte. The subsequent <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/64f91d397aee138876bbd1d0a93f3a1cd12df20f">merge</a> joins the histories while keeping the verified release files. To check that claim locally, run the following command in a clone with tags. It exits successfully with no output.</p>
+<pre>git diff --exit-code recovered-6ad8:src atlas-6ad8-freeze:src</pre>
+<h2 id="history--design-checkpoints">Design checkpoints</h2>
+<div class="table"><table class=""><thead><tr><th>Source</th><th>Change</th></tr></thead><tbody>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/924f4c87b061a6235489abe37caf48bb35b713fc">924f4c8</a></td><td>FF04 · Connect the fourth lane and its UART output.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/c3c78dd3e18d10c23c40822216d596b26894d438">c3c78dd</a></td><td>FF06 · Add two engines and expand the serial link.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/344b19607ecf3613db92659258a31a3d23c7c982">344b196</a></td><td>FE06 · Pack six program banks into 176 words.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/64de0f04ecc47eccdef123c6c6b8d0009e7617c6">64de0f0</a></td><td>FE06 · Register the loader read row per bank.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/e51b3b7732df55f6b0d516c43f57c35f00686304">e51b3b7</a></td><td>6E64 · Restore 64 words per lane with synchronous SRAM.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/6b312833c268d3ed0c092d03fb550255e6411e08">6b31283</a></td><td>6E64 · Let A respond to a peer without host polling.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/24b855d17eadb51a4e3a07f1224ddb2303af25e9">24b855d</a></td><td>6ED2 · Forward a register write from SPI to UART.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/5e51655823d9eb8735dadff360568117bc70d025">5e51655</a></td><td>6ED5 · Switch C between interfaces and capture events.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/5d07f6bb994038bc6529ea9ea578e141e4535ef3">5d07f6b</a></td><td>6ED5 · Shorten the register and boot comparison paths.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/4da14dce23a3580716bc069fd49efaa4b86667a5">4da14dc</a></td><td>6AD6 R1 · Expand each lane to 256 words and add byte routes.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/bdd6be386ff647d19f5112aa6ef54f9f435cac39">bdd6be3</a></td><td>6AD6 R2 · Guard the host POP and page controls.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/9983d6848412870210225476f782062a1e8b430c">9983d68</a></td><td>6AD6 R3 · Preserve the second fault on a routed transfer.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/fc538007dad683b58ae5590b28205fbeb7660a22">fc53800</a></td><td>6AD7 R4 · Add a spare image and per-lane state.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/b4a47f85de22431ce78cb1d23662dc5ce7330aad">b4a47f8</a></td><td>6AD7 R4 · Latch queue intent before the close edge.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/ae307ddaa05804c385302e95d0217094768c9458">ae307dd</a></td><td>6AD8 R5 · Integrate deadlines, cold pin maps and CRC checks.</td></tr>
+</tbody></table></div>
+<h2 id="history--separate-trials">Separate trials</h2>
+<p>These comparisons retain their own tags. The product does not inherit their configurations.</p>
+<div class="table"><table class=""><thead><tr><th>Source</th><th>Question</th></tr></thead><tbody>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/2a104ad9d9ee092c585277867976b275f3132867">2a104ad</a></td><td>Would the first configuration change close timing? It made setup worse.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/7af167a3bcce4c31d43838aec6f9a82b81f6a7db">7af167a</a></td><td>FF05 · Compare a fifth lane with full storage.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/9a0f322e83b89d29a36932e09eba6142eb5bcc23">9a0f322</a></td><td>FF04 · Move each loader read address next to its bank.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/575550e2cb44a26d3a801ea1f6c7e147fc3cd1bd">575550e</a></td><td>FE05 · Reduce two of the five program banks.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/2eb39969dce536b63e121ecaa4169876313aefcf">2eb3996</a></td><td>R5 study · Bound service time independently per lane.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/de1120abcb20d19340752717156bb38f17d903c8">de1120a</a></td><td>R5 study · Allow three independent cold pin swaps.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/8a56a4ef24eb19eef134dafb126ac015c6be72e8">8a56a4e</a></td><td>R5 study · Check the complete readback before acceptance.</td></tr>
+<tr><td><a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/59763494a31088ae4c1fa41a61601f2ff46f18d0">5976349</a></td><td>R5 study · Allow a programmable CRC polynomial.</td></tr>
+</tbody></table></div></article>
 <article id="method"><h1 id="method--how-atlas-was-developed">How Atlas was developed</h1>
 <p>Ian chose the architecture goals, reviewed design tradeoffs and directed iteration. OpenAI Codex agents contributed research, design proposals, RTL, firmware, assembler and host code, test benches, formal checks, physical design scripts, result analysis, figures and prose. Separate agents wrote and reviewed checks. Their agreement alone cannot establish correctness.</p>
 <p>The strongest evidence here is reproducible. A test supplies bytes and scheduled input transitions through the wrapper. A separate decoder reads the outputs. Deliberate errors check whether the decoder can detect the failures it is intended to catch. We report the checks that ran on this particular design separately from earlier experiments.</p>
 <p>Python generates programs and checks pin captures. Icarus Verilog executes the wrapper and the functional gate model. <a href="#physical">Physical implementation</a> describes the tools and process used for layout and timing. <a href="#verification">Verification</a> identifies what the simulations leave open.</p>
+<p><a href="#history">The design history</a> distinguishes original commits, reconstructed checkpoints and abandoned experiments. The NOTICE file records the upstream template and the SRAM power-grid adaptations.</p>
 <p>The organization of this guide owes a debt to the <a rel="noopener noreferrer" target="_blank" href="https://github.com/janestreet/hardcaml_template_project">Hardcaml starter project</a> and <a rel="noopener noreferrer" target="_blank" href="https://blog.janestreet.com/the-joy-of-expect-tests/">Jane Street&#x27;s discussion of expect tests</a>. A short experiment supplies the vocabulary for the rest of the guide. Each reference can also be read on its own.</p></article>
 <article id="trace"><iframe title="Interactive digital trace" id="frame" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;

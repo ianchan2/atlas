@@ -1,0 +1,25 @@
+Atlas programmable I/O
+
+This project started from Tiny Tapeout's IHP Verilog template
+https://github.com/TinyTapeout/ttihp-verilog-template
+revision 3b87b05b738e62103995470f655c4d218d6407fb, Apache License 2.0.
+Original template test copyright 2024 Tiny Tapeout.
+
+The original adder, configuration and test infrastructure are in the
+development history. Atlas replaces the example circuit, cocotb example,
+clock constraints, workflows, project documentation and project metadata.
+The early development commits modify the original workflow YAML, README,
+.gitignore, info.yaml, docs/info.md, src/config.json, src/project.v,
+test/Makefile, test/README.md, test/tb.gtkw, test/tb.v and test/test.py.
+
+The physical flow under hardening/portability/flow-eco1 adapts the SRAM
+power delivery plugin and stripe script from Ken Pettit's PRISM project
+https://github.com/kdp1965/ihp-um-janestreet-prism under Apache License 2.0.
+It uses Atlas memory instances and layout inputs. The power-grid Tcl
+derives from LibreLane and OpenLane.
+Copyright 2025 LibreLane Contributors
+Copyright 2020-2022 Efabless Corporation
+
+The design uses IHP SG13 CMOS5L technology. The layout includes the
+routed standard cells and memory macros. Tools, simulation libraries and
+the process kit are separate dependencies under their respective terms.

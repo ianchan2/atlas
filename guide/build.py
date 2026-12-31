@@ -8,7 +8,7 @@ here=Path(__file__).resolve().parent
 tree=[('Start here',[('intro','The experiment'),('guide','How it works')]),
     ('Firmware',[('first-program','First program'),('peripherals','Three peripherals'),('usb','A USB token'),('catalogue','Examples')]),
     ('Reference',[('lanes','Programming'),('isa','Instruction set'),('host','Driving the chip')]),
-    ('Evidence',[('verification','Verification'),('physical','Physical design'),('hardening','Layout inputs'),('method','Development')])]
+    ('Evidence',[('verification','Verification'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development')])]
 def file(i):
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')
 ids={file(i):i for _,rows in tree for i,n in rows}

@@ -29,7 +29,9 @@ A-E matched the control for 41,000 clocks, including 32,922 during the update.
 Rejected 5 deliberate errors.
 ```
 
-Open the [pin trace](docs/inspect.html) locally. Select C, then **Later inputs**. Moving the input by 21 clocks moves the output by 21 clocks. Replacing F leaves it alone.
+For the full walkthrough open `Atlas.html` locally and select **Interactive**. You can step through F, zoom into the floorplan or follow a read from a physical memory.
+
+Open the [pin trace](docs/inspect.html) under **Pin timing**. Select C, then **Later inputs**. Moving the input by 21 clocks moves the output by 21 clocks. Replacing F leaves it alone.
 
 ## Read on
 
@@ -38,6 +40,6 @@ Open the [pin trace](docs/inspect.html) locally. Select C, then **Later inputs**
 - [Program a lane](docs/lanes.md) with the [instruction set](docs/isa.md) and [host interface](docs/host.md).
 - [Explore the examples](docs/catalogue.md) or [read the USB token program](docs/usb.md).
 - [Check the experiments](docs/verification.md) and [inspect the physical results](docs/physical.md).
-- [Development tools and AI assistance](docs/method.md)
+- [How the design changed](docs/history.md) and [how we used AI](docs/method.md).
 
 These are digital simulations and extracted timing reports. No fabricated chip has been measured.
