@@ -1,0 +1,137 @@
+{
+  "clocks": 235088,
+  "trials": {
+    "initial": {
+      "start": 197290,
+      "reply": 0,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 0,
+      "fault": false,
+      "beacon": 150,
+      "paired": 216274
+    },
+    "same_clock": {
+      "start": 198864,
+      "reply": 13,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 13,
+      "fault": false,
+      "beacon": 179,
+      "paired": 217848
+    },
+    "bad_sof": {
+      "start": 200438,
+      "reply": null,
+      "latency": null,
+      "setup": null,
+      "hold": null,
+      "byte": 255,
+      "fault": false,
+      "beacon": 208,
+      "paired": 219422
+    },
+    "recover_sof": {
+      "start": 202012,
+      "reply": 13,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 13,
+      "fault": false,
+      "beacon": 237,
+      "paired": 220996
+    },
+    "reserved_type": {
+      "start": 203586,
+      "reply": null,
+      "latency": null,
+      "setup": null,
+      "hold": null,
+      "byte": 255,
+      "fault": false,
+      "beacon": 10,
+      "paired": 222570
+    },
+    "recover_type": {
+      "start": 205160,
+      "reply": 2,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 2,
+      "fault": false,
+      "beacon": 39,
+      "paired": 224144
+    },
+    "bad_eof": {
+      "start": 206734,
+      "reply": null,
+      "latency": null,
+      "setup": null,
+      "hold": null,
+      "byte": 255,
+      "fault": false,
+      "beacon": 68,
+      "paired": 225718
+    },
+    "recover_eof": {
+      "start": 208308,
+      "reply": 7,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 7,
+      "fault": false,
+      "beacon": 97,
+      "paired": 227292
+    },
+    "cut_short": {
+      "start": 209882,
+      "reply": null,
+      "latency": null,
+      "setup": null,
+      "hold": null,
+      "byte": 1,
+      "fault": true,
+      "beacon": 126,
+      "paired": 228866
+    },
+    "recover_cut": {
+      "start": 211552,
+      "reply": 10,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 10,
+      "fault": false,
+      "beacon": 155,
+      "paired": 230536
+    },
+    "bad_tail": {
+      "start": 213126,
+      "reply": null,
+      "latency": null,
+      "setup": null,
+      "hold": null,
+      "byte": 255,
+      "fault": false,
+      "beacon": 184,
+      "paired": 232110
+    },
+    "recover_tail": {
+      "start": 214700,
+      "reply": 1,
+      "latency": 18,
+      "setup": 8,
+      "hold": 7,
+      "byte": 1,
+      "fault": false,
+      "beacon": 213,
+      "paired": 233684
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "case": "stress",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 493308,
+  "inputs": {
+    "boot.asm": "aea25132cb24c0ae719e3a043e8d92db2ce02232b4eabf7830b59f3022c4e956",
+    "calls.json": "696c9c5b30b1efeca1a6d05d56acdab1170bb34c9af31bb5ac87ebd32466a450",
+    "stim.txt": "9fc720ca71ffdfd8273842c6b193170ba2ae859fdc4b11aa60b789615f794d87"
+  },
+  "capture": {
+    "rtl": "66d0109764daf9d4ef45feefe232827d1c715c655b6bdb2e0a054cd2a17e5214",
+    "gate": "66d0109764daf9d4ef45feefe232827d1c715c655b6bdb2e0a054cd2a17e5214"
+  },
+  "decision": "442743b36c747379e607912abb190bf73bb57107057675e0eb496626a8a2d4c2"
+}

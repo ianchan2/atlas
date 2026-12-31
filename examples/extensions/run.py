@@ -13,6 +13,18 @@ def verify(folder,files):
         if sha(folder/k)!=v:raise ValueError(f'wrong input {k}')
 def invoke(folder,*args):
     return sp.check_output([sys.executable,'-IB',folder/'case.py',*args],cwd=ROOT)
+def headers(stim,view):
+    # Session.receive consumes the last 15 bits. Check the leading zeroes
+    # directly on UO0 for ordinary frames, even if phase and byte still match.
+    calls=stim/'calls.json'
+    if not calls.exists():return
+    stream=view.read_bytes()
+    for c in json.loads(calls.read_bytes())['calls']:
+        if c['op']!='frame':continue
+        for i in range(3):
+            t=c['first']+4*i
+            if int(stream[7*t:7*t+6],16)&(1<<16):
+                raise ValueError(f'nonzero host prefix at tick {t}')
 def simulate(name,d,kit,binary,stim):
     k=d/name;k.mkdir()
     shutil.copyfile(stim,k/'stim.txt')
@@ -66,6 +78,7 @@ def run(a,out):
             record['capture']['rtl']=digest
             assert digest==expected['capture']['gate']
         assert len(set(record['capture'].values()))==1
+        headers(stim,view)
         check=invoke(folder,'check',stim,view)
         assert check.strip()
         (out/(name+'.txt')).write_bytes(check)

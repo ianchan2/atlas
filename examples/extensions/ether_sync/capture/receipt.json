@@ -1,0 +1,18 @@
+{
+  "case": "ether_sync",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 511084,
+  "inputs": {
+    "boot.asm": "ce210edb11325dba08231cddf4a22eb4dff1fb8f8829e309c245afae0bf38512",
+    "calls.json": "c122dd9c8b0395ea40a49a6e2f1dd6fa033a96fac58d544e62913ad48c9e200a",
+    "image.hex": "af7448309882617d17131bf14395b0adbc1cc438b9a3a4f1c8dbf200cb1376af",
+    "stim.txt": "37bcca36c4d13607b670bb63c9f3332ebe14b2c6c431e08605ac81421cfb3fb4"
+  },
+  "capture": {
+    "rtl": "36ddfc561e99eeccec938190262398866e4d469d7f29ff8d0bc2c04bb7e4af5e",
+    "gate": "36ddfc561e99eeccec938190262398866e4d469d7f29ff8d0bc2c04bb7e4af5e"
+  },
+  "decision": "701f9f19bd0d9676a5f3f0736c720150abf65624b6fdbb7caa38c278f67e0f45"
+}

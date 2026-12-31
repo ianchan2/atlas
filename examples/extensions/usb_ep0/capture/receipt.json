@@ -1,0 +1,18 @@
+{
+  "case": "usb_ep0",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 512760,
+  "inputs": {
+    "boot.asm": "178a061a274bf298d3b179ecb96c31a9844ad4da5b31278daeff02637f0ce71a",
+    "calls.json": "15b99227d8cb3df8810bb8062702081c995a1ad2ed3ef366c85f94a38d31a46d",
+    "image.bin": "9a9e4ab97febd0b58f9ce2f1ace8b6f870c78dc0eb2a374d81e701aa4ce21e8f",
+    "stim.txt": "5298f68e8087710d426c2c7aa69dc6060660b84aeb79e3e64867a7875c15d378"
+  },
+  "capture": {
+    "rtl": "8cf20be7958131eb17409017796065bb5a61bf20cab13e865bac13fbd06295c3",
+    "gate": "8cf20be7958131eb17409017796065bb5a61bf20cab13e865bac13fbd06295c3"
+  },
+  "decision": "4d2206a0c996c18a8650ca870d24b14329e78d1d3aaa3745fdf5a90c2f4bc767"
+}

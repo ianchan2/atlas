@@ -1,0 +1,28 @@
+60 MHz, seed 0xa452b8, 493308 clocks
+window action wire/ACK[+tail] page UART(in/out, ! = silent) F-fault
+0 read a400/00 Sr a50000/001 0000 fe/f4 -
+1 miss a4010db8/1111 0000 53/! 1
+2 read a400/00 Sr a5000000/0001 0000 eb/9f -
+3 edge a4010db8/0000 b80d 53/be -
+4 read a401/00 Sr a50db80d/0001 b80d 49/f8 -
+5 partial a40078/000 b80d 53/! 1
+6 read a401/00 Sr a50db80d/0001 b80d 53/be -
+7 write a401e43d3e/00000 3d3e 29/df -
+8 cut a40014/000+101 3d3e cf/63 1
+9 read a400/00 Sr a53d3e3d3e/00001 3d3e ea/98 -
+10 badSr a401/00 Sr a7/1 3d3e 92/f7 -
+11 over a40046fbb680/000001 3d3e bf/34 2
+12 read a401/00 Sr a53e3d/001 3d3e cc/6a -
+13 over a40174dcac00/000001 3d3e 53/! 2
+14 read a400/00 Sr a53d3e3d/0001 3d3e 55/ac -
+15 write a400ef0c/0000 ef0c 52/b9 -
+16 late a401034029/00000 ef0c 25/fb 1
+17 read a400/00 Sr a5ef0cef0c/00001 ef0c 5a/81 -
+18 write a4016370/0000 7063 fd/fd -
+SDA released and UART start at tick 457657
+19 watch a400/00 Sr a5706370637063706370637063706370637063706370637063706370637063706370637063706370637063706370/0000000000000000000000000000000000000000000000+1 7063 58/8f ac/4d eb/9f 47/d2 b9/26 b1/1e bd/3a 3
+20 read a401/00 Sr a5637063/0001 7063 86/9b -
+21 write a400d86c27/00000 276c f8/e6 -
+22 read a400/00 Sr a5276c276c/00001 276c be/33 -
+SCL ordinary periods 150 161 SDA target lags 4 15 ticks
+PASS 23 windows, UART 26 replies, 3 silent, 7 mutations rejected

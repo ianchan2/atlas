@@ -1,0 +1,18 @@
+{
+  "case": "fsi",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 235088,
+  "inputs": {
+    "boot.asm": "18f2f904b93c26ef6977b43008ba23ad660715fa43b33af4a81be4185631344f",
+    "calls.json": "295cb69dffd9605c184d868f5ef66fdd8c44ffb7bdc0ab9ca50fb476cf5d88fa",
+    "image.bin": "f3739c7dfad194c0d34934fe8409ea8b33219f05d31cb941168c6e139d984722",
+    "stim.txt": "f72d796177da3e515aefeececb928d4cb471c5f41cb773e2bfc7a79ce8aeb7e2"
+  },
+  "capture": {
+    "rtl": "d8974a920134a80e94903bd45567386f3e57d7f54825017eb5e6cc13f2961d83",
+    "gate": "d8974a920134a80e94903bd45567386f3e57d7f54825017eb5e6cc13f2961d83"
+  },
+  "decision": "468b0547fbe71eb6de73adbd157f2573a39ee99b4c111d2311d44254bfc99b6f"
+}
