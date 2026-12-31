@@ -19,9 +19,9 @@ module proto_link #(
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'hfe06;
+    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'h6e64;
     localparam [15:0] GO_WORD = 16'h5ad0;
-    localparam [8:0] LAST = LANES == 5 ? 9'd255 : 9'd175;
+    localparam [8:0] LAST = LANES == 5 ? 9'd255 : 9'd383;
     localparam [2:0] LIMIT = LANES == 5 ? 3'd5 : 3'd6;
     localparam [2:0] IDLE = 0, LOAD = 1, VERIFY = 2, GO = 3, FRAME = 4, PENDING = 5;
 
@@ -40,7 +40,7 @@ module proto_link #(
     wire last_bit = bit_index == (live ? 5'd17 : 5'd15);
     wire expired = !live && age == 63;
 
-    // 1FD..1FF are headers, then 000..0FF or 000..0AF are data.
+    // 1FD..1FF are headers, then 000..17F are data.
     // Keep live fetches isolated even if the loader counter is disturbed.
     wire header = word_index >= 9'h1fd;
     wire [15:0] stored = !header ? rdata :
@@ -49,32 +49,9 @@ module proto_link #(
     wire [3:0] position = 4'd15 - bit_index[3:0];
     // On live indices 5..17 this gives 17 - bit_index, i.e. 12..0.
     wire [3:0] reply_position = 4'd1 - bit_index[3:0];
-    // Each 16-word image page maps to a physical (bank, quarter)
-    // pair. The engine still has six PC bits. No bank shares storage.
-    // FE05 words 64/32/64/64/32, FE06 words 32/16/64/16/16/32.
-    reg [4:0] page;
-    always @* begin
-        if (LANES == 5)
-            page = word_index[7:4] < 4'd6 ? {1'b0,word_index[7:4]} :
-                                           {1'b0,word_index[7:4]} + 5'd2;
-        else
-            case (word_index[7:4])
-                4'd0:  page = 5'd0;
-                4'd1:  page = 5'd1;
-                4'd2:  page = 5'd4;
-                4'd3:  page = 5'd8;
-                4'd4:  page = 5'd9;
-                4'd5:  page = 5'd10;
-                4'd6:  page = 5'd11;
-                4'd7:  page = 5'd12;
-                4'd8:  page = 5'd16;
-                4'd9:  page = 5'd20;
-                4'd10: page = 5'd21;
-                default: page = 5'd31;
-            endcase
-    end
+    // Test profile, six contiguous ranges of 64 instructions.
     assign addr = (live || header) ? 9'b0 :
-                  word_index <= LAST ? {page,word_index[3:0]} : 9'h1ff;
+                  word_index <= LAST ? word_index : 9'h1ff;
     assign wdata = {shift[14:0],din};
     assign we = !clear && !live && state == LOAD && !cs_n && rise &&
                 !expired && word_index <= LAST && last_bit;
@@ -168,7 +145,7 @@ module proto_link #(
                                 word_index <= word_index + 1'b1;
                                 if (state == LOAD && header) begin
                                     if (word_index == 9'h1fd) begin
-                                        if ((LANES != 5 && LANES != 6) || wdata != PROFILE)
+                                        if ((LANES != 6) || wdata != PROFILE)
                                             state <= IDLE;
                                     end else if (word_index == 9'h1fe) begin
                                         if (counts_ok) counts[23:8] <= wdata;

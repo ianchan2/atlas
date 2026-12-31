@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One lane, one pre-reserved job. The queue owns admission and publication.
-// The instruction store is asynchronous. Input synchronizers and their
+// Next-row address is captured on issue. Input synchronizers and their
 // history belong to the top level and keep running between jobs.
 `default_nettype none
 module proto_engine #(
@@ -13,6 +13,8 @@ module proto_engine #(
     input  wire [8:0]  cfg,
     input  wire        cfg_valid,
     output reg  [5:0]  pc,
+    output wire [5:0]  next_row,
+    output wire        read_next,
     input  wire [15:0] instruction,
     input  wire [6:0]  pins, prev_pins,
     output reg  [2:0]  dout,
@@ -137,6 +139,11 @@ module proto_engine #(
     assign done = execute && op == HALT;
     wire stop = done || fault != 0;
     wire launch = !busy && start;
+    wire again = op == LOOP && (!looping || repeats != 0);
+    wire jump = again || op == CALL || (op == BRANCH && branch_taken);
+    assign next_row = launch ? 0 : op == RET ? return_pc :
+                      jump ? target : pc + 6'd1;
+    assign read_next = launch || (execute && !stop);
 
     always @(posedge clk) begin
         if (clear || launch) begin

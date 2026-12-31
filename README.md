@@ -1,6 +1,6 @@
-# FE06 · Register the loader read row per bank
+# 6E64 · Restore 64 words per lane with synchronous SRAM
 
-Separate loader address fanout from live instruction selection. The same source reached layout 45b after physical buffer changes.
+Fetch row zero at launch, resolve the next address on issue and hold the memory output across stalls. The six banks now hold 384 words.
 
 ## Recovered checkpoint
 

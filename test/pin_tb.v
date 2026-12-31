@@ -3,6 +3,10 @@
 `timescale 1ps/1ps
 `default_nettype none
 module pin_tb;
+    // This private adaptation of compact30/pin_tb.v changes timing and logging only.
+    // Rounding absolute half-edges keeps drift below 1 ps over an entire test.
+    integer mhz, clockfd;
+    time rise_ps, fall_ps;
     reg clk = 0;
     reg ena, rst_n;
     reg [7:0] ui, bus_in, peer;
@@ -17,6 +21,11 @@ module pin_tb;
 
     initial begin
         tick = 0;
+        if (!$value$plusargs("MHZ=%d", mhz)) $fatal(1, "missing MHZ");
+        if (mhz != 60 && mhz != 70) $fatal(1, "unplanned core rate");
+        clockfd = $fopen("clock.csv", "w");
+        if (!clockfd) $fatal(1, "clock log open failed");
+        $fdisplay(clockfd, "tick,rise_ps,fall_ps");
         vec = $fopen("vectors.txt", "r");
         logfd = $fopen("pins.csv", "w");
         if (!vec || !logfd) $fatal(1, "file open failed");
@@ -34,8 +43,15 @@ module pin_tb;
                 // Ideal open-drain pull-ups. A change after edge t reaches
                 // the input pad by t+1. Sampled clear also clamps OE.
                 bus_in = ~(peer | oe);
-                #8332 clk = 1;
-                #8333 clk = 0;
+                rise_ps = (64'd1000000*tick + 500000 + mhz/2)/mhz;
+                fall_ps = (64'd1000000*tick + 1000000 + mhz/2)/mhz;
+                if (rise_ps <= $time || fall_ps <= rise_ps) $fatal(1, "clock order");
+                #(rise_ps - $time) clk = 1;
+                if ($time !== rise_ps) $fatal(1, "clock rise mismatch");
+                $fwrite(clockfd, "%0d,%0d,", tick, $time);
+                #(fall_ps - $time) clk = 0;
+                if ($time !== fall_ps) $fatal(1, "clock fall mismatch");
+                $fdisplay(clockfd, "%0d", $time);
                 $fdisplay(logfd, "%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d",
                           tick, ena, rst_n, ui, peer, bus_in, uo, bus_out, oe);
                 if (uo[7:1] !== want_uo[7:1] || bus_out !== 8'b0 ||
@@ -49,6 +65,8 @@ module pin_tb;
                 tick = tick + 1;
             end
         end
+        $fclose(clockfd);
+        $display("CLOCK %0d MHz %0d ps", mhz, $time);
         $fclose(vec);
         $fclose(logfd);
         $display("COMPLETE %0d", tick);
