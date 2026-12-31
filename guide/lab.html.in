@@ -1,0 +1,66 @@
+<section aria-label="Interactive architecture" id="lab">
+<div class="labheading"><h1>One byte, two paths</h1><span class="small">LANES A–F</span></div>
+<p>Follow a byte through F or pick another lane to see how it responds during an update. Select a block for details.</p>
+<div class="labrow"><div class="group" id="lane-pick" aria-label="Lane"></div>
+<div class="group"><button id="less" aria-label="Zoom out">−</button><button id="reset-view" title="Fit the diagram">Fit</button><button id="more" aria-label="Zoom in">+</button></div></div>
+<div id="paper" tabindex="0" aria-label="Block diagram. Zoom with plus or minus. Drag or use arrow keys to pan.">
+<svg id="architecture" viewBox="0 0 850 278" role="group" aria-label="Logical data path">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#577383"/></marker></defs>
+<path class="wire" d="M157 140H220"/><path class="wire" d="M608 73H693"/><path class="wire" d="M608 207H693"/><path class="wire" d="M299 86V111"/><path class="wire" marker-start="url(#arr)" d="M299 169V207"/>
+<path class="wire" d="M377 133H422V73H446"/><path class="wire" d="M377 148H422V207H446"/>
+<text x="90" y="27" class="chip-label">HOST</text>
+<text x="760" y="27" class="chip-label">OBSERVERS</text>
+<g data-block="memory" transform="translate(196,18)"><rect width="206" height="68"/><text x="103" y="28">Program SRAM</text><text x="103" y="50" class="sub">2 × 256 words</text></g>
+<g data-block="input" transform="translate(22,111)"><rect width="135" height="58"/><text x="67" y="25">Input queue</text><text x="67" y="45" class="sub">8 bytes</text></g>
+<g data-block="core" transform="translate(221,111)"><rect width="155" height="58"/><text x="77" y="25" id="lane-title">Lane F</text><text x="77" y="45" class="sub" id="op-title">XORI 255</text></g>
+<g data-block="state" transform="translate(208,208)"><rect width="182" height="58"/><text x="91" y="25">Private bytes</text><text x="91" y="45" class="sub">8 × 8 bits</text></g>
+<g data-block="staged" transform="translate(447,44)"><rect width="161" height="58"/><text x="80" y="25">Staged result</text><text x="80" y="45" class="sub">until HALT</text></g>
+<g data-block="tx" transform="translate(447,178)"><rect width="161" height="58"/><text x="80" y="25">Pin engine</text><text x="80" y="45" class="sub" id="tx-title">MSB first</text></g>
+<g data-block="output" transform="translate(694,44)"><rect width="134" height="58"/><text x="67" y="25">Result queue</text><text x="67" y="45" class="sub">8 entries</text></g>
+<g data-block="pins" transform="translate(694,178)"><rect width="134" height="58"/><text x="67" y="25" id="pad-title">UIO3 / 5</text><text x="67" y="45" class="sub" id="pad-sub">open drain</text></g>
+</svg></div>
+<div id="lab-detail" aria-live="polite"></div>
+<div id="for-f">
+<div class="labrow"><h2>Read the wire</h2><div id="image-choice" class="group"><button aria-pressed="false">Before · 96</button><button aria-pressed="true">After · 69</button></div></div>
+<div class="scopebar"><div><strong id="time"></strong> <code id="current-instruction"></code></div><span id="readouts"></span></div>
+<svg id="byte-scope" aria-label="Select a clock from the captured pin levels"></svg>
+<div id="scrub"><button id="prev-t" aria-label="Previous clock">‹</button><input id="tick" type="range" aria-label="Clock from launch" min="0" max="44" value="10"><button id="next-t" aria-label="Next clock">›</button></div>
+<p id="playback"></p>
+<p class="fine" id="sample-note"></p>
+<p class="fine">Both wires have ideal pull-ups. Levels come from the saved gate capture. The instruction is inferred from the program and its specified timing. <a href="#guide--follow-one-byte">Walk through the code</a>.</p>
+</div>
+<div id="for-peer" hidden><h2>Did the update cost a clock?</h2><div id="edge-list"></div><p id="peer-caption"></p><a id="jump" href="#trace">Inspect these edges →</a></div>
+</section>
+<style>
+#lab{max-width:980px;margin:auto}
+.labheading,.labrow,.scopebar,#scrub{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.labheading h1{margin:.45em 0 .06em;font-size:clamp(2rem,3.6vw,3.1rem)}
+.labrow h2{margin:0;font-size:1.65rem}
+.labrow{margin:16px 0 9px}
+#lab button{font:600 .85rem system-ui;letter-spacing:0;text-transform:none;min-width:37px;min-height:35px;border-radius:4px}
+#lab button[aria-pressed=true]{color:white;background:var(--navy);border-color:var(--navy)}
+#lab .group{display:flex;gap:4px}
+#paper{border:1px solid var(--line);background:radial-gradient(#e0e9e8 .95px,transparent 1px) 0 0 / 15px 15px,#f4f8f7;overflow:hidden}
+#paper.moving{touch-action:none;cursor:grab}
+#architecture{width:100%;display:block;aspect-ratio:850 / 278;user-select:none}
+#architecture .wire{fill:none;stroke:#577383;stroke-width:1.7;marker-end:url(#arr)}
+#architecture text{font:600 16px system-ui;fill:var(--navy);text-anchor:middle;pointer-events:none}
+#architecture .sub,#architecture .chip-label{font:14px var(--mono);fill:#436177}
+#architecture .chip-label{font-size:12px;letter-spacing:.12em}
+#architecture g{cursor:pointer}
+#architecture rect{fill:#fff;stroke:#90a9b5;stroke-width:1.25;rx:4}
+#architecture g:hover rect{fill:#e3f3ee;stroke:#007666}
+#architecture g[aria-pressed=true] rect{fill:#075e56;stroke:#075e56}
+#architecture g[aria-pressed=true] text{fill:#fff}
+#lab-detail{background:#e9f2ee;font-size:.94rem;padding:11px 15px;border-left:3px solid var(--sea);min-height:4.8em}
+#lab-detail strong{color:#025146;margin-right:.6em}
+.scopebar{font:14px var(--mono);color:var(--sea);border-top:1px solid var(--line);padding:13px 0 5px}
+#readouts{font-size:12px;color:var(--dim)}
+#byte-scope{width:100%;display:block;cursor:crosshair;touch-action:pan-y;background:white;border:1px solid var(--line)}
+#scrub{flex-wrap:nowrap;margin:8px 0}
+#tick{width:100%;min-width:40px;accent-color:#006b5c}
+#lab .fine{font-size:.86rem;color:var(--dim)}
+#lab .fine+#lab .fine{margin-top:0}
+#playback{margin:.55em 0}
+@media(max-width:650px){.labheading .small{display:none}#architecture{min-height:192px}#lab .group{gap:2px}#lab button{min-width:30px;min-height:38px;padding:.26em .45em}#lab-detail{font-size:.88rem}#lab .labrow{margin:10px 0 7px}}
+</style>

@@ -1,0 +1,123 @@
+<style>
+dialog{width:min(860px,95vw);color:var(--ink);background:#fafaf7;border:1px solid #9badb8;padding:clamp(13px,3vw,30px);margin:auto;max-height:92vh}
+dialog::backdrop{background:#162c44ad}
+dialog h2{margin:10px 0 5px}dialog .strip{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+dialog svg{width:100%;background:#ffffff;display:block;border:1px solid var(--line);margin-top:1em}
+dialog input[type=range]{width:100%;margin:.8em 0;accent-color:var(--sea)}
+dialog .numbers{background:var(--mute);padding:10px 14px;font:13px/1.7 var(--mono);overflow-wrap:anywhere}
+dialog .meta{color:var(--dim);font-size:.9rem}
+dialog select{padding:5px 7px;color:var(--ink);font:inherit;font-size:.93rem;border:1px solid #96aab7;background:white;max-width:100%}
+dialog .strip label{font-size:.93rem}
+dialog #probe-now{font-size:.85rem;white-space:pre-wrap}
+.peek{font:600 .78rem/1.2 var(--mono);letter-spacing:.01em;text-transform:none;color:var(--sea);display:block;margin-top:.65em}
+.pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:.75em 0 1em}.pin-actions button{color:var(--sea);letter-spacing:0;text-transform:none;padding:.5em .75em;font-size:.84rem}#probe-hint:empty,.pin-actions:empty{display:none}dialog .meta{margin:.6em 0}#probe-hint{color:var(--ink)}
+</style>
+<dialog id="probe" aria-labelledby="probe-title">
+<div class="strip"><span id="capture-type" class="small">CAPTURE_KIND</span><button id="close-probe">Close</button></div>
+<h2 id="probe-title"></h2>
+<p class="meta" id="probe-origin"></p>
+<div class="strip">
+<label>Trial <select id="trial-id"></select></label>
+<label>Window <select id="scale"><option value="0">Full trace</option><option value="2048">2,048 clocks</option><option value="256">256 clocks</option><option value="64">64 clocks</option><option value="16">16 clocks</option></select></label>
+</div>
+<p id="probe-hint" class="meta"></p><div id="probe-select" class="pin-actions"></div>
+<svg id="scope" aria-label="Sampled digital pins, one row per pin"></svg>
+<input id="seek" type="range" min="0" step="1" value="0" aria-label="Choose a clock in this capture">
+<div id="probe-now"></div>
+<p id="probe-fields" class="numbers"></p>
+<p id="probe-note" class="meta"></p>
+</dialog>
+<script>
+(function(){
+const db=TRACE_TABLE, get=id=>document.getElementById(id), win=get("probe");
+let trial,name,lo,hi;
+const slider=get("seek"),pick=get("trial-id"),zoom=get("scale"),svg=get("scope");
+const fmt=x=>x.toLocaleString('en-US'),line=(x,y,a,b,c)=>'<path stroke="'+c+'" d="M'+x+' '+y+'L'+a+' '+b+'"/>',num=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#274a63" font-family="monospace" font-size="12">'+t+'</text>';
+function value(w,t){
+ let v=w[0];for(let i=1;i<w.length&&w[i]<=t;i++)v^=1;return v
+}
+function draw(){
+ if(!trial||!win.open)return;
+ let now=+slider.value, W=Math.max(230,svg.clientWidth), T=trial.ticks-1, n=Object.keys(trial.wave).length, H=n*43+52, left=42;
+ let s=+zoom.value; s=s&&s<T?s-1:T;
+ lo=Math.max(0,Math.min(T-s,now-Math.floor(s/2)));hi=lo+s;
+ let x=t=>+(left+(W-left-22)*(t-lo)/(hi-lo||1)).toFixed(2);
+ let data='',readings=[];
+ let q=W<420?2:5;
+ for(let j=0;j<=q;j++){
+  let t=lo+Math.round((hi-lo)*j/q);
+  data+=num(x(t),20,fmt(t),'middle')+line(x(t),29,x(t),H-12,'#c9d6de')
+ }
+ let i=0;
+ for(const [pin,edges] of Object.entries(trial.wave)){
+  let y=61+43*i++; data+=num(8,y-6,pin,'start');
+  let val=value(edges,lo),pts='M'+x(lo)+','+(y-21*val);
+  for(let k=1;k<edges.length;k++){let t=edges[k];if(t>lo&&t<=hi){val^=1;pts+='H'+x(t)+'V'+(y-21*val)}}
+  data+='<path stroke="'+(pin.startsWith('UI')?'#a54524':'#047363')+'" stroke-width="1.5" fill="none" d="'+pts+'H'+x(hi)+'"/>';
+  readings.push(pin+' '+value(edges,now))
+ }
+ data+=line(x(now),27,x(now),H-10,'#b05421');
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=data;
+ get('probe-now').textContent='Clock '+fmt(now)+'  ·  '+readings.join('    ')+'  ·  '+(now/trial.rate).toFixed(3)+' µs';
+}
+function show(){
+ trial=db[name][+pick.value];slider.max=trial.ticks-1;slider.value=0;zoom.value='0';
+ get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   image '+trial.image+' at sample '+fmt(trial.offset);
+ const bytes=s=>s.length?s.toUpperCase().match(/../g).join(' '):'empty';
+ get('probe-fields').textContent='Queued '+bytes(trial.tx)+'    ·    Lane result '+bytes(trial.rx)+'    ·    Software decoder '+bytes(trial.decoded)+(trial.listener?'    ·    Lane B '+bytes(trial.listener):'');
+ get('probe-note').textContent='UO shows a sampled output. UI appears when a scripted peer supplies an input. Byte fields are hexadecimal. The decoder reports the fields selected by this test.'+(trial.listener?' UI5 on B follows UO1 on A. The second program observes that signal and returns its own bytes.':'');
+ guide();draw();
+}
+function openProbe(which,index=0,when=0,span=0){
+ name=which;get('probe-title').textContent=name;pick.replaceChildren();
+ db[name].forEach((c,i)=>pick.add(new Option((i+1)+' of '+db[name].length,i)));
+ pick.value=index;win.showModal();show();
+ focusOn(when,span)
+}
+function focusOn(t,w){slider.value=t;zoom.value=w;draw()}
+function guide(){
+ let btn=get('probe-select'), help=get('probe-hint'), k=+pick.value;
+ btn.replaceChildren();help.textContent='';
+ function offer(title,run){
+   let b=document.createElement('button');b.textContent=title;b.type='button';b.onclick=run;btn.append(b)
+ }
+ if(name==='USB low-speed IN token'&&k===7){
+   help.textContent='After six ones, a zero changes the level on UO1. Follow the two inserted bits, then watch UO2 request the end marker. The software decoder reads address 3F and endpoint 0A.';
+   for(const [text,t] of [['First zero',1334],['Last zero',1994],['End marker',2054]])offer(text,()=>focusOn(t,256))
+ }else if(name==='1-Wire Search ROM pass'&&k<2){
+   const a=db[name][0].wave.UO7,b=db[name][1].wave.UO7;
+   if(a.includes(1704)&&a.includes(1766)&&b.includes(1704)&&b.includes(1710)){
+    help.textContent='The host sent the same eight bytes in both trials. The peer changed its answer on UI6. At clock 1,704 the lane drives the branch selection for '+(k===0?'62':'6')+' clocks.';
+    offer('Show branch',()=>focusOn(1704,256))
+    offer('Compare trial '+(2-k),()=>{pick.value=1-k;show();focusOn(1704,256)})
+   }
+ }else if(name==='JAMMA JVS switch poll'&&k<2){
+   help.textContent='The host byte stays D0. Request '+(k+1)+' player'+(k?'s':'')+' and watch the frame length and checksum change. B reads the length, first mask and checksum.';
+   offer('Compare trial '+(2-k),()=>{pick.value=1-k;show()})
+ }else if(name==='Sony SIRC'&&k===0){
+   help.textContent='The first lane sends a command and a device number. The software decoder and the program on B independently recover 15 and 01. No optical carrier is simulated.'
+ }
+}
+for(const row of document.querySelectorAll('#catalogue tbody tr')){
+ let t=row.cells[0], key=t.querySelector('a').textContent;
+ if(!db[key])continue;
+ let b=document.createElement('button');b.type='button';b.className='peek';b.textContent='View pins';b.setAttribute('aria-label','View pins for '+key);
+ b.onclick=()=>openProbe(key);t.append(b)
+}
+function placeTours(anchor,items){
+ let panel=document.createElement('div');panel.className='pin-actions';
+ for(let [text,key,index,t,w] of items){
+  if(!db[key])continue;
+  let b=document.createElement('button');b.textContent=text;b.type='button';b.onclick=()=>openProbe(key,index,t,w);panel.append(b)
+ }
+ anchor.after(panel)
+}
+const usb=['USB · inserted bits','USB low-speed IN token',7,1994,256];
+placeTours(document.querySelector('#catalogue p'),[['1-Wire · compare branches','1-Wire Search ROM pass',0,1704,256],usb,['Sony · decode on B','Sony SIRC',0,0,0]]);
+placeTours(document.querySelector('#usb pre'),[usb]);
+const after=document.querySelector('#catalogue--after-layout');
+if(after)placeTours(after,[['JVS · change the request','JAMMA JVS switch poll',0,0,0]])
+svg.onclick=e=>{let r=svg.getBoundingClientRect();slider.value=Math.round(lo+(hi-lo)*(e.clientX-r.left-42)/(r.width-64));draw()};
+slider.oninput=draw;pick.onchange=show;zoom.onchange=draw;get("close-probe").onclick=()=>win.close();window.addEventListener('resize',draw);
+})()
+</script>

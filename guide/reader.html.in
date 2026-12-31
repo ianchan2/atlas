@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas • A programmable I/O engine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; frame-src 'self' data:; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142c40;--navy:#132f46;--sea:#006b5c;--dim:#465f73;--line:#d0dadd;--paper:#fafaf7;--mute:#eef3f3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html{scroll-padding-top:60px}article{scroll-margin-top:72px}
+body{margin:0;font:16px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+a{color:#075f88;text-decoration-thickness:1px;text-underline-offset:.18em}a:hover{color:var(--sea)}
+:focus-visible{outline:3px solid #cd6c39;outline-offset:3px}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);max-width:1220px;margin:auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:32px 20px 26px 16px}
+nav a{display:block;padding:6px 12px;margin:0 0 2px;text-decoration:none;font-size:14px;color:#2c485e;border-left:3px solid transparent}
+nav a[aria-current]{background:#e0efe9;color:#00574c;border-color:#007666;font-weight:600}
+nav b,.small,button{font:600 .73rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.095em}
+nav b{display:block;color:#466276;margin:25px 0 6px 15px}
+nav .logo{font:normal 2rem/1 Georgia,serif;letter-spacing:-.03em;margin-bottom:10px}
+main{padding:32px clamp(25px,4vw,66px) 64px;min-width:0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:2px solid var(--ink);padding:6px 0 17px}
+footer{border-top:1px solid var(--line);padding-top:20px;margin-top:48px}
+footer a{color:var(--dim);font-weight:500;font-size:.95rem}
+.small{color:var(--sea)}
+button{cursor:pointer;border:1px solid #b8cbcf;color:var(--ink);padding:.33rem .55rem;background:white;border-radius:3px}
+button:hover{border-color:var(--sea)}
+h1,h2,h3{font:normal 2.15rem/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.025em;color:var(--navy)}
+h1{font-size:clamp(2.55rem,4.55vw,3.65rem);margin:.56em 0 .38em}
+h2{margin:1.32em 0 .45em;font-size:1.95rem}
+h3{font-size:1.48rem;margin:1.4em 0 .55em}
+p,ol,ul{max-width:76ch;margin:.84em 0}
+li{margin:.36em 0}
+ol,ul{padding-left:1.45em}li::marker{color:var(--sea)}
+#intro h1{margin:.45em 0 .18em}
+#intro h1+p,#guide h1+p{font:normal 1.4rem/1.42 Georgia,serif;max-width:60ch}
+#intro h1+p+p{margin:1.3em 0 .4em}
+article{overflow-wrap:anywhere;display:none}
+article.current{display:block}
+code,pre{font-family:var(--mono);font-size:.89em;letter-spacing:-.013em}
+code{background:#e8eeef;padding:.08em .29em;border-radius:2px}
+pre{background:#eef3f3;border-left:3px solid #80a4ab;padding:15px 18px;line-height:1.5;overflow:auto;tab-size:4}
+pre.diff{background:#f2f5f5;padding:10px 0}
+.diff span{display:block;padding:0 1.1em}
+.diff .cut{color:#943e25;background:#f4e8df}
+.diff .add{color:#05604e;background:#def0e8}
+.figure{margin:23px 0 18px;display:block;width:100%;background:#f6f9f8;border:1px solid var(--line);overflow-x:auto}
+.figure img{display:block;width:100%;min-width:590px}
+.table{overflow:auto;margin:1em 0;border-bottom:1px solid var(--line);background:white}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45}
+td,th{padding:.62rem .72rem;vertical-align:top;text-align:left;border-top:1px solid var(--line);min-width:7ch}
+th{background:#e6eeee;font-weight:600}
+td{overflow-wrap:normal}td code{font-size:.94em;white-space:nowrap}
+tbody tr:hover{background:#f1f7f4}
+#isa td:nth-child(2){min-width:19ch}#catalogue td:nth-child(2){min-width:16ch}
+iframe{display:block;width:100%;border:none;min-height:1400px}
+body:has(#trace.current) main{padding:32px 12px 20px}
+#trace header{display:none}
+#menu{display:none}
+input[type=search]{width:100%;font:inherit;border:1px solid #839da9;border-radius:2px;background:white;padding:.65em .8em;margin:1em 0 .3em}
+#catalogue .table{margin-top:.35em}
+.cat td:first-child{width:22%}
+.cat td:last-child{width:54%}
+#cat-total{color:var(--dim);font-family:var(--mono);font-size:.83rem}
+@media(max-width:850px){
+ .shell{display:block}
+ main,body:has(#trace.current) main{padding:12px 4vw 48px}
+ nav{display:none;position:static;width:100%;height:auto;background:#f1f5f3;padding:15px;columns:2}
+ nav.open{display:block}
+ nav b{margin:10px 0 5px 14px}
+ nav a{font-size:14px;break-inside:avoid}
+ nav .logo{display:none}
+ #menu{display:block}
+ body{font-size:15.5px}
+ h1{font-size:2.45rem}h2{font-size:1.68rem}
+ header{padding-bottom:10px}
+ header>.small{font-size:.66rem;letter-spacing:.04em}
+ #intro h1+p,#guide h1+p{font-size:1.19rem}
+}
+
+.mast{background:var(--navy);color:white}.inner{max-width:1220px;margin:auto;display:flex;align-items:center;gap:38px;padding:0 30px}
+.mast a{color:#f4f5f4;text-decoration:none}.mast .brand{font:normal 2rem Georgia,serif;letter-spacing:-.04em}
+.brand span{display:inline-block;font:500 11px var(--mono);color:#abded3;letter-spacing:.12em;margin-left:10px}
+.tag{color:#b7cbd6;font-size:13px;margin-left:auto}
+.tabs,.subtabs{display:flex;align-items:center;gap:24px}.tabs a,.subtabs a{padding:18px 1px 15px;font:600 14px system-ui;border-bottom:3px solid transparent}
+.tabs a[aria-current],.tabs a:hover{color:#adf1db;border-color:#8be1c8}.tabs a:hover{color:white}
+#views{display:none}body.in-lab #views{display:flex;flex-wrap:wrap;gap:0 20px;border-bottom:1px solid var(--line);margin:0 auto 16px;max-width:1060px}
+.subtabs a{color:#41586c;text-decoration:none;padding:12px 0 10px}
+.subtabs a[aria-current],.subtabs a:hover{color:var(--sea);border-color:var(--sea)}
+body.in-lab .shell{display:block}body.in-lab #toc,body.in-lab main>header,body.in-lab main>footer{display:none}
+body.in-lab main{padding:4px 20px 35px}body.in-lab #trace,body.in-lab #placement{margin:auto;max-width:1120px}
+#placed{min-height:735px;height:calc(100dvh - 138px)}
+nav{padding-top:2px}main{padding-top:25px}
+body #trace iframe{min-height:590px}
+pre, .table, .figure {scrollbar-width:thin}
+@media(max-width:650px){
+.inner{gap:14px;justify-content:space-between;padding:0 4vw}.mast .brand{font-size:1.65rem}.tabs{gap:15px}
+.tag{display:none}.tabs a{font-size:13px;padding:15px 0 13px}
+body.in-lab #views{gap:0 13px;justify-content:space-between;margin-bottom:8px}
+body.in-lab .subtabs a{font-size:12px}
+body.in-lab main{padding:3px 3vw 20px}
+body.in-lab #views{gap:0 6px}body.in-lab #views a{font-size:clamp(10px,3.05vw,13px)}
+body:not(.in-lab) main{padding-top:12px}
+}
+@media print{
+ .mast, #views, #interactive,#placement{display:none!important}
+ nav,header,footer,button,input,#trace,#cat-total,.srcpage{display:none!important}article{display:block;break-before:page}#intro{break-before:auto}.shell{display:block}
+ main{padding:0}html body{font-size:10pt;background:white}td code{white-space:normal}pre{white-space:pre-wrap}tr,figure,pre{break-inside:avoid}h1,h2,h3{break-after:avoid}a{color:inherit}.table{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="mast"><div class="inner">
+<a class="brand" href="#intro">Atlas<span>6AD8</span></a>
+<div class="tabs"><a id="doc-link" href="#intro">Guide</a><a id="lab-link" href="#interactive">Interactive</a></div>
+<span class="tag">Six programmable I/O lanes</span>
+</div></div>
+<div class="shell">
+<nav id="toc" aria-label="Sections">NAV_HTML</nav>
+<main>
+<div class="subtabs" id="views" aria-label="Interactive views"><a href="#interactive">Architecture</a><a href="#trace">Pin timing</a><a href="#placement">Physical design</a><a href="#catalogue">Waveforms</a></div>
+<header><button id="menu" aria-controls="toc" aria-expanded="false">Sections</button><span class="small">FIELD GUIDE</span><span class="small">STAGE_LABEL</span></header>
+<noscript>The local reader needs JavaScript to turn pages. The Markdown files contain the same text.</noscript>
+ARTICLE_HTML
+<footer><a id="previous"></a><a id="next"></a></footer>
+</main></div>
+<script>
+const $=id=>document.getElementById(id), nav=Array.from(document.querySelectorAll('nav a:not(.logo)'));
+function menu(v){$('toc').classList.toggle('open',v);$('menu').setAttribute('aria-expanded',String(v))}
+$('menu').onclick=()=>{menu(!$('toc').classList.contains('open'));scrollTo(0,0)};
+function show(){
+ const target=$(location.hash.slice(1))||$('intro'), pane=target.closest('article')||$('intro');
+ document.querySelectorAll('article').forEach(e=>e.classList.toggle('current',e===pane));
+ const panels=['interactive','trace','placement'], lab=panels.includes(pane.id);
+ document.body.classList.toggle('in-lab',lab);
+ const current=(a,yes)=>yes?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ current($('doc-link'),!lab);current($('lab-link'),lab);
+ if(!lab && !pane.classList.contains('srcpage'))$('doc-link').hash=pane.id;
+ for(const a of $('views').children)current(a,a.hash==='#'+pane.id);
+ const i=nav.findIndex(a=>a.hash==='#'+pane.id);
+ nav.forEach((a,n)=>{if(n===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ for(const [name,n] of [['previous',i-1],['next',i+1]]){
+  let a=$(name);a.textContent=nav[n]?(name==='previous'?'‹ ':'')+nav[n].textContent+(name==='next'?' ›':''):'';
+  a.href=nav[n]?nav[n].hash:'#intro'
+ }
+ menu(false);
+ if(pane===target) scrollTo(0,0);else target.scrollIntoView({block:'start'});
+ document.title='Atlas · '+(nav[i]?.textContent||pane.querySelector('h1')?.textContent||$('views').querySelector('[aria-current]')?.textContent||'Guide');
+ if(lab) requestAnimationFrame(()=>{for(const f of pane.querySelectorAll('iframe'))f.contentWindow.dispatchEvent(new Event('resize'))})
+}
+function resize(){let f=$('frame');try{if(f.contentDocument.body.offsetHeight>10)f.style.height=f.contentDocument.body.offsetHeight+36+'px'}catch(e){}}
+$('frame').addEventListener('load',resize);window.addEventListener('resize',resize);
+window.addEventListener('hashchange',()=>{show();requestAnimationFrame(resize)});
+$('toc').addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash)show()});
+let filter=$('filter');if(filter){
+ function search(){let n=0,query=filter.value.toLowerCase().trim().split(/\s+/);document.querySelectorAll('#catalogue tbody tr').forEach(r=>{let t=r.textContent.toLowerCase();r.hidden=!query.every(q=>t.includes(q));if(!r.hidden)n++});$('cat-total').textContent=n+' matching examples'}
+ filter.addEventListener('input',search);search()
+}
+show();requestAnimationFrame(resize);
+</script>
+<script>LAB_SCRIPT</script>
+</body></html>
