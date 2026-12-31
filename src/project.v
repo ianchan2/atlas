@@ -103,16 +103,18 @@ module tt_um_ianchan2_proto (
         wire start, busy, stage, done;
         wire [2:0] fault;
 
-        // Loading owns the same read port until GO. No engine can fetch
-        // a partial image. RAM is intentionally unreset and always reloaded.
-        reg [15:0] words [0:63];
+        // Preserve the full six-bit PC. Reject aliasing after a branch,
+        // return or fallthrough. The first out-of-range issue faults.
+        localparam integer ROW_BITS = (i == 2) ? 6 : (i == 0 || i == 5) ? 5 : 4;
+        wire [5:0] fetch = pc | addr[5:0];
+        wire valid_pc = ROW_BITS == 6 || (ROW_BITS == 5 ? !fetch[5] : ~|fetch[5:4]);
+        wire valid_row = ROW_BITS == 6 || (ROW_BITS == 5 ? !addr[5] : ~|addr[5:4]);
+        reg [15:0] words [0:(1 << ROW_BITS)-1];
         always @(posedge clk)
-            if (we && !live && !clear && addr[8:6] == BANK_ID)
-                words[addr[5:0]] <= wdata;
-        // After the first clear, park holds PC at zero through loading.
-        // VERIFY returns to header 1FD before GO. The link masks that
-        // address to zero and keeps it there during every live frame.
-        assign inst[i] = words[pc | addr[5:0]];
+            if (we && !live && !clear && addr[8:6] == BANK_ID && valid_row)
+                words[addr[ROW_BITS-1:0]] <= wdata;
+        // Park holds PC at zero in LOAD and VERIFY. Live masks addr to zero.
+        assign inst[i] = valid_pc ? words[fetch[ROW_BITS-1:0]] : 16'hffff;
 
         reg [8:0] cfg;
         reg cfg_valid;

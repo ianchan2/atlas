@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Private FF05/FF06 framing. Caller verifies physical readback and owns reset.
+"""Private FE05/FE06 framing. Caller verifies physical readback and owns reset.
 Session recovery follows tools/host.py from the archived three-lane control.
 """
 from typing import NamedTuple, Optional, Union
@@ -14,7 +14,7 @@ OWNERS = {
 
 def _profile(lanes):
     if type(lanes) is not int or lanes not in OWNERS:
-        raise ValueError("expected FF05 or FF06")
+        raise ValueError("expected FE05 or FE06")
     return lanes
 
 
@@ -24,37 +24,57 @@ def masks(lanes):
                  for ch in "ABCDEF"[:_profile(lanes)])
 
 
+DEPTHS = {5: (64, 32, 64, 64, 32), 6: (32, 16, 64, 16, 16, 32)}
+
+
 def image(banks, counts):
+    """Pack after assembly. Reject high targets and CALL without a return slot."""
+    data = _raw_image(banks, counts)
+    for lane, (bank, depth) in enumerate(zip(banks, DEPTHS[len(banks)])):
+        for pc, word in enumerate(bank):
+            op = word >> 12
+            if op in (8, 9, 11) and (word & 63) >= depth:
+                raise ValueError(f"{chr(65+lane)}[{pc}] target outside {depth}-word bank")
+            if op == 9 and pc == depth-1:
+                raise ValueError(f"{chr(65+lane)}[{pc}] CALL has no return slot")
+    return data
+
+
+def _raw_image(banks, counts):
     """Build an image. Validate shape only. Each bank starts at PC0."""
     lanes = _profile(len(banks))
     if len(counts) != lanes or any(type(n) is not int or not 1 <= n <= 8 for n in counts):
         raise ValueError("one count 1..8 per lane")
     header = sum(n << (28 - 4*i) for i, n in enumerate(counts))
-    raw = bytearray([0xff, lanes]) + header.to_bytes(4, "big")
-    for bank in banks:
-        if not 1 <= len(bank) <= 64:
-            raise ValueError("expected 1..64 words per bank")
+    raw = bytearray([0xfe, lanes]) + header.to_bytes(4, "big")
+    for bank, depth in zip(banks, DEPTHS[lanes]):
+        if not 1 <= len(bank) <= depth:
+            raise ValueError(f"expected 1..{depth} words")
         for w in bank:
             if type(w) is not int or not 0 <= w <= 65535:
                 raise ValueError("expected a 16-bit instruction")
             raw.extend(w.to_bytes(2, "big"))
-        raw.extend(b"\xff\xff" * (64 - len(bank)))
+        raw.extend(b"\xff\xff" * (depth - len(bank)))
     return bytes(raw)
 
 
 def unpack(raw):
-    if not isinstance(raw, bytes) or len(raw) < 6 or raw[0] != 0xff:
-        raise ValueError("expected an FF05/FF06 byte image")
+    if not isinstance(raw, bytes) or len(raw) < 6 or raw[0] != 0xfe:
+        raise ValueError("expected an FE05/FE06 byte image")
     lanes = _profile(raw[1])
-    if len(raw) != 6 + 128 * lanes:
+    if len(raw) != 6 + 2 * sum(DEPTHS[lanes]):
         raise ValueError("wrong image length")
     fields = int.from_bytes(raw[2:6], "big")
     counts = tuple((fields >> (28 - 4*i)) & 15 for i in range(lanes))
     if any(not 1 <= n <= 8 for n in counts) or fields & ((1 << (32 - 4*lanes)) - 1):
         raise ValueError("invalid count or tail")
-    banks = tuple(tuple(int.from_bytes(raw[j:j+2], "big") for j in range(i, i+128, 2))
-                  for i in range(6, len(raw), 128))
-    return banks, counts
+    banks = []
+    start = 6
+    for depth in DEPTHS[lanes]:
+        end = start + 2*depth
+        banks.append(tuple(int.from_bytes(raw[j:j+2], "big") for j in range(start, end, 2)))
+        start = end
+    return tuple(banks), counts
 
 
 def boot(banks, counts):

@@ -1,6 +1,6 @@
-# FF06 · Add two engines and expand the serial link
+# FE06 · Pack six program banks into 176 words
 
-E handles a request and acknowledgement. F gains UIO3 and UIO5. Six 64-word banks exceeded the placement density target.
+Give A through F 32, 16, 64, 16, 16 and 32 words respectively. Keep the 49-word register read on C with room to spare.
 
 ## Recovered checkpoint
 
