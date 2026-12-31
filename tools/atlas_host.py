@@ -39,6 +39,8 @@ class Frame:
         return self.lane!=6 and (self.rw or self.op or self.ext)!=0
     def bits(self):return format(self.pack(),'018b')
 def transaction(lane,tx=None,pop=False):
+    if type(pop) not in (int,bool) or pop not in (0,1):
+        raise ValueError("pop must be a boolean or integer 0/1")
     return Frame(_bank(lane),2*(tx is not None)+int(pop),0,0,0 if tx is None else _limit(tx,255))
 def page(lane,index):return Frame(_bank(lane),0,1,0,_limit(index,3))
 def route(dst,src=None):
@@ -81,15 +83,53 @@ class Session:
     """Construct once after successful cold boot. All accesses must be exclusive."""
     def __init__(self):self.phase=0
     def receive(self,frame,word,ack):
+        """Use None when a bit is unknown or the close receipt is untrustworthy.
+
+        A trustworthy low is a refusal only with a complete reply at the
+        expected phase. Neither parity nor phase protects the separate ACK.
+        """
         if self.phase is None: raise LostSession("acknowledge uncertainty then reload")
-        if ack==0: return Reply(False)
-        if (ack!=1 or not isinstance(word,int) or word<0 or word>=1<<15 or
+        if (type(ack) not in (int,bool) or ack not in (0,1) or
+            type(word) is not int or word<0 or word>=1<<15 or
             parity(word) or self.phase != word>>14):
             self.phase=None
             raise LostSession("unknown effect; do not automatically repeat")
+        if ack==0: return Reply(False)
         self.phase^=int(frame.updates_phase)
         value=word&8191
         rw=frame.rw if frame.lane<6 else 0
         tx=bool(rw&2 and value&2048)
         rx=bool(rw&1 and value&1024)
         return Reply(True,value,tx,rx,rx and bool(value&512),(value>>1)&255 if rx else 0)
+
+    def rate_with_receipt(self,lane,ticks,exchange):
+        """Request CFG, then check the shared last-commit receipt immediately.
+
+        The caller owns exclusive access through both transactions. exchange
+        sends one Frame once and returns (word, ack) without decoding or
+        retrying. True means a matching receipt, not direct register readback.
+        False means a trustworthy refusal of the first transaction only.
+        """
+        if self.phase is None:
+            raise LostSession("reconcile before starting another session")
+        if not callable(exchange):
+            raise TypeError("exchange must be callable")
+        request=rate(lane,ticks)
+        probe=transaction(request.lane)
+        expected=(request.lane<<10)|(ticks<<1)|1
+        try:
+            if not self.receive(request,*exchange(request)).accepted:
+                return False
+            result=self.receive(probe,*exchange(probe))
+            if not result.accepted or result.value!=expected:
+                raise LostSession("unconfirmed CFG receipt; reconcile before use")
+            return True
+        except LostSession:
+            self.phase=None
+            raise
+        except Exception as exc:
+            self.phase=None
+            raise LostSession("uncertain CFG exchange; do not repeat") from exc
+        except BaseException:
+            self.phase=None
+            raise

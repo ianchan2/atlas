@@ -77,7 +77,10 @@ module tt_um_ianchan2_proto (
     wire [5:0] host_rx = ~routed_out;
     wire [5:0] linked = routed_in | routed_out;
     wire path_idle = &(drained | ~linked);
-    wire [5:0] safe_page = drained & (~linked | {6{path_idle}});
+    wire [5:0] safe_config = ~linked | {6{path_idle}};
+    wire [5:0] safe_page = drained & safe_config;
+    wire [2:0] parked_fault [0:5];
+    reg [2:0] fault_view;
     reg [5:0] paused;
     reg [1:0] page [0:5];
     reg [5:0] route [0:5];
@@ -85,6 +88,7 @@ module tt_um_ianchan2_proto (
     reg [1:0] trigger_mode;
     reg [7:0] trigger_pc;
     wire [11:0] observed;
+    wire [11:0] inspection = {observed[11:9] | fault_view,observed[8:0]};
     wire [7:0] reserved = {2'b0,routed_out};
     wire [7:0] can_step = {2'b0,paused & launchable};
     wire run_ok = data < 2 || (data == 2 && can_step[lane]);
@@ -111,7 +115,7 @@ module tt_um_ianchan2_proto (
     wire c_switch, c_idle;
     proto_link #(.LANES(6)) link (
         .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
-        .diag_op(diag_op), .observed(observed),
+        .diag_op(diag_op), .observed(inspection),
         .host_tx(host_tx), .host_rx(host_rx), .route_fault(failed_head), .switch_ok(safe_page),
         .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
         .route_write(route_write), .run_write(run_write),
@@ -122,7 +126,7 @@ module tt_um_ianchan2_proto (
         .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
         .c_switch(c_switch),
         .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
-        .permit(permit), .cfg_write(cfg_write), .cfg_value(cfg_value),
+        .permit(permit & safe_config), .cfg_write(cfg_write), .cfg_value(cfg_value),
         .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
@@ -186,6 +190,9 @@ module tt_um_ianchan2_proto (
         .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
         .allow_b(ui_sync[5]), .fault_b(b_error), .slot_value(slot_value),
         .launch_b(b_launch), .payload_b(b_payload));
+    always @(posedge clk)
+        fault_view <= park ? 3'b0 : parked_fault[trace_lane];
+
     diag_trace trace (
         .clk(clk), .clear(park), .op(diag_op), .index(data[5:0]),
         .sample({pins[trace_lane][0], pins[trace_lane][1],
@@ -241,6 +248,12 @@ module tt_um_ianchan2_proto (
         wire [2:0] fault;
         assign active[i] = busy;
         assign faults[i] = fault;
+        reg [2:0] saved_fault;
+        always @(posedge clk) begin
+            if (park || listen || receive_b) saved_fault <= 0;
+            else if (|fault) saved_fault <= fault;
+        end
+        assign parked_fault[i] = saved_fault;
         assign lane_pc[i] = pc;
         if (i == 0) begin : source
             assign a_x = working_x;

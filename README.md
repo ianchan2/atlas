@@ -1,6 +1,6 @@
-# 6AD6 R2 · Guard the host POP and page controls
+# 6AD6 R3 · Preserve the second fault on a routed transfer
 
-Correct stale POP handling, lane C orientation, page changes during execution and listener stop.
+Correct a hidden double fault and guard linked rates. The routed 90 MHz result required further physical work. A later firmware fix uses C5FF for unconditional rejection.
 
 ## Recovered checkpoint
 
