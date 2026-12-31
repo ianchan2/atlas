@@ -36,13 +36,19 @@ The [capture index](../evidence/regression.json) records input and output digest
 | replace | 1,718,818 | Match | Distinguish refusal, acceptance and a bad echo after a successful close. |
 | crc | 204,360 | Match | Compare fixed and programmable polynomials, including widths 8, 12 and 16. |
 
-The total is 5,155,951 clock samples. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.
+These eight core tests account for 5,155,951 clock samples. The five [serial port tests](peripherals.md) bring the total to 6,243,803 samples across 13 tests. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.
+
+## After the hardware freeze
+
+The [additional programs](protocols.md) run against the same wrapper. Their eight paired simulations contribute another 4,564,026 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
+
+Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. To regenerate the eight new simulations individually see [the runner](../examples/extensions/README.md).
 
 ## A limit worth reproducing
 
 The [Manchester receiver](../examples/receiver.asm) assumes a 24-clock symbol. It samples the first half 18 clocks after the last centre and waits for the next centre transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.
 
-Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py). The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. It decoded all 51,200 cases. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte `07` decoded as `06` with no fault. Check frame integrity separately.
+Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py). The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. Resynchronizing at the center decoded all 51,200 cases. Sampling at a fixed cadence after the same initial sync gave 16,576 payload errors. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte `07` decoded as `06` with no fault. Check frame integrity separately.
 
 ## Run the simulator
 

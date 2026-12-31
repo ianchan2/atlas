@@ -126,7 +126,7 @@ def run(*args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', action='store_true', help='print proposed SHA256SUMS for review')
-    parser.add_argument('--replay', action='store_true', help='check all four archived trace suites')
+    parser.add_argument('--replay', action='store_true', help='check the guide and replay the archived trace suites')
     parser.add_argument('--kit', type=Path, help='also run Icarus on peers with this IHP libs.ref')
     parser.add_argument('--bin', type=Path, help='directory with iverilog and vvp')
     opts = parser.parse_args()
@@ -144,6 +144,13 @@ def main():
         if opts.replay:
             for script in REPLAYS:
                 run(script)
+            run('guide/build.py', '--check')
+            folder = ROOT / 'examples/extensions'
+            for entry in ('history', 'prediction_check'):
+                run(str(folder / 'ibus' / (entry + '.py')))
+            for case in sorted(folder.glob('*/case.py')):
+                run(str(folder / 'run.py'), case.parent.name)
+            run(str(folder / 'ibus' / 'observe.py'))
         if opts.kit:
             extra = ['--bin', opts.bin.resolve(strict=True)] if opts.bin else []
             with tempfile.TemporaryDirectory() as temp:

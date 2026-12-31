@@ -24,6 +24,8 @@ Each pair below is the least setup and hold slack in nanoseconds. The first budg
 | Typical, 1.20 V, 25 °C | +3.597 / +0.199 | +2.327 / +0.199 |
 | Fast, 1.32 V, −40 °C | +4.597 / +0.034 | +3.327 / +0.034 |
 
+The temperatures in the table describe the standard cells. In the fast corner, both SRAM timing libraries use −55 °C. The [library selection](../hardening/portability/flow-eco1/src/config_merged.json) records the mixed corner.
+
 The [timing record](../evidence/layout.json) ties 34,585 extracted nets and 102,091 connections to this layout. The six checks have zero slew, fanout and capacitance violations. They cover the block. An external clock, chip multiplexer, pads, board and peripheral all have their own requirements. The [competition FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/) discusses a 60 MHz board clock. Programs for another clock need a suitable source or timing changes.
 
 ## Checking the memories

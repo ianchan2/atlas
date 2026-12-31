@@ -1,0 +1,37 @@
+<section class="rig">
+<h1>Read the pins</h1>
+<p>Choose a transaction. The shaded line marks the reference clock. Select a different clock on the trace, step through an edge, or narrow the window to see individual bit cells.</p>
+<div class="tools">
+<label>Capture <select id="case"></select></label>
+<div><button id="narrow">Zoom in</button> <button id="widen">Zoom out</button> <button id="center">Reset</button></div>
+</div>
+<p id="lesson"></p>
+<svg id="instrument" aria-label="Digital levels in the selected capture" role="img"></svg>
+<div class="tools">
+<button id="left-clock" aria-label="Previous clock">−1</button>
+<input id="cursor" type="range" aria-label="Absolute sample index">
+<button id="right-clock" aria-label="Next clock">+1</button>
+</div>
+<div class="tools"><span id="ruler"></span><span id="timescale"></span></div>
+<p id="probe-value"></p>
+<p class="explained">Each tick is one core clock. UI and EXT are peer inputs. UO is a dedicated output. OE is a bidirectional driver enable, and PAD is the resolved level with ideal pull-ups. The upper level means one.</p>
+<p class="explained">The captures come from the digital wrapper. RTL and functional gate pin records agree. For an independent view, open a terminal in the repository and export the selected interval.</p>
+<pre id="export"></pre>
+</section>
+<style>
+.rig{max-width:1040px;margin:auto}
+.rig h1{font-size:clamp(2rem,3.8vw,3.1rem);margin:.46em 0 .19em}
+.rig .tools{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:13px 0}
+.rig p{max-width:82ch}
+.rig #lesson{color:#103c43;background:#e4f1ed;border-left:3px solid var(--sea);margin-bottom:0;padding:10px 14px;font-size:.96rem;max-width:none}
+.rig button,.rig select{font:600 .86rem system-ui;text-transform:none;letter-spacing:normal;min-height:36px;min-width:38px}
+.rig select{padding:6px;margin-left:5px;color:var(--navy);border:1px solid #90a4ae;background:white;max-width:100%}
+.rig button:disabled,#lab button:disabled{opacity:.52;cursor:default}
+#instrument{width:100%;display:block;border:1px solid #c7d4d7;background:white;cursor:crosshair}
+#cursor{flex:1;accent-color:#006b5c;min-width:50px}
+#ruler,#timescale,#probe-value{font:13px/1.6 var(--mono);color:var(--dim)}
+#ruler{color:#065c51;font-weight:bold}
+#probe-value{color:var(--navy);border-bottom:1px solid #c7d4d7;padding-bottom:12px;max-width:none}
+.rig .explained{font-size:.88rem;color:var(--dim)}
+.rig pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>

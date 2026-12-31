@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="367" viewBox="0 0 960 367" role="img" aria-labelledby="t d">
+<title id="t">Six transitions at tick 214342</title>
+<desc id="d">Compare the same interval under three inputs. A bad UART stop bit suppresses only B. Changing one bit of the SPI command changes the response on A.</desc>
+<rect width="960" height="367" fill="#f6f9f8"/>
+<style>text{font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#172f43}.head{font-weight:bold}.mono{font:14px monospace;fill:#4d6879}</style>
+<text class="head" x="20" y="96" style="fill:#225c8e">A</text>
+<text x="47" y="96">SPI · MISO</text>
+<text class="head" x="20" y="136" style="fill:#007466">B</text>
+<text x="47" y="136">UART · reply</text>
+<text class="head" x="20" y="176" style="fill:#ac4e26">C</text>
+<text x="47" y="176">I²C · clock</text>
+<text class="head" x="20" y="216" style="fill:#70448c">D</text>
+<text x="47" y="216">Direction</text>
+<text class="head" x="20" y="256" style="fill:#9c325b">E</text>
+<text x="47" y="256">Manchester</text>
+<text class="head" x="20" y="296" style="fill:#65711f">F</text>
+<text x="47" y="296">MDIO · clock</text>
+<text x="296" y="28" class="head" text-anchor="middle">Control</text>
+<text x="296" y="50" class="mono" text-anchor="middle">t = 214,342</text>
+<rect x="178" y="63" width="236" height="253" fill="#fff" stroke="#d5e3e0"/>
+<rect x="294" y="64" width="4" height="251" fill="#e4c6a1"/>
+<path d="M178 80H296.00V100H351.72V80H410.72V100H414" fill="none" stroke="#225c8e" stroke-width="2.2"/>
+<circle cx="296" cy="90" r="4" fill="#225c8e"/>
+<path d="M178 120H296.00V140H414.00V120H414" fill="none" stroke="#007466" stroke-width="2.2"/>
+<circle cx="296" cy="130" r="4" fill="#007466"/>
+<path d="M178 160H222.25V180H296.00V160H369.75V180H414" fill="none" stroke="#ac4e26" stroke-width="2.2"/>
+<circle cx="296" cy="170" r="4" fill="#ac4e26"/>
+<path d="M178 200H296.00V220H414" fill="none" stroke="#70448c" stroke-width="2.2"/>
+<circle cx="296" cy="210" r="4" fill="#70448c"/>
+<path d="M178 260H237.00V240H296.00V260H355.00V240H414.00V260H414" fill="none" stroke="#9c325b" stroke-width="2.2"/>
+<circle cx="296" cy="250" r="4" fill="#9c325b"/>
+<path d="M178 280H192.75V300H207.50V280H222.25V300H237.00V280H251.75V300H266.50V280H281.25V300H296.00V280H310.75V300H325.50V280H340.25V300H355.00V280H369.75V300H384.50V280H399.25V300H414.00V280H414" fill="none" stroke="#65711f" stroke-width="2.2"/>
+<circle cx="296" cy="290" r="4" fill="#65711f"/>
+<text x="182" y="343" class="mono">−4 µs</text>
+<text x="292" y="343" class="mono">0</text>
+<text x="366" y="343" class="mono">+4 µs</text>
+<text x="555" y="28" class="head" text-anchor="middle">Bad stop bit on B</text>
+<text x="555" y="50" class="mono" text-anchor="middle">t = 237,686</text>
+<rect x="437" y="63" width="236" height="253" fill="#fff" stroke="#d5e3e0"/>
+<rect x="553" y="64" width="4" height="251" fill="#e4c6a1"/>
+<path d="M437 80H555.00V100H610.72V80H669.72V100H673" fill="none" stroke="#225c8e" stroke-width="2.2"/>
+<circle cx="555" cy="90" r="4" fill="#225c8e"/>
+<path d="M437 120H673" fill="none" stroke="#007466" stroke-width="2.2"/>
+<circle cx="555" cy="120" r="5" fill="white" stroke="#007466" stroke-width="2"/>
+<path d="M437 160H481.25V180H555.00V160H628.75V180H673" fill="none" stroke="#ac4e26" stroke-width="2.2"/>
+<circle cx="555" cy="170" r="4" fill="#ac4e26"/>
+<path d="M437 200H555.00V220H673" fill="none" stroke="#70448c" stroke-width="2.2"/>
+<circle cx="555" cy="210" r="4" fill="#70448c"/>
+<path d="M437 260H496.00V240H555.00V260H614.00V240H673.00V260H673" fill="none" stroke="#9c325b" stroke-width="2.2"/>
+<circle cx="555" cy="250" r="4" fill="#9c325b"/>
+<path d="M437 280H451.75V300H466.50V280H481.25V300H496.00V280H510.75V300H525.50V280H540.25V300H555.00V280H569.75V300H584.50V280H599.25V300H614.00V280H628.75V300H643.50V280H658.25V300H673.00V280H673" fill="none" stroke="#65711f" stroke-width="2.2"/>
+<circle cx="555" cy="290" r="4" fill="#65711f"/>
+<text x="441" y="343" class="mono">−4 µs</text>
+<text x="551" y="343" class="mono">0</text>
+<text x="625" y="343" class="mono">+4 µs</text>
+<text x="814" y="28" class="head" text-anchor="middle">New command on A</text>
+<text x="814" y="50" class="mono" text-anchor="middle">t = 261,606</text>
+<rect x="696" y="63" width="236" height="253" fill="#fff" stroke="#d5e3e0"/>
+<rect x="812" y="64" width="4" height="251" fill="#e4c6a1"/>
+<path d="M696 80H869.72V100H928.72V80H932" fill="none" stroke="#225c8e" stroke-width="2.2"/>
+<circle cx="814" cy="80" r="5" fill="white" stroke="#225c8e" stroke-width="2"/>
+<path d="M696 120H814.00V140H932.00V120H932" fill="none" stroke="#007466" stroke-width="2.2"/>
+<circle cx="814" cy="130" r="4" fill="#007466"/>
+<path d="M696 160H740.25V180H814.00V160H887.75V180H932" fill="none" stroke="#ac4e26" stroke-width="2.2"/>
+<circle cx="814" cy="170" r="4" fill="#ac4e26"/>
+<path d="M696 200H814.00V220H932" fill="none" stroke="#70448c" stroke-width="2.2"/>
+<circle cx="814" cy="210" r="4" fill="#70448c"/>
+<path d="M696 260H755.00V240H814.00V260H873.00V240H932.00V260H932" fill="none" stroke="#9c325b" stroke-width="2.2"/>
+<circle cx="814" cy="250" r="4" fill="#9c325b"/>
+<path d="M696 280H710.75V300H725.50V280H740.25V300H755.00V280H769.75V300H784.50V280H799.25V300H814.00V280H828.75V300H843.50V280H858.25V300H873.00V280H887.75V300H902.50V280H917.25V300H932.00V280H932" fill="none" stroke="#65711f" stroke-width="2.2"/>
+<circle cx="814" cy="290" r="4" fill="#65711f"/>
+<text x="700" y="343" class="mono">−4 µs</text>
+<text x="810" y="343" class="mono">0</text>
+<text x="884" y="343" class="mono">+4 µs</text>
+<text x="20" y="343" class="mono">90 MHz</text>
+</svg>

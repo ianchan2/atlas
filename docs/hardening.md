@@ -28,3 +28,9 @@ The [repair driver](../hardening/repair/repair.py) checks its inputs before prep
 ## Reproduction boundary
 
 We verified the input reconstruction, then [rehearsed the edit handoffs](../hardening/repair/verified.json) on the saved route. The original hardening and qualification ran locally. A clean rebuild from this review folder through place, route, GDS export and precheck remains untested. The [physical results](physical.md) apply to the exact files above.
+
+## What runs on GitHub
+
+The [layout workflow](../.github/workflows/gds.yml) packages the checked-in GDS, LEF and gate netlist through Tiny Tapeout’s pinned `custom_gds` action. It runs the stock precheck, compares the three downloaded hashes, checks the recorded commit and requires all ten cases. This tests the export. It skips synthesis and routing.
+
+The [other workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. Both workflows take an explicit revision. Neither submits a design.

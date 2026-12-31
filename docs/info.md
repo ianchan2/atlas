@@ -8,7 +8,7 @@ UI0, UI1, UI2 and UO0 form the host link. The boot header chooses the assignment
 
 Run `python3 -IB replay.py` in the project root to assemble two programs and check the stored external pin capture. The input byte 0x96 first appears unchanged on lane F. After a program swap it becomes 0x69. Compare the output edges of A through E between the update and quiet windows.
 
-For a digital host test, keep CS high and STB low during reset. Supply a continuous clock. Release reset, then load a complete 6AD8 image through the host pins. Check the echo and closing acknowledgement before sending any work. The repository host guide gives exact bit and sample timing. After deselection, reset the host session and reload.
+For a digital host test, keep CS high and STB low during reset. Supply a continuous clock. Release reset, then load a complete 6AD8 image through the host pins. Check the echo and closing acknowledgement before sending any work. The repository host guide gives exact bit and sample timing. Host CS ends a serial transaction. Deselecting the design with `ena` can remove power and lose volatile state. After reselecting the design, reset the host session and reload the entire image. See the [cold boot test](verification.md) and [host timing](host.md).
 
 ## External hardware
 

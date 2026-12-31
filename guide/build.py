@@ -4,17 +4,20 @@ import html,sys,re,json,base64
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'guide'))
 from data import architecture
+from record import capture
+from figure import render as timing_figure
 here=Path(__file__).resolve().parent
-tree=[('Start here',[('intro','The experiment'),('guide','How it works')]),
-    ('Firmware',[('first-program','First program'),('peripherals','Three peripherals'),('usb','A USB token'),('catalogue','Examples')]),
+tree=[('Start here',[('intro','The experiment'),('experiment','Six at once'),('challenge','A new protocol'),('guide','How it works')]),
+    ('Firmware',[('first-program','First program'),('peripherals','Serial ports'),('protocols','More protocols'),('usb','A USB token'),('catalogue','Examples')]),
     ('Reference',[('lanes','Programming'),('isa','Instruction set'),('host','Driving the chip')]),
-    ('Evidence',[('verification','Verification'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development')])]
+    ('Evidence',[('verification','Verification'),('inspection','View the traces'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development')])]
 def file(i):
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')
 ids={file(i):i for _,rows in tree for i,n in rows}
 ids[root/'docs/inspect.html']='trace'
 ids[root/'guide/lab.html.in']='interactive'
 ids[root/'guide/placement.html']='placement'
+ids[root/'guide/signals.html.in']='signals'
 src={}
 esc=html.escape
 slug=lambda s:re.sub('[^a-z0-9 -]+','',s.lower()).replace(' ','-')
@@ -27,6 +30,8 @@ def link(t):
     name,_,sub=url.partition('#')
     p=(page.parent/name).resolve() if name else page
     assert p.is_relative_to(root) and p.is_file(),str(p)
+    if p==root/'Atlas.html' and sub:
+        return '<a href="#'+esc(sub)+'">'+inline(label)+'</a>'
     if t.startswith('!'):
         return '<span class="figure"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
@@ -87,7 +92,7 @@ def render(text,i):
 nav=''.join('<b>'+title+'</b>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in rows) for title,rows in tree)
 arts=[]
 for page,i in ids.items():
-    if i=='interactive':
+    if i in ('signals','interactive'):
         body=page.read_text()
     elif i=='placement':
         body='<iframe id="placed" title="Placed cells and routed nets" srcdoc="'+esc(page.read_text())+'"></iframe>'
@@ -114,6 +119,10 @@ class Links(HTMLParser):
         if 'id' in d:self.ids.append(d['id'])
         if d.get('href','').startswith('#'):self.anchors.add(d['href'][1:])
 s=s.replace('LAB_SCRIPT',(here/'lab.js').read_text().replace('ACTUAL_CUTS',architecture()))
+recordings=capture()
+if timing_figure(json.loads(recordings))!=(root/'docs/simultaneous.svg').read_text():
+    raise ValueError('rebuild docs/simultaneous.svg with guide/figure.py')
+s=s.replace('SIGNAL_SCRIPT',(here/'signals.js').read_text().replace('PIN_RUNS',recordings))
 q=Links();q.feed(s);q.close()
 assert len(set(q.ids))==len(q.ids)
 assert not q.anchors-set(q.ids),q.anchors-set(q.ids)
