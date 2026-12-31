@@ -1,3 +1,5 @@
+# Modified by Atlas contributors (2026) from Tiny Tapeout's SRAM example.
+# Check seven placements and split 27 VPWR stripes into 90 segments. See NOTICE.
 # Source: https://github.com/kdp1965/ihp-um-janestreet-prism (Apache-2.0, (c) Ken Pettit)
 #
 # Extend the tile's vertical power stripes across every hard macro, and

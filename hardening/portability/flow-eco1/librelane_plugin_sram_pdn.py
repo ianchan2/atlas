@@ -1,3 +1,5 @@
+# Modified by Atlas contributors (2026) from Tiny Tapeout's SRAM example.
+# Recheck both supply rails after extension and retain readings. See NOTICE.
 """
 LibreLane plugin: extend the tile's Metal4 power stripes over the IHP SRAM
 macro (see odb_stripes.py for what the step does and why).

@@ -10,6 +10,9 @@ import sys
 
 ROOT=Path(__file__).resolve().parent
 PACKET=ROOT.parent/'portability'/'flow-eco1'
+sys.path.insert(0,str(PACKET.parent))
+from packet import payload as packet_payload
+
 EXPECTED='3111cc303b71aa89d9ae943c0b8b0f9bbfb0093fd4bcf8275f46d8b106e5c131'
 PACKET_ID='13c73eb9ed6426485c56e2d963bd262cba21eb1f9cb1a762fa91daa20c27448d'
 PDK='ihp-sg13cmos5l'
@@ -64,7 +67,7 @@ def bind(packet):
     lock=packet/'lock.json'
     require(sha(lock)==PACKET_ID,'packet identity')
     plan=read(lock)
-    verify(packet,plan['packet'])
+    for name,h in plan['packet'].items():packet_payload(packet,name,h)
     return read(desc),plan
 
 def pdk_files(root,plan):

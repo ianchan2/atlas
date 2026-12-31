@@ -6,6 +6,9 @@ import json
 import sys
 
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+from packet import payload
+
 if not __debug__:
     sys.exit('Do not disable Python assertions')
 
@@ -29,12 +32,12 @@ def declaration(model):
     return start+b'endmodule\n`endcelldefine\n'
 
 def stage(lock,packet,review,pdk,support):
-    verify_files(packet,lock['packet'])
+    pinned={k:payload(packet,k,v) for k,v in lock['packet'].items()}
     verify_files(pdk,lock['pdk_checks'])
     expected=lock['inputs']
     verify_files(review,{s:expected[s] for s in lock['sources']})
     inputs={k:(review/k).read_bytes() for k in lock['sources']}
-    inputs.update({k:(packet/k).read_bytes() for k in lock['packet'] if k in expected})
+    inputs.update({k:pinned[k] for k in lock['packet'] if k in expected})
     d=lock['tt_def']
     inputs[d]=(support/d.removeprefix('tt/')).read_bytes()
     for k,model in lock['headers'].items():

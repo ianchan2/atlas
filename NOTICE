@@ -23,3 +23,19 @@ Copyright 2020-2022 Efabless Corporation
 The design uses IHP SG13 CMOS5L technology. The layout includes the
 routed standard cells and memory macros. Tools, simulation libraries and
 the process kit are separate dependencies under their respective terms.
+
+Atlas contributors modified the following files from Tiny Tapeout's
+SG13CMOS5L SRAM example in 2026 (Apache License 2.0).
+https://github.com/TinyTapeout/ttihp-cmos5l-sram-example
+librelane_plugin_sram_pdn.py checks the extended grid and saves both rail
+measurements. odb_stripes.py checks the seven macro placements and divides
+27 VPWR stripes into 90 local segments. The example credits PRISM.
+Copyright 2026 Ken Pettit
+
+The embedded standard cells and both SRAM types use the sg13cmos5l_stdcell
+and sg13cmos5l_sram libraries from the IHP Open PDK, Apache License 2.0.
+https://github.com/IHP-GmbH/IHP-Open-PDK
+revision e73adb4045731ddec21634146d536380057f6a26
+Copyright 2023 IHP PDK Authors
+Copyright 2024 IHP PDK Authors
+Copyright 2025 IHP PDK Authors
