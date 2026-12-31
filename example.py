@@ -6,7 +6,7 @@ import sys
 from hashlib import sha256
 
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT/'breadth'))
+sys.path[:0]=[str(ROOT/'breadth'),str(ROOT)]
 from firmware import check,programs,source,asm
 from atlas_host import boot_stream
 
@@ -43,6 +43,8 @@ def main():
     p.add_argument('--out',type=Path,help='fresh output directory')
     a=p.parse_args()
     cards=list(programs()) + list(programs(sorted((ROOT/'examples/packets').glob('*.py'))))
+    from collection import FILES
+    cards.extend(programs(FILES))
     hits=[c for c in cards if a.name.casefold() in c['name'].casefold()]
     if not hits:p.error('no such example')
     if a.out:

@@ -62,7 +62,7 @@ function draw(){
 }
 function show(){
  trial=db[name][+pick.value];slider.max=trial.ticks-1;slider.value=0;zoom.value='0';
- get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   '+(trial.supplement?'Supplement':'Original')+' image '+trial.image+' at sample '+fmt(trial.offset);
+ get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   '+(trial.collection?'Set 3':trial.supplement?'Supplement':'Original')+' image '+trial.image+' at sample '+fmt(trial.offset);
  const bytes=s=>s.length?s.toUpperCase().match(/../g).join(' '):'empty';
  get('probe-fields').textContent='Queued '+bytes(trial.tx)+'    ·    Lane result '+bytes(trial.rx)+'    ·    Software decoder '+bytes(trial.decoded)+(trial.listener?'    ·    Lane B '+bytes(trial.listener):'');
  get('probe-note').textContent='UO shows a sampled output. UI appears when a scripted peer supplies an input. Byte fields are hexadecimal. The decoder reports the fields selected by this test.'+(trial.listener?' UI5 on B follows UO1 on A. The second program observes that signal and returns its own bytes.':'');
@@ -81,7 +81,15 @@ function guide(){
  function offer(title,run){
    let b=document.createElement('button');b.textContent=title;b.type='button';b.onclick=run;btn.append(b)
  }
- if(name==='USB low-speed IN token'&&k===7){
+ if(trial.collection){
+   const other=db[name].findIndex(t=>t.tx===trial.tx && t.decoded!==trial.decoded);
+   if(other>=0){
+    help.textContent='Keep the queued bytes fixed and compare the input, the output and the decoded fields.';
+    const can=name==='ISO CAN FD rate-switched base frame';
+    if(can)help.textContent='Trial 2 supplies ACK at 880. Without it, the lane starts an error flag at 912. Keep the same four queued bytes.';
+    offer('Compare trial '+(other+1),()=>{pick.value=other;show();if(can)focusOn(912,256)})
+   }
+ }else if(name==='USB low-speed IN token'&&k===7){
    help.textContent='After six ones, a zero changes the level on UO1. Follow the two inserted bits, then watch UO2 request the end marker. The software decoder reads address 3F and endpoint 0A.';
    for(const [text,t] of [['First zero',1334],['Last zero',1994],['End marker',2054]])offer(text,()=>focusOn(t,256))
  }else if(name==='1-Wire Search ROM pass'&&k<2){
@@ -115,6 +123,8 @@ function placeTours(anchor,items){
 const usb=['USB · inserted bits','USB low-speed IN token',7,1994,256];
 placeTours(document.querySelector('#catalogue p'),[['1-Wire · compare branches','1-Wire Search ROM pass',0,1704,256],usb,['Sony · decode on B','Sony SIRC',0,0,0]]);
 placeTours(document.querySelector('#usb pre'),[usb]);
+const set3=document.querySelector('#catalogue--set-3');
+if(set3)placeTours(set3,[['CAN FD · with and without ACK','ISO CAN FD rate-switched base frame',1,912,256],['Elan · choose a key','Elan complemented fields',0,0,0]]);
 const after=document.querySelector('#catalogue--after-layout');
 if(after)placeTours(after,[['JVS · change the request','JAMMA JVS switch poll',0,0,0]])
 svg.onclick=e=>{let r=svg.getBoundingClientRect();slider.value=Math.round(lo+(hi-lo)*(e.clientX-r.left-42)/(r.width-64));draw()};

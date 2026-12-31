@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="452" height="224" viewBox="0 0 452 224" role="img" aria-labelledby="t d">
+<title id="t">Lane F returns AD 36 during a live update to lane B</title>
+<desc id="d">Both I²C reads on SDA match, including the repeated START. In the live trial, the 512-byte echo overlaps both reply bytes and STOP. All wrapper outputs except host UO0 match on every tick.</desc>
+<rect width="452" height="224" fill="#f6f9f8"/>
+<style>text{font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#172f43}.head{font-weight:bold}.byte{font:bold 18px monospace}</style>
+<rect x="78" y="34" width="356" height="116" fill="white" stroke="#d5e3e0"/>
+<text x="14" y="56" class="head" text-anchor="start" style="fill:#65711f">F · SDA</text>
+<rect x="86.43" y="36" width="58.48" height="28" fill="#edf2f4"/>
+<text x="115.67" y="56" class="byte" text-anchor="middle" style="fill:#172f43">A4</text>
+<rect x="144.91" y="36" width="58.48" height="28" fill="#edf2f4"/>
+<text x="174.15" y="56" class="byte" text-anchor="middle" style="fill:#172f43">00</text>
+<rect x="213.19" y="36" width="58.48" height="28" fill="#edf2f4"/>
+<text x="242.43" y="56" class="byte" text-anchor="middle" style="fill:#172f43">A5</text>
+<rect x="271.67" y="36" width="58.48" height="28" fill="#65711f"/>
+<text x="300.91" y="56" class="byte" text-anchor="middle" style="fill:white">AD</text>
+<rect x="330.15" y="36" width="58.47" height="28" fill="#65711f"/>
+<text x="359.38" y="56" class="byte" text-anchor="middle" style="fill:white">36</text>
+<rect x="256.02" y="107" width="177.14" height="47" fill="#def0ec"/>
+<text x="83.19" y="23" class="" text-anchor="middle" style="fill:#172f43">START</text>
+<path d="M83.19 28V148" stroke="#e4c6a1" stroke-width="2"/>
+<text x="209.94" y="23" class="" text-anchor="middle" style="fill:#172f43">Repeated START</text>
+<path d="M209.94 28V148" stroke="#e4c6a1" stroke-width="2"/>
+<text x="395.18" y="23" class="" text-anchor="middle" style="fill:#172f43">STOP</text>
+<path d="M395.18 28V148" stroke="#e4c6a1" stroke-width="2"/>
+<text x="14" y="92" class="head" text-anchor="start" style="fill:#172f43">Quiet</text>
+<path d="M78.0 76H83.19V96H86.69V76H93.18V96H99.68V76H106.19V96H119.17V76H125.68V96H138.41V76H138.45V96H144.98V76H145.17V96H196.89V76H196.93V96H203.46V76H209.94V96H213.45V76H219.93V96H226.43V76H232.94V96H245.92V76H252.43V96H258.92V76H265.2V96H271.83V76H278.22V96H284.72V76H291.22V96H297.71V76H310.72V96H317.2V76H323.9V96H330.16V76H330.3V96H343.19V76H356.19V96H362.69V76H375.68V96H382.17V76H388.88V96H395.18V76H434.0" fill="none" stroke="#65711f" stroke-width="2"/>
+<circle cx="83.19" cy="86" r="3.2" fill="#ac4e26"/>
+<circle cx="209.94" cy="86" r="3.2" fill="#ac4e26"/>
+<circle cx="395.18" cy="86" r="3.2" fill="#ac4e26"/>
+<text x="14" y="134" class="head" text-anchor="start" style="fill:#172f43">Live</text>
+<path d="M78.0 118H83.19V138H86.69V118H93.18V138H99.68V118H106.19V138H119.17V118H125.68V138H138.41V118H138.45V138H144.98V118H145.17V138H196.89V118H196.93V138H203.46V118H209.94V138H213.45V118H219.93V138H226.43V118H232.94V138H245.92V118H252.43V138H258.92V118H265.2V138H271.83V118H278.22V138H284.72V118H291.22V138H297.71V118H310.72V138H317.2V118H323.9V138H330.16V118H330.3V138H343.19V118H356.19V138H362.69V118H375.68V138H382.17V118H388.88V138H395.18V118H434.0" fill="none" stroke="#65711f" stroke-width="2"/>
+<circle cx="83.19" cy="128" r="3.2" fill="#ac4e26"/>
+<circle cx="209.94" cy="128" r="3.2" fill="#ac4e26"/>
+<circle cx="395.18" cy="128" r="3.2" fill="#ac4e26"/>
+<text x="14" y="176" class="head" text-anchor="start" style="fill:#007466">Host</text>
+<rect x="78.11" y="154" width="177.91" height="32" fill="#def0ec"/>
+<text x="167.06" y="176" class="head" text-anchor="middle" style="fill:#005f54">Load B</text>
+<rect x="256.02" y="154" width="177.14" height="32" fill="#007466"/>
+<text x="344.59" y="176" class="head" text-anchor="middle" style="fill:white">512-byte echo</text>
+<text x="226" y="211" class="" text-anchor="middle" style="fill:#172f43">23 output bits match for 32,928 clocks at 60 MHz</text>
+</svg>

@@ -40,7 +40,8 @@ def link(t):
         return (f'<picture class="figure widths"><source media="(max-width:680px)" srcset="{narrow}">'
                 f'<img alt="{esc(label)}" src="{data(p.read_bytes())}"></picture>')
     if t.startswith('!'):
-        return '<span class="figure"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
+        figure_class='figure widths' if p.name=='live.svg' else 'figure'
+        return '<span class="'+figure_class+'"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
     else:
         assert p.stat().st_size<550000, p
@@ -123,7 +124,16 @@ if (root/'evidence/waves.json').exists():
     for trials in more.values():
         for trial in trials:
             trial['supplement']=True
-    blob=json.dumps({**waves,**more},separators=(',',':')).replace('<','\\u003c')
+    plots=root/'evidence/collection/waves.json'
+    third=json.loads(plots.read_bytes()) if plots.is_file() else {}
+    rows=[line.split('](',1)[0][3:] for line in (root/'docs/catalogue.md').read_text().splitlines()
+          if line.startswith('| [') and '**Set 3.**' in line]
+    assert len(rows)==len(third) and set(rows)==set(third), 'Set 3 plots and catalogue rows differ'
+    assert not (set(waves) | set(more)).intersection(third)
+    for trials in third.values():
+        for trial in trials:
+            trial['collection']=True
+    blob=json.dumps({**waves,**more,**third},separators=(',',':')).replace('<','\\u003c')
     panel=(here/'bench-panel.html.in').read_text().replace('TRACE_TABLE',blob).replace('CAPTURE_KIND','RTL OBSERVATIONS' if (root/'DRAFT').exists() else 'MATCHED PIN OBSERVATIONS')
     s=s.replace('</body></html>',panel+'</body></html>')
 from html.parser import HTMLParser

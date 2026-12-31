@@ -1,0 +1,17 @@
+{
+  "test": "collection",
+  "cards": [],
+  "stimulus": "6fe79623437c46013b1e7857e10299c3646b689922518c73a8f7ecc757b8bb96",
+  "design": "9faf555c4f645cfc74de72ffeb3eaf58dc43cf769765dda71fdb02451e2ee07a",
+  "capture": {
+    "rtl": "00a469787fd0fe27be555a7885f7b7e89c17a48db246efdb186a8e596e24d970",
+    "gate": "00a469787fd0fe27be555a7885f7b7e89c17a48db246efdb186a8e596e24d970"
+  },
+  "programs": {
+    "examples/collection/bus7.py": "a620b4215cdb04ce6125c8a436b44e4dee0c8dc09e039c01ff215306a0a7af32",
+    "examples/collection/coded7.py": "7ccffc0faba6e5b82bf2548400a2003a8ae79947aa1fde6a6ba862dfca824f6e",
+    "examples/collection/frames7.py": "52c4b7b1e55c49517625c2ba08f8651f9d219a01fa6fc9892e966d31f95cf10a",
+    "examples/collection/optical7.py": "141f453961127efbf1a72224bafb3dbc5b27911238722f2135928a4723308bfb",
+    "examples/collection/tones7.py": "c8664f3a4331285c4e45823ca3a4309f3f67bb2145738108f031b9133c50c66d"
+  }
+}

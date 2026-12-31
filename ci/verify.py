@@ -153,6 +153,8 @@ def main():
             run('test/phase.py')
             run('test/checksum.py')
             run('examples/extensions/fsk_rx/review.py')
+            run('collection.py', 'verify')
+            run('guide/live_figure.py', '--check')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'
             for entry in ('history', 'prediction_check'):

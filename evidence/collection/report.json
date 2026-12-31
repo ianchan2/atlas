@@ -1,0 +1,1157 @@
+{
+  "protocols": 39,
+  "jobs": 95,
+  "clocks": 7301036,
+  "images": [
+    {
+      "rate_MHz": 4,
+      "clocks": 209145,
+      "image": "70bc6839fa184b15301360aad8e7c28c828ca3075646e2ab371b58bcbdef3280",
+      "trace": "4d246c433e1b560fbd3c547b7759ea3823ebc846e85824f338811a31cb5e5837",
+      "trials": [
+        {
+          "name": "ECMA-70 FM sector identifier",
+          "lane": "A",
+          "start": 197683,
+          "stop": 201043,
+          "decoded": "01",
+          "tx": "01",
+          "negative": "rejected",
+          "receiver": "01"
+        },
+        {
+          "name": "ECMA-70 FM sector identifier",
+          "lane": "A",
+          "start": 201626,
+          "stop": 204986,
+          "decoded": "09",
+          "tx": "09",
+          "negative": "rejected",
+          "receiver": "09"
+        },
+        {
+          "name": "ECMA-70 FM sector identifier",
+          "lane": "A",
+          "start": 205569,
+          "stop": 208929,
+          "decoded": "10",
+          "tx": "10",
+          "negative": "rejected",
+          "receiver": "10"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 2,
+      "clocks": 222822,
+      "image": "9bdfcf940992517c7ccc9ad729f9cac3f5dcde45be4e2496b197e443e32bd5c2",
+      "trace": "eb565973bd88bfa2722516f57894d7a552a287525fd589299a45a843eb380e20",
+      "trials": [
+        {
+          "name": "V.110 synchronous rate adaptation",
+          "lane": "A",
+          "start": 198643,
+          "stop": 208893,
+          "decoded": "414243444546",
+          "tx": "414243444546",
+          "negative": "rejected",
+          "receiver": "414243444546"
+        },
+        {
+          "name": "V.110 synchronous rate adaptation",
+          "lane": "A",
+          "start": 211396,
+          "stop": 221646,
+          "decoded": "80ff01aa5500",
+          "tx": "80ff01aa5500",
+          "negative": "rejected",
+          "receiver": "80ff01aa5500"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 10,
+      "clocks": 209724,
+      "image": "4d55e34f27de0641f5eb602cafc9b2cab64f905e3e2997114403fbf99c7dd710",
+      "trace": "309b6d9fb3a01d209567690f1f180c3c733f7cad98c41173b20fb1a3c22cbc69",
+      "trials": [
+        {
+          "name": "CRSF battery sensor",
+          "lane": "A",
+          "start": 199027,
+          "stop": 201960,
+          "decoded": "009400210001f457",
+          "tx": "009400210001f457",
+          "negative": "rejected",
+          "receiver": "009400210001f457"
+        },
+        {
+          "name": "CRSF battery sensor",
+          "lane": "A",
+          "start": 205231,
+          "stop": 208164,
+          "decoded": "00760052000a1510",
+          "tx": "00760052000a1510",
+          "negative": "rejected",
+          "receiver": "00760052000a1510"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 13,
+      "clocks": 218258,
+      "image": "374c1a3abbb2e77b55ec8c571f478ee6e208d1b4fd7cf2168206b2bd20c00183",
+      "trace": "be479561bf92944dd8c8db3c687d19667eb83c5c9d9b25889df7402c9aaed58e",
+      "trials": [
+        {
+          "name": "GSM synchronization burst",
+          "lane": "A",
+          "start": 199027,
+          "stop": 206227,
+          "decoded": "00010400",
+          "tx": "34f0034f0e4461fc",
+          "negative": "rejected",
+          "receiver": "34f0034f0e4461fc"
+        },
+        {
+          "name": "GSM synchronization burst",
+          "lane": "A",
+          "start": 209498,
+          "stop": 216698,
+          "decoded": "80370400",
+          "tx": "e97acf4f0d3c0e73",
+          "negative": "rejected",
+          "receiver": "e97acf4f0d3c0e73"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 24,
+      "clocks": 208190,
+      "image": "ef77fa2e64a9c1f68f6e1ba8634a31bd54841b671e53c00a4cd36d123b448047",
+      "trace": "fa80e91e62e3e43fe21e2f864dcb36d6610a3aa86300525ad112b6f237f5748e",
+      "trials": [
+        {
+          "name": "Bluetooth HCI three-wire UART",
+          "lane": "A",
+          "start": 197875,
+          "stop": 202345,
+          "decoded": "c001",
+          "tx": "c001",
+          "negative": "rejected",
+          "receiver": "c001"
+        },
+        {
+          "name": "Bluetooth HCI three-wire UART",
+          "lane": "A",
+          "start": 203312,
+          "stop": 207782,
+          "decoded": "db12",
+          "tx": "db12",
+          "negative": "rejected",
+          "receiver": "db12"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 222866,
+      "image": "350388fc863b256293ebbe97f65be9ec880c5df5bad5173d90f1ae433c7b3e48",
+      "trace": "38c14a44dfd20d8f0ad6d789489a18721271e5d39add3a075291c67d987cda00",
+      "trials": [
+        {
+          "name": "CanalSat initial key",
+          "lane": "A",
+          "start": 197779,
+          "stop": 209779,
+          "decoded": "15",
+          "tx": "156a",
+          "negative": "rejected",
+          "receiver": "15"
+        },
+        {
+          "name": "CanalSat initial key",
+          "lane": "A",
+          "start": 210554,
+          "stop": 222554,
+          "decoded": "6a",
+          "tx": "156a",
+          "negative": "rejected",
+          "receiver": "6a"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 296866,
+      "image": "284278d8dcd6ea7b5ee206ba1cbf488a45fec9a10b32116f389f51c60373459d",
+      "trace": "0b216380f093bbcedb5b30d38fa6ccb052ca16f18bc76b36b41c6b0d4cb26b7b",
+      "trials": [
+        {
+          "name": "Blaupunkt two-word key",
+          "lane": "A",
+          "start": 197779,
+          "stop": 246779,
+          "decoded": "22",
+          "tx": "224e",
+          "negative": "rejected",
+          "receiver": "22"
+        },
+        {
+          "name": "Blaupunkt two-word key",
+          "lane": "A",
+          "start": 247554,
+          "stop": 296554,
+          "decoded": "4e",
+          "tx": "224e",
+          "negative": "rejected",
+          "receiver": "4e"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 299066,
+      "image": "fe17e8b28b23bb993fac933c596521ea1b97a2a84ad0236a3a7dab294d10ae96",
+      "trace": "da3b5297d34292b235d5ee483a65589592bfe475454e7d105d6994d65e212891",
+      "trials": [
+        {
+          "name": "Elan complemented fields",
+          "lane": "A",
+          "start": 197779,
+          "stop": 247879,
+          "decoded": "4d",
+          "tx": "4d96",
+          "negative": "rejected",
+          "receiver": "4d"
+        },
+        {
+          "name": "Elan complemented fields",
+          "lane": "A",
+          "start": 248654,
+          "stop": 298754,
+          "decoded": "96",
+          "tx": "4d96",
+          "negative": "rejected",
+          "receiver": "96"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 204166,
+      "image": "99e4d69d86bde471b65f3e662f3793adc04b22e29eac105412e70868ed01dcb3",
+      "trace": "8d9a7f20b100c8ed8ae2ea225794240a4e5e2d0b7733a430a63022d0f23227b3",
+      "trials": [
+        {
+          "name": "Barco unmodulated key",
+          "lane": "A",
+          "start": 197779,
+          "stop": 200429,
+          "decoded": "32",
+          "tx": "320d",
+          "negative": "rejected",
+          "receiver": "32"
+        },
+        {
+          "name": "Barco unmodulated key",
+          "lane": "A",
+          "start": 201204,
+          "stop": 203854,
+          "decoded": "0d",
+          "tx": "320d",
+          "negative": "rejected",
+          "receiver": "0d"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 325066,
+      "image": "663c41ec745a28b9f6103e1f7b0aac9626eb9345193ed0e1e8377694816fde2f",
+      "trace": "fd78d5560b80ecc423e55498a7bb72729f690dc8e450fb0554f2f0853006833e",
+      "trials": [
+        {
+          "name": "Proton address separator",
+          "lane": "A",
+          "start": 197779,
+          "stop": 260879,
+          "decoded": "6a",
+          "tx": "6a95",
+          "negative": "rejected",
+          "receiver": "6a"
+        },
+        {
+          "name": "Proton address separator",
+          "lane": "A",
+          "start": 261654,
+          "stop": 324754,
+          "decoded": "95",
+          "tx": "6a95",
+          "negative": "rejected",
+          "receiver": "95"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 244866,
+      "image": "74d3bb2a7ec9d17eb16986967de33a84383be4b4ddda470fdb13bd62627cf34d",
+      "trace": "36a4468bf2163d02709c65209c62bc8dc541fd894aba1f95cfa9de63df1d0537",
+      "trials": [
+        {
+          "name": "Viewstar five-bit key",
+          "lane": "A",
+          "start": 197779,
+          "stop": 220779,
+          "decoded": "0d",
+          "tx": "0d13",
+          "negative": "rejected",
+          "receiver": "0d"
+        },
+        {
+          "name": "Viewstar five-bit key",
+          "lane": "A",
+          "start": 221554,
+          "stop": 244554,
+          "decoded": "13",
+          "tx": "0d13",
+          "negative": "rejected",
+          "receiver": "13"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 318866,
+      "image": "cf0c557c7042801215ba82df5786a7d6b578bc4055bdd97d9399f69cdbda27b9",
+      "trace": "2ac7179ff4641e02d7c0419fdc6fbe1422f67f84e505069c734918e2bda3ee83",
+      "trials": [
+        {
+          "name": "Toshiba F12 paired key",
+          "lane": "A",
+          "start": 197779,
+          "stop": 257779,
+          "decoded": "01",
+          "tx": "0120",
+          "negative": "rejected",
+          "receiver": "01"
+        },
+        {
+          "name": "Toshiba F12 paired key",
+          "lane": "A",
+          "start": 258554,
+          "stop": 318554,
+          "decoded": "20",
+          "tx": "0120",
+          "negative": "rejected",
+          "receiver": "20"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 326866,
+      "image": "89e56f06e1032f9690c41739c0c2639e08ff2ab60f13248189cbc0e18881b931",
+      "trace": "b34f3d33124934f8943054f3d49b9df4a36040b44efe35b01f4ac803ba874f2a",
+      "trials": [
+        {
+          "name": "G.I.RG address frame",
+          "lane": "A",
+          "start": 197779,
+          "stop": 261779,
+          "decoded": "36",
+          "tx": "3609",
+          "negative": "rejected",
+          "receiver": "36"
+        },
+        {
+          "name": "G.I.RG address frame",
+          "lane": "A",
+          "start": 262554,
+          "stop": 326554,
+          "decoded": "09",
+          "tx": "3609",
+          "negative": "rejected",
+          "receiver": "09"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 326866,
+      "image": "4d65d0d162c4adfa10f1316429f262c8661883aed434923ee79ff9bb4d333332",
+      "trace": "e5edd660d68786e833983dd1383950bbb462f080af3ed035c71613a72a686ba9",
+      "trials": [
+        {
+          "name": "Thomson toggle frame",
+          "lane": "A",
+          "start": 197779,
+          "stop": 261779,
+          "decoded": "1a",
+          "tx": "1a2d",
+          "negative": "rejected",
+          "receiver": "1a"
+        },
+        {
+          "name": "Thomson toggle frame",
+          "lane": "A",
+          "start": 262554,
+          "stop": 326554,
+          "decoded": "2d",
+          "tx": "1a2d",
+          "negative": "rejected",
+          "receiver": "2d"
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 384430,
+      "image": "6b7477b578b3f6bc0b261089a3791738cfdae24813f556c17972f6b0aa57e066",
+      "trace": "24db78c8770525ad3c74b669fcac78833558a442ae8b4b69ce02412a3822a039",
+      "trials": [
+        {
+          "name": "Bell 103 originate character",
+          "lane": "A",
+          "start": 197395,
+          "stop": 230743,
+          "decoded": "4b",
+          "tx": "4b",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "Bell 103 originate character",
+          "lane": "A",
+          "start": 231038,
+          "stop": 264386,
+          "decoded": "4d",
+          "tx": "4d",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "IRIG-G time-of-year word",
+          "lane": "B",
+          "start": 265353,
+          "stop": 275373,
+          "decoded": "0300ad15122a50",
+          "tx": "42182173010803",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "IRIG-G time-of-year word",
+          "lane": "B",
+          "start": 276820,
+          "stop": 286840,
+          "decoded": "18016e173b3a1d",
+          "tx": "58592366039224",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "RadioHead RH_ASK datagram",
+          "lane": "C",
+          "start": 288479,
+          "stop": 327495,
+          "decoded": "4869",
+          "tx": "ff20000048699326",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "RadioHead RH_ASK datagram",
+          "lane": "C",
+          "start": 329134,
+          "stop": 368150,
+          "decoded": "e30c",
+          "tx": "ff200000e30c6f59",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AVC-LAN IEBus write",
+          "lane": "D",
+          "start": 369213,
+          "stop": 371663,
+          "decoded": "5a",
+          "tx": "5a",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AVC-LAN IEBus write",
+          "lane": "D",
+          "start": 371958,
+          "stop": 374408,
+          "decoded": "07",
+          "tx": "07",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AVC-LAN IEBus write",
+          "lane": "D",
+          "start": 374703,
+          "stop": 377153,
+          "decoded": "",
+          "tx": "07",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AVC-LAN IEBus write",
+          "lane": "D",
+          "start": 377448,
+          "stop": 379898,
+          "decoded": "",
+          "tx": "5a",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "XpressNet poll and acknowledgement",
+          "lane": "D",
+          "start": 380289,
+          "stop": 381073,
+          "decoded": "212100",
+          "tx": "21",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "XpressNet poll and acknowledgement",
+          "lane": "D",
+          "start": 381368,
+          "stop": 382152,
+          "decoded": "212405",
+          "tx": "24",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "XpressNet poll and acknowledgement",
+          "lane": "D",
+          "start": 382447,
+          "stop": 383231,
+          "decoded": "2020",
+          "tx": "24",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "XpressNet poll and acknowledgement",
+          "lane": "D",
+          "start": 383526,
+          "stop": 384310,
+          "decoded": "",
+          "tx": "24",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 597735,
+      "image": "bfcb06d5dfc07e17994e4b01d989f91d48e3e7fdccb72e6e224f81ca10d6ed5f",
+      "trace": "6839e947dd97df08398dfc844657e7a6209fd69dcf064378efae40e1ef25f880",
+      "trials": [
+        {
+          "name": "SGPIO four-drive exchange",
+          "lane": "A",
+          "start": 197491,
+          "stop": 197991,
+          "decoded": "00010204",
+          "tx": "0540",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SGPIO four-drive exchange",
+          "lane": "A",
+          "start": 198478,
+          "stop": 198978,
+          "decoded": "07030601",
+          "tx": "ef10",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SGPIO four-drive exchange",
+          "lane": "A",
+          "start": 199465,
+          "stop": 199965,
+          "decoded": "07030601",
+          "tx": "ef10",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SAE J1708 MID arbitration",
+          "lane": "B",
+          "start": 200452,
+          "stop": 207252,
+          "decoded": "81611e",
+          "tx": "61",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SAE J1708 MID arbitration",
+          "lane": "B",
+          "start": 207547,
+          "stop": 214347,
+          "decoded": "81f08f",
+          "tx": "f0",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SAE J1708 MID arbitration",
+          "lane": "B",
+          "start": 214642,
+          "stop": 221442,
+          "decoded": "81",
+          "tx": "f0",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PJDL padded PJON local packet",
+          "lane": "B",
+          "start": 221833,
+          "stop": 224633,
+          "decoded": "40",
+          "tx": "40",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PJDL padded PJON local packet",
+          "lane": "B",
+          "start": 224928,
+          "stop": 227728,
+          "decoded": "83",
+          "tx": "83",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "eBUS escaped broadcast",
+          "lane": "C",
+          "start": 228119,
+          "stop": 271619,
+          "decoded": "42",
+          "tx": "42",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "eBUS escaped broadcast",
+          "lane": "C",
+          "start": 271914,
+          "stop": 315414,
+          "decoded": "a9",
+          "tx": "a9",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "eBUS escaped broadcast",
+          "lane": "C",
+          "start": 315709,
+          "stop": 359209,
+          "decoded": "aa",
+          "tx": "aa",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "eBUS escaped broadcast",
+          "lane": "C",
+          "start": 359504,
+          "stop": 403004,
+          "decoded": "64",
+          "tx": "64",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "eBUS escaped broadcast",
+          "lane": "C",
+          "start": 403299,
+          "stop": 446799,
+          "decoded": "67",
+          "tx": "67",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PT2262 trinary RF frame",
+          "lane": "C",
+          "start": 447190,
+          "stop": 488168,
+          "decoded": "05",
+          "tx": "05",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PT2262 trinary RF frame",
+          "lane": "C",
+          "start": 488463,
+          "stop": 529441,
+          "decoded": "0a",
+          "tx": "0a",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "EM4100 Manchester 64",
+          "lane": "D",
+          "start": 530312,
+          "stop": 563096,
+          "decoded": "a511221188",
+          "tx": "a5112211880f",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "EM4100 Manchester 64",
+          "lane": "D",
+          "start": 564351,
+          "stop": 597135,
+          "decoded": "5a0081fe7c",
+          "tx": "5a0081fe7c0c",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 1,
+      "clocks": 410558,
+      "image": "a9fb9ebc42bbe8822c74adf6111134501cd1ac272b16c22f0ca49b2fa91cffed",
+      "trace": "64f5967f2034667eb650736945aec724805fac30ebdbca0b48b53537fe6eecbd",
+      "trials": [
+        {
+          "name": "EnOcean ERP1 one-byte subtelegram",
+          "lane": "A",
+          "start": 197779,
+          "stop": 198675,
+          "decoded": "0801145298",
+          "tx": "0801145298",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "EnOcean ERP1 one-byte subtelegram",
+          "lane": "A",
+          "start": 199738,
+          "stop": 200634,
+          "decoded": "09015a302b",
+          "tx": "09015a302b",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PSK125 Varicode character",
+          "lane": "B",
+          "start": 201409,
+          "stop": 241445,
+          "decoded": "65",
+          "tx": "65",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PSK125 Varicode character",
+          "lane": "B",
+          "start": 241740,
+          "stop": 289776,
+          "decoded": "74",
+          "tx": "74",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PSK125 Varicode character",
+          "lane": "B",
+          "start": 290071,
+          "stop": 346107,
+          "decoded": "69",
+          "tx": "69",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "PSK125 Varicode character",
+          "lane": "B",
+          "start": 346402,
+          "stop": 410438,
+          "decoded": "72",
+          "tx": "72",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 2,
+      "clocks": 322658,
+      "image": "d82a1c8f573fb33bfd3887e7893bcd7cdeda93616f973c0c053bf143fba36c0b",
+      "trace": "a918e23293a8bd16d7fc3d3ad1b135964c34acd03fd4eb4a26f7c91043a11042",
+      "trials": [
+        {
+          "name": "FDX-B animal identification",
+          "lane": "A",
+          "start": 198067,
+          "stop": 259147,
+          "decoded": "8000f9c0075bcd15",
+          "tx": "15cd5b07c0f90080",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "FDX-B animal identification",
+          "lane": "A",
+          "start": 260786,
+          "stop": 321866,
+          "decoded": "8000f9fa1133cc85",
+          "tx": "85cc3311faf90080",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 3,
+      "clocks": 461633,
+      "image": "c32c148fbdb92d4612da8ac438b92f6f43b4a65880da9ee76b2841c33d9e88e1",
+      "trace": "16f7660c2efbdd474eda553dd64a963d49cba8ec75d9e678e2d24839adb45929",
+      "trials": [
+        {
+          "name": "AX.25 UI radio frame",
+          "lane": "A",
+          "start": 197971,
+          "stop": 256433,
+          "decoded": "417e42",
+          "tx": "f0817c09517c03",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AX.25 UI radio frame",
+          "lane": "A",
+          "start": 257880,
+          "stop": 316342,
+          "decoded": "ff7e00",
+          "tx": "f07dfb02d82204",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AX.25 UI radio frame",
+          "lane": "A",
+          "start": 317789,
+          "stop": 376251,
+          "decoded": "00ffff",
+          "tx": "f000dff725c606",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AIS UTC and date inquiry",
+          "lane": "B",
+          "start": 377890,
+          "stop": 418546,
+          "decoded": "0bebf2390bebfcfd",
+          "tx": "27da7ae79784df00",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "AIS UTC and date inquiry",
+          "lane": "B",
+          "start": 420185,
+          "stop": 460841,
+          "decoded": "0bebf2390bebfcff",
+          "tx": "27da7ae79f46e3c0",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 4,
+      "clocks": 263794,
+      "image": "4f3c48e6709185eee16a5fe49ee04bcc8eea78d346dc5d58ee035aed79a1041c",
+      "trace": "789595680f271cf640d37685ac5908f2737f68e6c2c9317e30db8e7c97249236",
+      "trials": [
+        {
+          "name": "DAB fast information block with UTC",
+          "lane": "A",
+          "start": 197875,
+          "stop": 229907,
+          "decoded": "00e29000021f0048",
+          "tx": "38a408027c48",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "DAB fast information block with UTC",
+          "lane": "A",
+          "start": 231162,
+          "stop": 263194,
+          "decoded": "00eb9613361203a8",
+          "tx": "3ae58cf64ba8",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 16,
+      "clocks": 244652,
+      "image": "0adf97004f740b64900edde3e2457d7e8e5f29f1f4b08bb2e70dcf874c479632",
+      "trace": "94f78abe3c83fc5c76ee3343ff3a793d8023dcea203345b8cd323404865bda7d",
+      "trials": [
+        {
+          "name": "EPC Gen2 FM0 inventory reply",
+          "lane": "A",
+          "start": 198067,
+          "stop": 211587,
+          "decoded": "350012340011223344556677",
+          "tx": "0011223344556677",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "EPC Gen2 FM0 inventory reply",
+          "lane": "A",
+          "start": 213226,
+          "stop": 226746,
+          "decoded": "350012347eff5500c004812a",
+          "tx": "7eff5500c004812a",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "ISO CAN FD rate-switched base frame",
+          "lane": "B",
+          "start": 228097,
+          "stop": 229597,
+          "decoded": "5500",
+          "tx": "55a16800",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "ISO CAN FD rate-switched base frame",
+          "lane": "B",
+          "start": 230468,
+          "stop": 231968,
+          "decoded": "f200",
+          "tx": "f2580780",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "ISO CAN FD rate-switched base frame",
+          "lane": "B",
+          "start": 232839,
+          "stop": 234339,
+          "decoded": "f201",
+          "tx": "f2580780",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "ISO CAN FD rate-switched base frame",
+          "lane": "B",
+          "start": 235210,
+          "stop": 236710,
+          "decoded": "fb00",
+          "tx": "fb473800",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "CCSDS TM virtual channel access frame",
+          "lane": "C",
+          "start": 238061,
+          "stop": 240141,
+          "decoded": "c40475e40002fe34",
+          "tx": "c40475e40002fe34",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "CCSDS TM virtual channel access frame",
+          "lane": "C",
+          "start": 241780,
+          "stop": 243860,
+          "decoded": "00ff8000013c4d62",
+          "tx": "00ff8000013c4d62",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 24,
+      "clocks": 283728,
+      "image": "7d58bd9ea254456dc07fd2379a7afc35a143cbf12e5127a881c9f13101c62df2",
+      "trace": "186e47db93cabe08cdeb09b143de39e2e0f61c6f6f9164fee396baa3d195c91b",
+      "trials": [
+        {
+          "name": "ARINC 708 weather radial",
+          "lane": "A",
+          "start": 198067,
+          "stop": 236627,
+          "decoded": "0001020304030201",
+          "tx": "0001020304030201",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "ARINC 708 weather radial",
+          "lane": "A",
+          "start": 238266,
+          "stop": 276826,
+          "decoded": "0300040002010002",
+          "tx": "0300040002010002",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "Mode S acquisition squitter",
+          "lane": "B",
+          "start": 278465,
+          "stop": 280025,
+          "decoded": "f12345",
+          "tx": "5df1234541ea43",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "Mode S acquisition squitter",
+          "lane": "B",
+          "start": 281472,
+          "stop": 283032,
+          "decoded": "f00fa5",
+          "tx": "5df00fa53f641b",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 48,
+      "clocks": 199737,
+      "image": "94ba9faefd5afe4273c062940bb3871c7bdddc6ce164dccf509bd6e23a497212",
+      "trace": "ff6e6bacd627ee21ce4212557460d336653fd2286b277078ffc5479845df2565",
+      "trials": [
+        {
+          "name": "SERIRQ 21-slot cycle",
+          "lane": "A",
+          "start": 197587,
+          "stop": 197747,
+          "decoded": "bfff1f00",
+          "tx": "bffff8",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SERIRQ 21-slot cycle",
+          "lane": "A",
+          "start": 198426,
+          "stop": 198586,
+          "decoded": "fb9f1501",
+          "tx": "fb9fa8",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "SERIRQ 21-slot cycle",
+          "lane": "A",
+          "start": 199265,
+          "stop": 199425,
+          "decoded": "fb9f1500",
+          "tx": "fb9fa8",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 55,
+      "clocks": 233998,
+      "image": "866abd19ddd89747281d7b86574d1683e7172f261c2179ebfdbd3c2fe8e96a4a",
+      "trace": "2020d16b9333318c557af997d38801b979b76732bf0d8b96d84773ad30e942ac",
+      "trials": [
+        {
+          "name": "IEEE 802.11b long-preamble ACK",
+          "lane": "A",
+          "start": 198067,
+          "stop": 214817,
+          "decoded": "02001a02a809",
+          "tx": "75fcf9bb93a92757",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "IEEE 802.11b long-preamble ACK",
+          "lane": "A",
+          "start": 216456,
+          "stop": 233206,
+          "decoded": "0200de009bd5",
+          "tx": "0944dfce214612de",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    },
+    {
+      "rate_MHz": 60,
+      "clocks": 264480,
+      "image": "c4ce47ee88ce081a7349955e55da5581ee4f8c32de634bee778624b58252437e",
+      "trace": "be0f7f45216ca9ac87436f305ddcbb26bb76e9f97a7a0e99d2ff9cc128f26db9",
+      "trials": [
+        {
+          "name": "IEEE 802.15.4 DSSS acknowledgment",
+          "lane": "A",
+          "start": 197875,
+          "stop": 219040,
+          "decoded": "03",
+          "tx": "030003020708",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "IEEE 802.15.4 DSSS acknowledgment",
+          "lane": "A",
+          "start": 220295,
+          "stop": 241460,
+          "decoded": "9a",
+          "tx": "0a090b060e08",
+          "negative": "rejected",
+          "receiver": null
+        },
+        {
+          "name": "IEEE 802.15.4 DSSS acknowledgment",
+          "lane": "A",
+          "start": 242715,
+          "stop": 263880,
+          "decoded": "ef",
+          "tx": "0f0e01040a0a",
+          "negative": "rejected",
+          "receiver": null
+        }
+      ]
+    }
+  ]
+}

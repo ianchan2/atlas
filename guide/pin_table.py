@@ -11,7 +11,7 @@ def transitions(line):
     return [line[0], *(t for t in range(1, len(line)) if line[t] != line[t - 1])]
 
 
-def reconstruct(directory, files):
+def reconstruct(directory, files, *, include_idle=False):
     cards = {card['name']: card for card in wires.programs(files)}
     report = json.loads((directory / 'report.json').read_bytes())
     plots = defaultdict(list)
@@ -38,7 +38,8 @@ def reconstruct(directory, files):
                 decoded = card['decode'](*args)
                 assert decoded == trial['expected'] and decoded.hex() == result['decoded']
                 wave = {f'UO{n}': transitions(signal) for n, signal in zip(pins, outputs)}
-                if trial.get('input'):
+                # Keep the same input visible when a comparison trial leaves it high.
+                if trial.get('input') or (include_idle and any(t.get('input') for t in card['trials'])):
                     pin = wires.IN[lane]
                     wave[f'UI{pin}'] = transitions([(x >> pin) & 1 for x in ui[lo:hi]])
                 plots[name].append(dict(

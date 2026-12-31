@@ -55,11 +55,12 @@ Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file 
 | 14 additional programs | 7,430,150 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
-| Total | **58,666,892** | One count per matched pair |
+| Set 3 | 7,301,036 | `simulate.py collection` |
+| Total | **65,967,928** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests. Of these clocks, 53,836,907 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 28 cases without running them.
+The offline workflow checks stored observations and file digests. Of these clocks, 61,137,943 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 28 cases without running them.
 
 ## A limit worth reproducing
 
@@ -77,9 +78,12 @@ python3 -IB simulate.py cold /tmp/atlas-cold --kit "$KIT"
 python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both
 python3 -IB simulate.py catalogue /tmp/atlas-token --kit "$KIT" --cards usb
 python3 -IB simulate.py packets /tmp/atlas-packets --kit "$KIT" --model both
+python3 -IB simulate.py collection /tmp/atlas-set3 --kit "$KIT" --model both
 python3 -IB simulate.py suite /tmp/atlas-deadline --kit "$KIT" --case deadline
 ```
 
-Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for all 246 original examples. The `packets` command covers the 26 later entries. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
+Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for all 246 original examples. The `packets` command covers the next 26 entries. The last 39 use `collection`. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
+
+For [Set 3](../examples/collection/README.md), `python3 -IB collection.py build /tmp/atlas-inputs` writes the assembly listings and complete stimulus without a PDK. The simulator builds the same stream internally. Supply `--lock /tmp/atlas-inputs/lock.json` to check the stimuli, assembly listings and programs before simulation. The [receipt](../evidence/collection/receipt.json) binds both captures to the source modules, design manifest and input bytes. `python3 -IB collection.py verify` replays the shared capture and checks the report, example counts and every plotted pin against the saved samples and applied inputs.
 
 [What ran in the catalogue](catalogue.md) · [Physical timing](physical.md) · [Development method](method.md)
