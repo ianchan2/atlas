@@ -1,0 +1,33 @@
+name: Verify Atlas
+'on':
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed commit (full SHA)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the exact revision and replay all saved captures
+        env:
+          REVIEWED: ${{ inputs.revision }}
+        run: |
+          test "$GITHUB_SHA" = "$REVIEWED"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 -IB ci/verify.py --replay
+      - name: Confirm the checkout stayed clean
+        if: always()
+        run: |
+          git diff --exit-code --quiet HEAD --
+          test -z "$(git status --porcelain --untracked-files=all)"

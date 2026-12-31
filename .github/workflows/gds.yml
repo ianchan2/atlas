@@ -1,0 +1,81 @@
+name: Check the routed Atlas layout
+'on':
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed commit (full SHA)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gds:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the reviewed files
+        env:
+          REVIEWED: ${{ inputs.revision }}
+        run: |
+          test "$GITHUB_SHA" = "$REVIEWED"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          python3 -IB ci/verify.py
+      - uses: TinyTapeout/tt-gds-action/custom_gds@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
+        with:
+          top_module: tt_um_ianchan2_proto
+          gds_path: physical/tt_um_ianchan2_proto.gds
+          lef_path: physical/tt_um_ianchan2_proto.lef
+          verilog_path: physical/gates.v
+          pdk: ihp-sg13cmos5l
+          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7
+
+  precheck:
+    runs-on: ubuntu-26.04
+    needs: gds
+    timeout-minutes: 60
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
+        with:
+          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7
+      - name: Compare the downloaded submission with the reviewed layout
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          root = Path('tt_submission')
+          expected = {
+              'gds': '0c846c6c7e1c615cec48285608973c3c997f51e3b4757b63fed1e2375043c713',
+              'lef': '2cb36125936d32b6618c673a2f3fa878ed7ed2cc8aceb956a571395014bf2c6c',
+              'v': '76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085',
+          }
+          assert json.loads((root / 'commit_id.json').read_bytes())['commit'] == os.environ['GITHUB_SHA']
+          assert json.loads((root / 'pdk.json').read_bytes())['PDK'] == 'ihp-sg13cmos5l'
+          for ext, digest in expected.items():
+              path = root / f'tt_um_ianchan2_proto.{ext}'
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, path
+              print(digest, path)
+          doc = ET.parse('tt/precheck/reports/results.xml')
+          cases = doc.findall('.//testcase')
+          expected_cases = {
+              'KLayout pin label overlapping drawing',
+              'KLayout SG13CMOS5L DRC',
+              'KLayout zero area',
+              'KLayout Checks',
+              'Pin check',
+              'Boundary check',
+              'Layer check',
+              'Cell name check',
+              'Analog pin check',
+              'Verilog syntax check',
+          }
+          assert len(cases) == 10 and {c.attrib['name'] for c in cases} == expected_cases
+          assert not any(doc.findall('.//' + name) for name in ('failure', 'error', 'skipped'))
+          print('All ten precheck cases passed on the frozen submission.')
+          PY
