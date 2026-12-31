@@ -43,7 +43,7 @@ module pin_tb;
             end else if(!$feof(f) || n>0) $fatal(1,"stimulus");
         end
         $fclose(fd);$fclose(f);
-        if (t!=366920) $fatal(1,"tick count");
+        if (t!=379000) $fatal(1,"tick count");
         $display("COMPLETE %0d",t);$finish;
     end
 endmodule

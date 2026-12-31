@@ -21,7 +21,7 @@ module proto_link #(
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'h6e64;
+    localparam [15:0] PROFILE = LANES == 5 ? 16'hfe05 : 16'h6ed2;
     localparam [15:0] GO_WORD = 16'h5ad0;
     localparam [8:0] LAST = LANES == 5 ? 9'd255 : 9'd383;
     localparam [2:0] LIMIT = LANES == 5 ? 3'd5 : 3'd6;
@@ -78,7 +78,7 @@ module proto_link #(
                            lane_valid && !shift[12] && shift[0] && !(^shift);
     // Previously reserved opcode. No ordinary A transaction while armed.
     assign arm_a = protected_close && shift == 18'h0054b && can_arm_a && !armed_a;
-    wire frame_ok = protected_close && !(armed_a && lane == 0) && shift[11:10] == 0;
+    wire frame_ok = protected_close && !(armed_a && lane < 2) && shift[11:10] == 0;
     assign cfg_value = {shift[10],shift[8:1]};
     assign cfg_write = protected_close && shift[14:13] == 0 && shift[11] && permissions[lane];
     assign commit = arm_a || cfg_write || (frame_ok && (shift[14] || shift[13]));

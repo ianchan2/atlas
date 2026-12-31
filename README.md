@@ -1,6 +1,6 @@
-# 6E64 · Let A respond to a peer without host polling
+# 6ED2 · Forward a register write from SPI to UART
 
-Arm the SPI target on A and commit its byte at normal completion. Five other services ran during the interval between a write and a read.
+Add the state port and one waiting byte. In the six-service test the serial host remained idle for 112,615 clocks.
 
 ## Recovered checkpoint
 

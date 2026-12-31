@@ -66,7 +66,8 @@ module tt_um_ianchan2_proto (
     // ARM is sticky until reset or deselection. Both queues must be empty.
     wire arm_a;
     reg armed_a;
-    wire can_arm_a = permit[0] && !status[0][10] && counts[23:20] == 1 &&
+    wire can_arm_a = permit[1] && !status[1][10] && counts[19:16] == 1 &&
+                     permit[0] && !status[0][10] && counts[23:20] == 1 &&
                      ui_prev[3] && ui_sync[3];
     always @(posedge clk) begin
         if (clear || !live) armed_a <= 0;
@@ -103,6 +104,14 @@ module tt_um_ianchan2_proto (
     wire [3:0] drive [0:5];
     wire [3:0] enable [0:5];
     wire park = clear || !live;
+    wire [15:0] a_issue;
+    wire [7:0] a_x, b_payload;
+    wire a_commit, b_active, b_launch, b_error;
+    state_port bridge (
+        .clk(clk), .clear(park || !armed_a), .word_a(inst[0]),
+        .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
+        .allow_b(ui_sync[5]), .fault_b(b_error), .issue_a(a_issue),
+        .launch_b(b_launch), .payload_b(b_payload));
     genvar i;
     generate for (i=0; i<6; i=i+1) begin : bank
         localparam [2:0] BANK_ID = i[2:0];
@@ -111,18 +120,21 @@ module tt_um_ianchan2_proto (
         wire [5:0] pc;
         wire [7:0] tx_head, result;
         wire host_start, busy, stage, done;
+        wire receive_b = i == 1 && armed_a;
         wire listen = i == 0 && armed_a;
         wire trigger = prev[i][0] && !pins[i][0];
-        wire start = listen ? (!park && !busy && trigger) : host_start;
+        wire start = receive_b ? b_launch : listen ? (!park && !busy && trigger) : host_start;
         wire abort_frame = listen && busy && pins[i][0];
         wire [7:0] working_x;
-        reg [7:0] saved_x;
-        // Only a clean HALT publishes X. An abort clears the engine only.
-        always @(posedge clk) begin
-            if (park || !listen) saved_x <= 0;
-            else if (done) saved_x <= working_x;
-        end
         wire [2:0] fault;
+        if (i == 0) begin : source
+            assign a_x = working_x;
+            assign a_commit = done;
+        end
+        if (i == 1) begin : sink
+            assign b_active = busy;
+            assign b_error = |fault;
+        end
 
         wire [5:0] next_row;
         wire request;
@@ -153,7 +165,7 @@ module tt_um_ianchan2_proto (
 
         proto_queue fifo (
             .permit(permit[i]),
-            .clk(clk), .clear(park || listen), .count(count),
+            .clk(clk), .clear(park || listen || receive_b), .count(count),
             .commit(commit && selected), .push(push && selected),
             .pop(pop && selected), .data(data), .snapshot(status[i]),
             .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
@@ -167,8 +179,8 @@ module tt_um_ianchan2_proto (
         ) engine (
             .cfg(cfg), .cfg_valid(cfg_valid),
             .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
-            .seed_x(listen ? saved_x : 8'h00), .working_x(working_x),
-            .tx_head(listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
+            .seed_x(8'h00), .working_x(working_x),
+            .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(i == 0 ? a_issue : inst[i]),
             .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
             .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)
