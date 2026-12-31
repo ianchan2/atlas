@@ -1,6 +1,6 @@
-# FF05 · Compare a fifth lane with full storage
+# FE05 · Reduce two of the five program banks
 
-Assign E to UIO1 and UO5. Test the wider link and the cost of five full banks.
+Retain 256 words total by reducing B and E to 32 words. The compact six-lane design was a parallel alternative.
 
 ## Recovered checkpoint
 
