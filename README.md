@@ -1,6 +1,6 @@
-# FE06 · Pack six program banks into 176 words
+# FE06 · Register the loader read row per bank
 
-Give A through F 32, 16, 64, 16, 16 and 32 words respectively. Keep the 49-word register read on C with room to spare.
+Separate loader address fanout from live instruction selection. The same source reached layout 45b after physical buffer changes.
 
 ## Recovered checkpoint
 

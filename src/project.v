@@ -106,15 +106,25 @@ module tt_um_ianchan2_proto (
         // Preserve the full six-bit PC. Reject aliasing after a branch,
         // return or fallthrough. The first out-of-range issue faults.
         localparam integer ROW_BITS = (i == 2) ? 6 : (i == 0 || i == 5) ? 5 : 4;
-        wire [5:0] fetch = pc | addr[5:0];
-        wire valid_pc = ROW_BITS == 6 || (ROW_BITS == 5 ? !fetch[5] : ~|fetch[5:4]);
+        wire valid_pc = ROW_BITS == 6 || (ROW_BITS == 5 ? !pc[5] : ~|pc[5:4]);
         wire valid_row = ROW_BITS == 6 || (ROW_BITS == 5 ? !addr[5] : ~|addr[5:4]);
         reg [15:0] words [0:(1 << ROW_BITS)-1];
         always @(posedge clk)
             if (we && !live && !clear && addr[8:6] == BANK_ID && valid_row)
                 words[addr[ROW_BITS-1:0]] <= wdata;
-        // Park holds PC at zero in LOAD and VERIFY. Live masks addr to zero.
-        assign inst[i] = valid_pc ? words[fetch[ROW_BITS-1:0]] : 16'hffff;
+
+        // VERIFY consumes data on a sampled STB rise. The preceding low
+        // captures the current row here. LOAD still writes directly above.
+        // GO and PENDING have a masked header address before live rises.
+        reg [ROW_BITS-1:0] loader_row;
+        always @(posedge clk) begin
+            if (clear || live || addr[8:6] != BANK_ID || !valid_row)
+                loader_row <= {ROW_BITS{1'b0}};
+            else
+                loader_row <= addr[ROW_BITS-1:0];
+        end
+        wire [ROW_BITS-1:0] fetch = pc[ROW_BITS-1:0] | loader_row;
+        assign inst[i] = valid_pc ? words[fetch] : 16'hffff;
 
         reg [8:0] cfg;
         reg cfg_valid;
