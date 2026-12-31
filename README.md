@@ -1,6 +1,6 @@
-# 6ED5 · Shorten the register and boot comparison paths
+# 6AD6 R1 · Expand each lane to 256 words and add byte routes
 
-Simplify register decoding, hold local snapshots and defer the boot comparison by a clock. The later 85 MHz timing repair used six physical buffers and left this RTL unchanged.
+Four entry pages, routed queue transfers, codec operations and triggered trace. First physical attempt encountered routing congestion.
 
 ## Recovered checkpoint
 

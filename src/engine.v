@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One lane, one pre-reserved job. The queue owns admission and publication.
-// Next-row address is captured on issue. Input synchronizers and their
+// SRAM outputs are registered before decode. Input synchronizers and their
 // history belong to the top level and keep running between jobs.
 `default_nettype none
 module proto_engine #(
@@ -13,10 +13,12 @@ module proto_engine #(
     output wire [7:0]  working_x,
     input  wire [8:0]  cfg,
     input  wire        cfg_valid,
-    output reg  [5:0]  pc,
-    output wire [5:0]  next_row,
+    input  wire [7:0]  entry_pc,
+    output reg  [7:0]  pc,
+    output wire [7:0]  next_row,
     output wire        read_next,
     input  wire [15:0] instruction,
+    output reg  [15:0] issue_word,
     input  wire        port_live,
     input  wire [7:0]  slot_value,
     input  wire [6:0]  pins, prev_pins,
@@ -33,25 +35,25 @@ module proto_engine #(
     localparam [7:0] READABLE = {1'b0,U_MASK,IN_MASK};
     localparam [6:0] WRITABLE = {U_MASK,OUT_MASK};
 
-    wire [3:0] op = instruction[15:12];
-    wire [3:0] sub = instruction[11:8];
-    wire [2:0] pin = instruction[11:9];
-    wire       flag = instruction[8];
-    wire [7:0] imm = instruction[7:0];
-    wire [5:0] target = instruction[5:0];
-    wire [2:0] source = instruction[7:5];
-    wire load_slot = port_live && (instruction[15:2] == 14'h3140 || instruction == 16'hc530);
-    wire terminal = port_live && (instruction[15:2] == 14'h3144 ||
-                    instruction[15:2] == 14'h3148 || instruction == 16'hc531);
+    wire [3:0] op = issue_word[15:12];
+    wire [3:0] sub = issue_word[11:8];
+    wire [2:0] pin = issue_word[11:9];
+    wire       flag = issue_word[8];
+    wire [7:0] imm = issue_word[7:0];
+    wire [7:0] target = imm;
+    wire [2:0] source = issue_word[7:5];
+    wire load_slot = port_live && (issue_word[15:2] == 14'h3140 || issue_word == 16'hc530);
+    wire terminal = port_live && (issue_word[15:2] == 14'h3144 ||
+                    issue_word[15:2] == 14'h3148 || issue_word == 16'hc531);
     wire core_legal;
     wire legal = core_legal || load_slot || terminal;
-    word_legal check_word (.word(instruction), .legal(core_legal));
+    word_legal check_word (.word(issue_word), .legal(core_legal));
 
     reg [7:0] payload, tx, rx, x;
     reg [3:0] bytes_left;
     wire last = bytes_left == 1;
-    wire next_byte = instruction == 16'hc001;
-    wire dlyreg = instruction == 16'hc0d0;
+    wire next_byte = issue_word == 16'hc001;
+    wire dlyreg = issue_word == 16'hc0d0;
     assign result = rx;
     assign working_x = x;
 
@@ -61,19 +63,20 @@ module proto_engine #(
     reg [15:0] age;
     reg [13:0] timer;
     reg polling;
-    wire issue = polling || timer == 0;
+    reg valid;
+    wire issue = valid && (polling || timer == 0);
     wire [7:0] levels = {1'b0,pins};
     wire [7:0] history = {1'b0,prev_pins};
     wire matched = levels[pin] == flag;
-    wire stale_edge = op == CAP && instruction[4] && history[pin] == levels[pin];
+    wire stale_edge = op == CAP && issue_word[4] && history[pin] == levels[pin];
     wire wait_more = (op == WAIT_PIN || op == CAP) && (!matched || stale_edge);
     reg [13:0] hold_ticks;
     always @* begin
         case (op)
             PIN, SEND, TAKE, TEST: hold_ticks = {6'b0,imm};
-            DELAY: hold_ticks = {2'b0,instruction[11:0]};
+            DELAY: hold_ticks = {2'b0,issue_word[11:0]};
             REG_OP: hold_ticks = dlyreg ? {5'b0,cfg} : 14'b0;
-            MASK:  hold_ticks = {11'b0,instruction[2:0]};
+            MASK:  hold_ticks = {11'b0,issue_word[2:0]};
             default: hold_ticks = 0;
         endcase
     end
@@ -82,22 +85,22 @@ module proto_engine #(
     // In open drain a logical one releases the line. In push-pull, the first
     // driven bit must match the preset, so enabling cannot also change data.
     reg [3:0] od, pp;
-    wire [1:0] mode = instruction[8:7]; // Z, OD, PP0, PP1
+    wire [1:0] mode = issue_word[8:7]; // Z, OD, PP0, PP1
     wire [6:0] one_pin = 7'b1 << pin;
     wire [3:0] mode_bit = one_pin[6:3];
     wire send_bit = flag ? tx[0] : tx[7];
     wire [6:0] write_mask = op != MASK ? one_pin :
-                            instruction[11] ? {instruction[10:7],3'b0} :
-                                              {3'b0,instruction[10:7]};
+                            issue_word[11] ? {issue_word[10:7],3'b0} :
+                                              {3'b0,issue_word[10:7]};
     wire [6:0] write_bits = op != MASK ? {7{op == SEND ? send_bit : flag}} :
-                            instruction[11] ? {instruction[6:3],3'b0} :
-                                              {3'b0,instruction[6:3]};
+                            issue_word[11] ? {issue_word[6:3],3'b0} :
+                                              {3'b0,issue_word[6:3]};
     wire [3:0] u_write = write_mask[6:3];
     wire [3:0] u_bits = write_bits[6:3];
     wire [3:0] safe_u = od | (pp & (u_oe | ~(u_data ^ u_bits)));
 
     reg called, looping, overflow;
-    reg [5:0] return_pc, loop_begin, loop_end;
+    reg [7:0] return_pc, loop_begin, loop_end;
     reg [3:0] repeats;
     reg branch_taken;
     always @* begin
@@ -124,7 +127,7 @@ module proto_engine #(
             MODE: invalid = |(mode_bit & ~U_MASK) ||
                             (mode != 0 && |(mode_bit & u_oe));
             LOOP: invalid = target >= pc || (looping && loop_end != pc);
-            CALL: invalid = called || pc == 63;
+            CALL: invalid = called || pc == 255;
             RET: invalid = !called;
             REG_OP: invalid = (next_byte && last) || (dlyreg && !cfg_valid) || (terminal && !last);
             default: invalid = 0;
@@ -149,14 +152,47 @@ module proto_engine #(
     wire launch = !busy && start;
     wire again = op == LOOP && (!looping || repeats != 0);
     wire jump = again || op == CALL || (op == BRANCH && branch_taken);
-    assign next_row = launch ? 0 : op == RET ? return_pc :
-                      jump ? target : pc + 6'd1;
-    assign read_next = launch || (execute && !stop);
+    // At launch SRAM reads the entry word. One cycle later issue_word
+    // captures it and SRAM reads its successor. Sequential issue consumes
+    // that successor every tick. A redirect kills the speculative word,
+    // reads the target immediately, and inserts one refill cycle.
+    wire redirect = valid && (jump || op == RET);
+    wire advance = busy && !stop && (!valid || execute);
+    wire [8:0] sequential = {1'b0,pc} + (valid ? 9'd2 : 9'd1);
+    assign next_row = launch ? entry_pc : redirect ?
+                      (op == RET ? return_pc : target) : sequential[7:0];
+    assign read_next = !clear && (launch || (advance && (redirect || !sequential[8])));
+
+    // A held instruction has one outstanding successor. Save it exactly
+    // once. DOUT need not remain valid when the SRAM has not been read.
+    reg pending;
+    reg [15:0] saved;
+    always @(posedge clk) begin
+        pending <= read_next;
+        if (clear || launch || stop) begin
+            valid <= 0;
+            issue_word <= 0;
+        end else if (advance) begin
+            valid <= !redirect;
+            if (redirect || (valid && pc == 8'hff)) issue_word <= 0;
+            else issue_word <= pending ? instruction : saved;
+        end else if (pending) saved <= instruction;
+    end
+
+    wire [7:0] crc_byte;
+    wire [1:0] symbols;
+    wire pair;
+    proto_codec codec (
+        .clk(clk), .clear(clear || launch),
+        .step(execute && issue_word[15:8] == 8'hc6),
+        .cmd(imm[5:0]), .x(x), .crc_byte(crc_byte),
+        .symbols(symbols), .pair(pair)
+    );
 
     always @(posedge clk) begin
         if (clear || launch) begin
             busy <= !clear;
-            pc <= 0;
+            pc <= clear ? 8'b0 : entry_pc;
             overflow <= 0;
             age <= 0;
             timer <= 0;
@@ -177,7 +213,7 @@ module proto_engine #(
         end else if (busy) begin
             age <= age + 1'b1;
             if (!issue) begin
-                timer <= timer - 1'b1;
+                if (valid) timer <= timer - 1'b1;
             end else if (wait_more) begin
                 polling <= 1;
                 timer <= polling ? timer - 1'b1 :
@@ -185,7 +221,7 @@ module proto_engine #(
             end else begin
                 polling <= 0;
                 timer <= hold_ticks;
-                // Falling through word 63 faults on the next issue, after
+                // Falling through word 255 faults on the next issue, after
                 // the current word's side effects and any requested hold.
                 {overflow,pc} <= {1'b0,pc} + 1'b1;
                 case (op)
@@ -228,6 +264,7 @@ module proto_engine #(
                             8'h12: x <= rx;
                             8'h13: rx <= x;
                             8'h14: x <= x ^ rx;
+                            8'h15: x <= payload;
                             default: ;
                         endcase
                         1: x <= imm;
@@ -235,6 +272,13 @@ module proto_engine #(
                         3: x <= x & imm;
                         4: x <= x + imm;
                         5: x <= slot_value;
+                        6: begin
+                            if (imm == 8'h03 || imm == 8'h04) x <= crc_byte;
+                            if (imm[5]) begin
+                                tx <= {symbols,6'b0};
+                                rx <= {7'b0,pair};
+                            end
+                        end
                         default: ;
                     endcase
                     default: ;

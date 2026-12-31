@@ -13,8 +13,6 @@ module tt_um_ianchan2_proto (
 );
     wire clear = !rst_n || !ena;
 
-    // Continuous history across jobs. Never restart the input pipeline on
-    // START. The engine sees raw D at t-2 and raw U at t-3 on issue tick t.
     (* async_reg = "true" *) reg [7:0] ui_meta, ui_sync, u_meta, u_sync;
     reg [7:0] ui_prev, u_sample, u_prev;
     always @(posedge clk) begin
@@ -42,7 +40,7 @@ module tt_um_ianchan2_proto (
     wire cfg_write;
     wire [8:0] cfg_value;
     wire [23:0] counts;
-    wire [8:0] addr;
+    wire [10:0] addr;
     wire [7:0] data;
     wire [15:0] wdata;
     wire [2:0] lane;
@@ -51,14 +49,13 @@ module tt_um_ianchan2_proto (
     wire sample_due;
     wire [11:0] captured [0:5];
 
-    // Use all three selector bits. Neither invalid code aliases a bank.
     wire [15:0] rdata =
-        ({16{addr[8:6] == 3'd0}} & inst[0]) |
-        ({16{addr[8:6] == 3'd1}} & inst[1]) |
-        ({16{addr[8:6] == 3'd2}} & inst[2]) |
-        ({16{addr[8:6] == 3'd3}} & inst[3]) |
-        ({16{addr[8:6] == 3'd4}} & inst[4]) |
-        ({16{addr[8:6] == 3'd5}} & inst[5]);
+        ({16{addr[10:8] == 3'd0}} & inst[0]) |
+        ({16{addr[10:8] == 3'd1}} & inst[1]) |
+        ({16{addr[10:8] == 3'd2}} & inst[2]) |
+        ({16{addr[10:8] == 3'd3}} & inst[3]) |
+        ({16{addr[10:8] == 3'd4}} & inst[4]) |
+        ({16{addr[10:8] == 3'd5}} & inst[5]);
     wire [11:0] snapshot =
         ({12{lane == 3'd0}} & captured[0]) |
         ({12{lane == 3'd1}} & captured[1]) |
@@ -67,10 +64,34 @@ module tt_um_ianchan2_proto (
         ({12{lane == 3'd4}} & captured[4]) |
         ({12{lane == 3'd5}} & captured[5]);
 
-    // ARM is sticky until reset or deselection. Both queues must be empty.
+    wire [5:0] drained, room, available, failed_head, launchable;
+    wire [5:0] routed_in, routed_out, stream_push, stream_pop;
+    wire [7:0] forward_data [0:5];
+    wire [7:0] routed_data [0:5];
+    wire [7:0] lane_pc [0:5];
+    wire [15:0] issued [0:5];
+    wire [2:0] faults [0:5];
+    wire [5:0] active;
+    wire page_write, route_write, run_write, trace_sel, trace_pc;
+    wire [5:0] host_tx = ~routed_in;
+    wire [5:0] host_rx = ~routed_out | failed_head;
+    reg [5:0] paused;
+    reg [1:0] page [0:5];
+    reg [5:0] route [0:5];
+    reg [2:0] trace_lane;
+    reg [1:0] trigger_mode;
+    reg [7:0] trigger_pc;
+    wire [11:0] observed;
+    wire [7:0] reserved = {2'b0,routed_out};
+    wire [7:0] can_step = {2'b0,paused & launchable};
+    wire run_ok = data < 2 || (data == 2 && can_step[lane]);
     wire arm_a;
     reg armed_a;
-    wire can_arm_a = permit[1] && !status[1][10] && counts[19:16] == 1 &&
+    wire no_ab = !(|((paused | routed_in | routed_out) & 6'b11));
+    wire route_ok = (&drained) && (data[2:0] == 7 ||
+        (data[2:0] < 6 && data[2:0] != lane && !reserved[data[2:0]] &&
+         (!armed_a || data[2:0] >= 2)));
+    wire can_arm_a = no_ab && permit[1] && !status[1][10] && counts[19:16] == 1 &&
                      permit[0] && !status[0][10] && counts[23:20] == 1 &&
                      ui_prev[3] && ui_sync[3];
     always @(posedge clk) begin
@@ -80,15 +101,17 @@ module tt_um_ianchan2_proto (
 
     wire [12:0] diag_status, diag_lo, diag_hi;
     wire [1:0] diag_op;
-    wire [2:0] diag_fault;
+
     wire diag_abort;
-    // Legacy C pinout until the first SWITCH. The initial C push
-    // or SWITCH binds the connector orientation until park.
     reg c_selected, c_uart, c_flipped, c_fixed;
     wire c_switch, c_idle;
     proto_link #(.LANES(6)) link (
         .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
-        .diag_op(diag_op),
+        .diag_op(diag_op), .observed(observed),
+        .host_tx(host_tx), .host_rx(host_rx), .switch_ok(drained),
+        .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
+        .route_write(route_write), .run_write(run_write),
+        .trace_sel(trace_sel), .trace_pc(trace_pc),
         .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
         .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
         .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
@@ -100,10 +123,8 @@ module tt_um_ianchan2_proto (
         .pop(pop), .data(data)
     );
 
-    // Only C can exchange its two pads. Exchange both histories too.
     wire [1:0] c_now = c_flipped ? {u_sample[6],u_sample[7]} : u_sample[7:6];
     wire [1:0] c_prev = c_flipped ? {u_prev[6],u_prev[7]} : u_prev[7:6];
-    // Local U0 and U1 are engine selectors 3 and 4. F uses UIO3/5.
     wire [6:0] pins [0:5];
     wire [6:0] prev [0:5];
     assign pins[0] = {3'b0, u_sample[0], 1'b0, ui_sync[4:3]};
@@ -140,25 +161,63 @@ module tt_um_ianchan2_proto (
             end
         end
     end
+    always @(posedge clk) begin
+        if (park) begin
+            trace_lane <= 0;
+            trigger_mode <= 0;
+            trigger_pc <= 0;
+        end else begin
+            if (trace_sel) begin
+                trace_lane <= data[2:0];
+                trigger_mode <= data[4:3];
+            end
+            if (trace_pc) trigger_pc <= data;
+        end
+    end
     wire [7:0] slot_value;
     wire [7:0] a_x, b_payload;
     wire a_commit, b_active, b_launch, b_error;
     state_port bridge (
-        .clk(clk), .clear(park || !armed_a), .word_a(inst[0]),
+        .clk(clk), .clear(park || !armed_a), .word_a(issued[0]),
         .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
         .allow_b(ui_sync[5]), .fault_b(b_error), .slot_value(slot_value),
         .launch_b(b_launch), .payload_b(b_payload));
-    // Bank-local taps, independent of the external pin assignment.
     diag_trace trace (
-        .clk(clk), .clear(park || !armed_a), .op(diag_op), .index(data[5:0]),
-        .sample({pins[0][0],pins[0][1],pins[0][3],dedicated[0][0]}),
-        .abort_frame(diag_abort), .fault(diag_fault),
+        .clk(clk), .clear(park), .op(diag_op), .index(data[5:0]),
+        .sample({pins[trace_lane][0], pins[trace_lane][1],
+                 pins[trace_lane][3], dedicated[trace_lane][0]}),
+        .pc(lane_pc[trace_lane]), .busy(active[trace_lane]),
+        .abort_frame(diag_abort && trace_lane == 0), .fault(faults[trace_lane]),
+        .trigger_mode(trigger_mode), .trigger_pc(trigger_pc), .observed(observed),
         .status(diag_status), .lo(diag_lo), .hi(diag_hi)
     );
     genvar i;
     generate for (i=0; i<6; i=i+1) begin : bank
         localparam [2:0] BANK_ID = i[2:0];
         wire selected = lane == BANK_ID;
+        always @(posedge clk) begin
+            if (park) begin
+                page[i] <= 0;
+                paused[i] <= 0;
+                route[i] <= 0;
+            end else if (selected) begin
+                if (page_write) page[i] <= data[1:0];
+                if (run_write && data < 2) paused[i] <= data[0];
+                if (route_write) route[i] <= 6'b1 << data[2:0];
+            end
+        end
+        wire [5:0] consumers = {route[5][i],route[4][i],route[3][i],
+                                route[2][i],route[1][i],route[0][i]};
+        assign routed_in[i] = |route[i];
+        assign routed_out[i] = |consumers;
+        assign stream_push[i] = room[i] && |(available & route[i]);
+        assign stream_pop[i] = available[i] && |(room & consumers);
+        assign routed_data[i] = ({8{route[i][0]}} & forward_data[0]) |
+                                ({8{route[i][1]}} & forward_data[1]) |
+                                ({8{route[i][2]}} & forward_data[2]) |
+                                ({8{route[i][3]}} & forward_data[3]) |
+                                ({8{route[i][4]}} & forward_data[4]) |
+                                ({8{route[i][5]}} & forward_data[5]);
         reg [11:0] captured_status;
         assign captured[i] = captured_status;
         always @(posedge clk) begin
@@ -166,7 +225,7 @@ module tt_um_ianchan2_proto (
             else if (sample_due && selected) captured_status <= status[i];
         end
         wire [3:0] count = counts[23-4*i -: 4];
-        wire [5:0] pc;
+        wire [7:0] pc;
         wire [7:0] tx_head, result;
         wire host_start, busy, stage, done;
         wire receive_b = i == 1 && armed_a;
@@ -176,10 +235,13 @@ module tt_um_ianchan2_proto (
         wire abort_frame = listen && busy && pins[i][0];
         wire [7:0] working_x;
         wire [2:0] fault;
+        assign active[i] = busy;
+        assign faults[i] = fault;
+        assign lane_pc[i] = pc;
         if (i == 0) begin : source
             assign a_x = working_x;
             assign a_commit = done;
-            assign diag_fault = fault;
+
             assign diag_abort = abort_frame;
         end
         if (i == 1) begin : sink
@@ -187,19 +249,18 @@ module tt_um_ianchan2_proto (
             assign b_error = |fault;
         end
 
-        wire [5:0] next_row;
+        wire [7:0] next_row;
         wire request;
-        wire addressed = !live && addr[8:6] == BANK_ID;
+        wire addressed = !live && addr[10:8] == BANK_ID;
         wire wr = !clear && addressed && we;
         wire rd = !clear && (live ? request : addressed && !we);
-`ifdef LAG_ONE
-        wire [5:0] row = live ? pc : addr[5:0];
-`else
-        wire [5:0] row = live ? next_row : addr[5:0];
-`endif
-        RM_IHPSG13_1P_64x16_c2 program_store (
+        wire [7:0] row = live ? next_row : addr[7:0];
+        RM_IHPSG13_1P_256x16_c2_bm_bist program_store (
             .A_CLK(clk), .A_MEN(wr || rd), .A_REN(rd), .A_WEN(wr),
-            .A_ADDR(row), .A_DIN(wdata), .A_DOUT(inst[i]), .A_DLY(1'b1)
+            .A_ADDR(row), .A_DIN(wdata), .A_DOUT(inst[i]),
+            .A_DLY(1'b1), .A_BM(16'hffff), .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0),
+            .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0), .A_BIST_REN(1'b0),
+            .A_BIST_ADDR(8'b0), .A_BIST_DIN(16'b0), .A_BIST_BM(16'b0)
         );
 
         reg [8:0] cfg;
@@ -215,10 +276,14 @@ module tt_um_ianchan2_proto (
         end
 
         proto_queue fifo (
-            .permit(permit[i]),
+            .permit(permit[i]), .drained(drained[i]), .paused(paused[i]),
+            .step(selected && run_write && data == 2), .room(room[i]),
+            .available(available[i]), .failed_head(failed_head[i]),
+            .launchable(launchable[i]), .forward_data(forward_data[i]),
             .clk(clk), .clear(park || listen || receive_b), .count(count),
-            .commit(commit && selected), .push(push && selected),
-            .pop(pop && selected), .data(data), .snapshot(status[i]),
+            .commit(commit && selected), .push((push && selected) || stream_push[i]),
+            .pop((pop && selected) || stream_pop[i]),
+            .data(routed_in[i] ? routed_data[i] : data), .snapshot(status[i]),
             .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)
         );
@@ -228,7 +293,7 @@ module tt_um_ianchan2_proto (
             .U_MASK((i == 2 || i == 5) ? 4'h3 : 4'h1),
             .IDLE(i == 5 ? 3'b000 : 3'b001)
         ) engine (
-            .cfg(cfg), .cfg_valid(cfg_valid),
+            .cfg(cfg), .cfg_valid(cfg_valid), .entry_pc({page[i],6'b0}), .issue_word(issued[i]),
             .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
             .seed_x(i == 2 ? {7'b0,c_uart} : 8'h00), .working_x(working_x),
             .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
@@ -239,14 +304,11 @@ module tt_um_ianchan2_proto (
         );
     end endgenerate
 
-    // A selected UART cannot select the SPI peer. Mask the unused
-    // physical enable even if a loaded program addresses that output.
     wire [1:0] c_oe = enable[2][1:0] &
                       (!c_selected ? 2'b11 : c_uart ? 2'b10 : 2'b01);
     wire [1:0] c_pad_oe = c_flipped ? {c_oe[0],c_oe[1]} : c_oe;
     wire [1:0] c_data = c_flipped ? {drive[2][0],drive[2][1]} : drive[2][1:0];
     wire c_cs = c_uart || dedicated[2][0];
-    // Low to high, UO is HAAABECD and UIO is AEDFBFCC.
     assign uo_out = {park ? 7'b1111001 :
                      {dedicated[3][0], c_cs, dedicated[4][0],
                       dedicated[1][0], dedicated[0]}, !clear && reply};

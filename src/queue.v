@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
-// One independent lane. Only the link may grant a push or pop. A grant
-// belongs to its original snapshot even if the lane faults before close.
 module proto_queue (
     input wire clk, clear,
     input wire [3:0] count,
     input wire commit, push, pop,
     input wire [7:0] data,
     output wire [11:0] snapshot,
-    output wire start, permit,
+    input wire paused, step,
+    output wire start, permit, drained, room, available, failed_head, launchable,
+    output wire [7:0] forward_data,
     output wire [7:0] tx_head,
     input wire busy, stage, done,
     input wire [2:0] fault,
@@ -22,23 +22,23 @@ module proto_queue (
     reg stopped;
     wire failed = |fault;
     wire [3:0] space = 4'd8 - rx_used;
-    // A configuration commit never consumes or publishes queue data.
-    // Published RX bytes may remain while the next job is retimed.
     assign permit = !clear && !busy && !stopped && tx_used == 0;
-    assign start = !clear && !busy && !commit && !stopped &&
+    assign drained = permit && rx_used == 0;
+    assign room = !stopped && tx_used < 8;
+    assign available = rx_used != 0 && !rx[rx_rd][8];
+    assign failed_head = rx_used != 0 && rx[rx_rd][8];
+    assign forward_data = rx[rx_rd][7:0];
+    assign start = launchable && ((!paused && !commit) || step);
+    assign launchable = !clear && !busy && !stopped &&
                    count != 0 && tx_used >= count && space >= count;
     assign tx_head = tx[tx_rd];
 
-    // START consumes one byte. Each NEXT consumes another. Fault skips
-    // only this group's unconsumed suffix, leaving later jobs parked.
     wire [3:0] discard = count - 4'd1 - {1'b0,staged};
     wire [3:0] consume = failed ? discard : {3'b0, start || stage};
     wire [3:0] publish = failed ? 4'd1 : (done ? count : 4'd0);
     wire [8:0] entry = failed ? {1'b1,5'b0,fault} : {1'b0,result};
     wire [2:0] write_pos = failed ? rx_wr : rx_wr + staged;
 
-    // Snapshots occur between host closes. Reflect a simultaneous engine
-    // event, including a first result written into a formerly empty queue.
     wire ready = !stopped && !failed && (tx_used < 8 || start || stage);
     wire valid = rx_used != 0 || done || failed;
     wire bypass = rx_used == 0 && (failed || (done && staged == 0));
@@ -72,8 +72,6 @@ module proto_queue (
         end
     end
 `ifdef FORMAL
-    // Environment contracts: a single host can only exercise a previously
-    // granted credit, and the engine obeys the fixed reservation length.
     reg history = 0;
     always @(posedge clk) begin
         history <= 1;
@@ -91,7 +89,8 @@ module proto_queue (
             if (failed) assume(busy);
         end
         if (history) begin
-            if (permit) assert(!start && !stopped && !busy && !clear && tx_used == 0);
+            if (step) assume(paused && commit);
+        if (permit) assert(!start && !stopped && !busy && !clear && tx_used == 0);
             assert(tx_used <= 8 && rx_used <= 8);
             assert(tx_wr == tx_rd + tx_used[2:0]);
             assert(rx_wr == rx_rd + rx_used[2:0]);

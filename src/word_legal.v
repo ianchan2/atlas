@@ -20,15 +20,18 @@ module word_legal (
                         legal = pin != 3'd7;
             4'h6:       legal = 1'b1;                    // DELAY
             4'h7:       legal = word[11:8] == 4'h0;     // BYTE
-            4'h8:       legal = |word[11:8] && word[7:6] == 2'b00;
-            4'h9:       legal = word[11:6] == 6'd0;     // CALL
-            4'hB:       legal = word[11:8] <= 4'd4 && word[7:6] == 2'b00;
+            4'h8:       legal = |word[11:8];
+            4'h9:       legal = word[11:8] == 4'd0;     // CALL
+            4'hB:       legal = word[11:8] <= 4'd4;
             4'hC: begin
                 case (word[11:8])
                     4'h0: legal = word[7:1] == 7'd0 ||
-                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h14) ||
+                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h15) ||
                                   word[7:0] == 8'hd0; // DLYREG
                     4'h1, 4'h2, 4'h3, 4'h4: legal = 1'b1;
+                    // Slot words C5xx are legal only via port_live.
+                    4'h6: legal = word[7:0] <= 8'h05 ||
+                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h3f);
                     default: legal = 1'b0;
                 endcase
             end
