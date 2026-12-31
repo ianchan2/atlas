@@ -11,10 +11,24 @@ module tt_um_ianchan2_proto (
     input  wire       clk,
     input  wire       rst_n
 );
+    wire [2:0] pinmap;
     wire clear = !rst_n || !ena;
 
     (* async_reg = "true" *) reg [7:0] ui_meta, ui_sync, u_meta, u_sync;
     reg [7:0] ui_prev, u_sample, u_prev;
+    // The verified cold map is constant while live. Apply the same
+    // involution on input samples, output data and masked enables.
+    function [7:0] map_pads;
+        input [7:0] pads;
+        input [2:0] sel;
+        begin
+            map_pads = pads;
+            if (sel[0]) {map_pads[4],map_pads[0]} = {pads[0],pads[4]};
+            if (sel[1]) {map_pads[2],map_pads[1]} = {pads[1],pads[2]};
+            if (sel[2]) {map_pads[5],map_pads[3]} = {pads[3],pads[5]};
+        end
+    endfunction
+    wire [7:0] sampled_pads;
     always @(posedge clk) begin
         if (clear) begin
             ui_meta <= 0;
@@ -30,7 +44,7 @@ module tt_um_ianchan2_proto (
             ui_prev <= ui_sync;
             u_meta <= uio_in;
             u_sync <= u_meta;
-            u_sample <= u_sync;
+            u_sample <= sampled_pads;
             u_prev <= u_sample;
         end
     end
@@ -131,7 +145,7 @@ module tt_um_ianchan2_proto (
         .route_write(route_write), .run_write(run_write),
         .trace_sel(trace_sel), .trace_pc(trace_pc),
         .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
-        .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts),
+        .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts), .pinmap(pinmap),
         .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
         .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
         .c_switch(c_switch),
@@ -409,11 +423,12 @@ module tt_um_ianchan2_proto (
     assign uo_out = {park ? 7'b1111001 :
                      {dedicated[3][0], c_cs, dedicated[4][0],
                       dedicated[1][0], dedicated[0]}, !clear && reply};
-    assign uio_out = park ? 8'b0 :
-                     {c_data, drive[5][1], drive[1][0], drive[5][0],
-                      drive[3][0], drive[4][0], drive[0][0]};
-    assign uio_oe = park ? 8'b0 :
-                    {c_pad_oe, enable[5][1], enable[1][0], enable[5][0] && !edge_input[5],
-                     enable[3][0], enable[4][0] && !edge_input[4], enable[0][0]};
+    assign sampled_pads = map_pads(u_sync, pinmap);
+    wire [7:0] lane_data = {c_data, drive[5][1], drive[1][0], drive[5][0],
+                            drive[3][0], drive[4][0], drive[0][0]};
+    wire [7:0] lane_oe = {c_pad_oe, enable[5][1], enable[1][0], enable[5][0] && !edge_input[5],
+                          enable[3][0], enable[4][0] && !edge_input[4], enable[0][0]};
+    assign uio_out = park ? 8'b0 : map_pads(lane_data, pinmap);
+    assign uio_oe = park ? 8'b0 : map_pads(lane_oe, pinmap);
 endmodule
 `default_nettype wire

@@ -1,6 +1,6 @@
-# 6AD7 R4 · Latch queue intent before the close edge
+# R5 study · Allow three independent cold pin swaps
 
-Register the intended lane early. Validate eligibility at the synchronized close edge. This is the selected R4 source and R5 baseline.
+Compare startup wiring for the eight possible combinations of three swaps. Single-feature area control only.
 
 ## Recovered checkpoint
 

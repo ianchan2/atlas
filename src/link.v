@@ -6,6 +6,7 @@ module proto_link #(
     input  wire        clk, clear, stb, din, cs_n,
     output reg         dout, live,
     output reg  [23:0] counts,
+    output reg  [2:0] pinmap,
     output wire [10:0] addr,
     output wire        we,
     output wire [15:0] wdata,
@@ -71,7 +72,7 @@ module proto_link #(
     wire header = word_index >= 11'h7fd;
     wire [15:0] stored = !header ? rdata :
         word_index == 11'h7fd ? PROFILE :
-        word_index == 11'h7fe ? counts[23:8] : {counts[7:0],8'b0};
+        word_index == 11'h7fe ? counts[23:8] : {counts[7:0],5'b0,pinmap};
     wire [3:0] position = 4'd15 - bit_index[3:0];
     wire [3:0] reply_position = 4'd1 - bit_index[3:0];
     assign addr = ((live && !updating) || header) ? 11'b0 :
@@ -88,7 +89,7 @@ module proto_link #(
     endfunction
     wire counts_ok = valid_count(wdata[15:12]) && valid_count(wdata[11:8]) &&
                      valid_count(wdata[7:4]) && valid_count(wdata[3:0]);
-    wire tail_ok = valid_count(wdata[15:12]) && wdata[7:0] == 0 &&
+    wire tail_ok = valid_count(wdata[15:12]) && wdata[7:3] == 0 &&
                    valid_count(wdata[11:8]);
     wire boot_ok = clean_close && !live && state == PENDING && !expired && !mismatch;
 
@@ -200,6 +201,7 @@ module proto_link #(
             dout <= 0;
             live <= 0;
             counts <= 0;
+            pinmap <= 0;
             shift <= 0;
             bit_index <= 0;
             word_index <= 0;
@@ -268,7 +270,10 @@ module proto_link #(
                                     end else if (word_index == 11'h7fe) begin
                                         if (counts_ok) counts[23:8] <= wdata;
                                         else state <= IDLE;
-                                    end else if (tail_ok) counts[7:0] <= wdata[15:8];
+                                    end else if (tail_ok) begin
+                                        counts[7:0] <= wdata[15:8];
+                                        pinmap <= wdata[2:0];
+                                    end
                                     else state <= IDLE;
                                 end else if (live && word_index[7:0] == 8'hff) begin
                                     word_index <= {target,8'b0};
