@@ -40,9 +40,24 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [additional programs](protocols.md) run against the same wrapper. Their eight paired simulations contribute another 4,564,026 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
+The [additional programs](protocols.md) run against the same wrapper. Their ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The [temperature sensor](challenge.md) also includes predictions made before the first run.
 
-Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. To regenerate the eight new simulations individually see [the runner](../examples/extensions/README.md).
+Run `python3 -IB ci/verify.py --replay` in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see [the runner](../examples/extensions/README.md). For the whole set see below.
+
+## Count each capture once
+
+| Workload | Paired clock samples | How to repeat it |
+|---|---:|---|
+| 13 core and port tests | 6,243,803 | `ci/pins.py` |
+| Cold reload | 593,676 | `ci/pins.py` |
+| Ten additional programs | 5,885,254 | `ci/pins.py` |
+| Original catalogue | 38,397,748 | `simulate.py catalogue` |
+| Supplement | 6,001,515 | `simulate.py packets` |
+| Total | **57,121,996** | RTL and gates counted together |
+
+The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
+
+The offline workflow checks stored observations and file digests. It does not recompile the hardware. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 24 cases without running them.
 
 ## A limit worth reproducing
 
@@ -55,6 +70,7 @@ Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py
 Use Python 3.10 or newer and Icarus Verilog. Set `KIT` to `$PDK_ROOT/ihp-sg13cmos5l/libs.ref`. The tested IHP PDK revision is `e73adb4045731ddec21634146d536380057f6a26`. Each run takes a fresh output directory. The [input manifest](../evidence/design.json) lists the exact RTL, kit models and functional netlist expected by the runner.
 
 ```sh
+python3 -IB ci/pins.py --kit "$KIT" --out /tmp/atlas-pins --jobs 4
 python3 -IB simulate.py cold /tmp/atlas-cold --kit "$KIT"
 python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both
 python3 -IB simulate.py catalogue /tmp/atlas-token --kit "$KIT" --cards usb

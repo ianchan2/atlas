@@ -146,6 +146,10 @@ def main():
             for script in REPLAYS:
                 run(script)
             run('check_catalogue.py', '--packets')
+            run('ci/pins.py', '--list')
+            run('test/phase.py')
+            run('test/checksum.py')
+            run('examples/extensions/fsk_rx/review.py')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'
             for entry in ('history', 'prediction_check'):

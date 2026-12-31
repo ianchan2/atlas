@@ -142,7 +142,7 @@ body:not(.in-lab) main{padding-top:12px}
 F returned 0x96 before the change and 0x69 after it.
 A-E matched the control for 41,000 clocks, including 32,922 during the update.
 Rejected 5 deliberate errors.</pre>
-<p>Open <a href="#interactive">Atlas.html</a> locally. <strong>Interactive</strong> lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the <code>guide</code> folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.</p>
+<p>Open <a href="#interactive">Atlas.html</a> locally after extracting the repository. <strong>Interactive</strong> lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the <code>guide</code> folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.</p>
 <h2 id="intro--read-on">Read on</h2>
 <ul>
 <li><a href="#experiment">Six at once</a> follows the experiment above, including a memory readback during a program change.</li>
@@ -321,10 +321,12 @@ python3 -IB check_io.py spi --kit &quot;$KIT&quot;</pre>
 <p>The first command rebuilds the input schedule and decodes the saved capture. The second uses the <a href="#verification">simulator</a> to produce fresh RTL and functional gate traces, checks both against the <a href="#source-evidenceiojson">recorded hashes</a> and decodes the result. The UART, SPI target and first I²C exercises use a 90 MHz core. The other two use 60 MHz.</p></article>
 <article id="protocols"><h1 id="protocols--what-counts-as-a-reply">What counts as a reply?</h1>
 <p>A trace can look right when the host already knows every bit. Ask a different question. Which bit does the peripheral get to choose, and how would changing it show up in the reply?</p>
-<p>All eight experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.</p>
+<p>All ten experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.</p>
 <div class="table"><table class=""><thead><tr><th>Experiment</th><th>Change at the pins</th><th>Boundary</th></tr></thead><tbody>
 <tr><td><a href="#experiment">Six at once</a></td><td>Break a UART stop bit or change a command in a live SPI transfer. Only the addressed lane changes its reply.</td><td>Scheduled peers and distinct pins.</td></tr>
 <tr><td><a href="#challenge">iBus sensor</a></td><td>Crossing a checksum carry changes three reply bytes. A bad poll gets no drive.</td><td>One synthetic temperature sensor.</td></tr>
+<tr><td><a href="#source-examplesextensionsps2hostreadmemd">PS/2 keyboard</a></td><td>Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend.</td><td>One command or reply byte per job. The host sequences retries.</td></tr>
+<tr><td><a href="#source-examplesextensionsfskrxreadmemd">Cassette receiver</a></td><td>Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet.</td><td>A one-byte BBC Micro block. Compressed timing and a sliced digital input.</td></tr>
 <tr><td><a href="#source-examplesextensionsarbitrationreadmemd">CAN arbitration</a></td><td>Lose arbitration, listen to the winner and decide whether to drive ACK.</td><td>Base identifiers and a modeled dominant wire.</td></tr>
 <tr><td><a href="#source-examplesextensionsi2ctargetreadmemd">I²C target</a></td><td>Read the new register value after STOP. Interrupt the write and the old value survives.</td><td>One addressed byte, nominal 100 and 400 kHz.</td></tr>
 <tr><td><a href="#source-examplesextensionsspitargetreadmemd">SPI target</a></td><td>Write the register in one mode and read it back in another.</td><td>Four clock modes and a dedicated return.</td></tr>
@@ -337,9 +339,13 @@ python3 -IB check_io.py spi --kit &quot;$KIT&quot;</pre>
 <p>It must stop transmitting. Leaving the bus alone forever would be a different bug. If the rest of the winning frame is valid, Atlas owes it one dominant ACK bit. If we corrupt its CRC, even that one bit would be a mistake.</p>
 <pre>python3 -IB examples/extensions/run.py arbitration</pre>
 <p>Inspect tick <strong>220558</strong> in this case. The winning bit has reached the sampler. Atlas next drives only at ticks <strong>224548–224667</strong>, the ACK slot. The fixture represents an identical shared prefix with one driver. It does not test real transceiver timing or all error states.</p>
+<h2 id="protocols--which-clock-matters">Which clock matters?</h2>
+<p>Choose <strong>Identify</strong> in <a href="#signals">the pin viewer</a>. In this capture, the PS/2 host drives both wires, then lets the keyboard supply the clocks. There are two acknowledgements. The first is a bit on the wires at the end of the command. The second is the byte <code>FA</code>. The keyboard ID should then be <code>AB 83</code>. Three attempts at the last byte have bad parity, a bad start and a bad stop. The host requests a resend each time. The <a href="#source-examplesextensionsps2hostcapturedecisiontxt">pin log</a> shows when it finally accepts <code>83</code>.</p>
+<p>The cassette receiver has no separate clock wire. A zero takes one long cycle and a one takes two short cycles. The core samples a bit in four places. In <strong>Good block</strong>, zoom in on the marker to read <code>96</code>. Only count rising clocks while UO3 is high. The line also rises as the outputs return to idle at the end of the byte. In <strong>Damaged byte</strong>, the CRC check fails and none of the eight output clocks appears.</p>
+<p>At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for this program. The simulation compresses both the input and the program in time. It tests their ratios. The <a href="#source-examplesextensionsfskrxcapturedecisiontxt">boundary cases</a> include an edge delayed by 16 ticks that passes and one delayed by 17 that fails on this input.</p>
 <h2 id="protocols--a-useful-distinction">A useful distinction</h2>
 <p>The USB descriptor demonstration recognizes a specific exchange. It cannot enumerate an arbitrary device. The Ethernet example computes a reply for a family of requesters. It can still miss a correctly formed frame if the peer is early. Neither experiment includes a physical transceiver.</p>
-<p>The <a href="#source-examplesextensionsreadmemd">eight records</a> contain 4,564,026 clocks in each simulation model. Use the <a href="#inspection">trace viewer</a> to inspect the waveforms or <a href="#verification">verification guide</a> to check the outputs. The <a href="#catalogue">catalogue</a> separately lists individual frames, device transactions and smaller pieces of protocols.</p></article>
+<p>The <a href="#source-examplesextensionsreadmemd">first eight records</a> and the two receivers together contain 5,885,254 clocks in each simulation model. Use the <a href="#inspection">trace viewer</a> to inspect the waveforms or <a href="#verification">verification guide</a> to check the outputs. The <a href="#catalogue">catalogue</a> separately lists individual frames, device transactions and smaller pieces of protocols.</p></article>
 <article id="usb"><h1 id="usb--when-a-sixth-one-changes-the-packet-length">When a sixth one changes the packet length</h1>
 <p>A USB low-speed IN token has 11 bits of address and endpoint information. The host gives Atlas just those bits, packed low byte first. One 139-word <a href="#source-examplesusbasm">program</a> sends the token. It runs at 90 MHz, so each bit at 1.5 Mbit/s takes 60 clocks.</p>
 <p>Try address 63, endpoint 10. The host queues <code>3F 05</code>. The first eleven bits after the identifier, before stuffing, are <code>11111100101</code>. The five checksum bits are <code>11111</code>. Together they contain two runs of six ones, the second ending on the last bit of the checksum.</p>
@@ -993,14 +999,26 @@ live_tag = crc_hqx(bank, 0xFFFF) ^ (0x5AB0 + lane)  # 512 bytes, lane 0–5</pre
 </tbody></table></div>
 <p>These eight core tests account for 5,155,951 clock samples. The five <a href="#peripherals">serial port tests</a> bring the total to 6,243,803 samples across 13 tests. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.</p>
 <h2 id="verification--after-the-hardware-freeze">After the hardware freeze</h2>
-<p>The <a href="#protocols">additional programs</a> run against the same wrapper. Their eight paired simulations contribute another 4,564,026 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The <a href="#challenge">temperature sensor</a> also includes predictions made before the first run.</p>
-<p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. To regenerate the eight new simulations individually see <a href="#source-examplesextensionsreadmemd">the runner</a>.</p>
+<p>The <a href="#protocols">additional programs</a> run against the same wrapper. Their ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The <a href="#challenge">temperature sensor</a> also includes predictions made before the first run.</p>
+<p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see <a href="#source-examplesextensionsreadmemd">the runner</a>. For the whole set see below.</p>
+<h2 id="verification--count-each-capture-once">Count each capture once</h2>
+<div class="table"><table class=""><thead><tr><th>Workload</th><th>Paired clock samples</th><th>How to repeat it</th></tr></thead><tbody>
+<tr><td>13 core and port tests</td><td>6,243,803</td><td><code>ci/pins.py</code></td></tr>
+<tr><td>Cold reload</td><td>593,676</td><td><code>ci/pins.py</code></td></tr>
+<tr><td>Ten additional programs</td><td>5,885,254</td><td><code>ci/pins.py</code></td></tr>
+<tr><td>Original catalogue</td><td>38,397,748</td><td><code>simulate.py catalogue</code></td></tr>
+<tr><td>Supplement</td><td>6,001,515</td><td><code>simulate.py packets</code></td></tr>
+<tr><td>Total</td><td><strong>57,121,996</strong></td><td>RTL and gates counted together</td></tr>
+</tbody></table></div>
+<p>The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.</p>
+<p>The offline workflow checks stored observations and file digests. It does not recompile the hardware. With the kit below, the <a href="#source-cipinspy">pin runner</a> rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use <code>--list</code> to see the 24 cases without running them.</p>
 <h2 id="verification--a-limit-worth-reproducing">A limit worth reproducing</h2>
 <p>The <a href="#source-examplesreceiverasm">Manchester receiver</a> assumes a 24-clock symbol. It samples the first half 18 clocks after the last centre and waits for the next centre transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.</p>
 <p>Run <code>python3 -IB test/phase.py</code> to reproduce the <a href="#source-testphasepy">timing sweep</a>. The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. Resynchronizing at the center decoded all 51,200 cases. Sampling at a fixed cadence after the same initial sync gave 16,576 payload errors. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte <code>07</code> decoded as <code>06</code> with no fault. Check frame integrity separately.</p>
 <h2 id="verification--run-the-simulator">Run the simulator</h2>
 <p>Use Python 3.10 or newer and Icarus Verilog. Set <code>KIT</code> to <code>$PDK_ROOT/ihp-sg13cmos5l/libs.ref</code>. The tested IHP PDK revision is <code>e73adb4045731ddec21634146d536380057f6a26</code>. Each run takes a fresh output directory. The <a href="#source-evidencedesignjson">input manifest</a> lists the exact RTL, kit models and functional netlist expected by the runner.</p>
-<pre>python3 -IB simulate.py cold /tmp/atlas-cold --kit &quot;$KIT&quot;
+<pre>python3 -IB ci/pins.py --kit &quot;$KIT&quot; --out /tmp/atlas-pins --jobs 4
+python3 -IB simulate.py cold /tmp/atlas-cold --kit &quot;$KIT&quot;
 python3 -IB simulate.py peers /tmp/atlas-peers --kit &quot;$KIT&quot; --model both
 python3 -IB simulate.py catalogue /tmp/atlas-token --kit &quot;$KIT&quot; --cards usb
 python3 -IB simulate.py packets /tmp/atlas-packets --kit &quot;$KIT&quot; --model both
@@ -1008,7 +1026,7 @@ python3 -IB simulate.py suite /tmp/atlas-deadline --kit &quot;$KIT&quot; --case 
 <p>Use <code>--bin</code> to specify the directory containing iverilog and vvp. Use <code>--model rtl</code> for RTL alone. Omit <code>--cards</code> for all 246 original examples. The <code>packets</code> command covers the 26 later entries. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.</p>
 <p><a href="#catalogue">What ran in the catalogue</a> · <a href="#physical">Physical timing</a> · <a href="#method">Development method</a></p></article>
 <article id="inspection"><h1 id="inspection--read-the-pins">Read the pins</h1>
-<p>Open <a href="#signals">Interactive</a> in the local guide. Choose <strong>Protocols</strong> to step through a saved transaction. The plots come from the same sampled bytes used by the checkers. A transition shows the first sample at the new level.</p>
+<p>Open <a href="#signals">Interactive</a> in the local guide. Choose <strong>Protocols</strong> to step through a saved transaction. The twenty views use the same sampled bytes as the checkers. A transition shows the first sample at the new level.</p>
 <h2 id="inspection--one-small-edit">One small edit</h2>
 <p>The <a href="#source-examplesbeforeasm">old</a> and <a href="#source-examplesafterasm">new</a> programs give F the same input, <code>96</code> in hexadecimal. Change one operand.</p>
 <pre class="diff"><span class=""> X_PAYLOAD</span><span class="cut">-XORI 0</span><span class="add">+XORI 255</span><span class=""> RX_X</span><span class=""> TX_X</span></pre>
@@ -1086,6 +1104,9 @@ python3 -IB wave.py ibus sensor.vcd --start 1319136 --stop 1379900</pre>
 <h2 id="history--replacing-a-live-program">Replacing a live program</h2>
 <p>Atlas first used all 256 words of one bank for code. A second bank lets the host prepare an image while the other five engines keep running. It also gives us a way back if the comparison fails. Only the instructions roll back. A device may already have seen a pin change.</p>
 <p>The last revision chose a deadline, three pin swaps, a readback check and a programmable polynomial. A fifth idea, recovering the sampling phase after each transition, fit in an ordinary <a href="#verification--a-limit-worth-reproducing">30-word program</a>. That leaves the policy open to the next author.</p>
+<h2 id="history--after-the-freeze">After the freeze</h2>
+<p>We kept the layout and instruction set fixed for the <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/990922f2c8c55087fa033d1c2566c990dd308257">new experiments</a>. Two failures changed our software. An extra MDIO wait moved a clock. Releasing SDA between an ACK and the next data bit briefly let a pull-up raise the wire. A final byte comparison would have missed the second mistake.</p>
+<p>We then <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/0f86f30f660dc22b4d3410a33c667dfe5c8455b5">added 26 separate examples</a> and rechecked every plotted sample. The last two exercises put a PS/2 host and a cassette block reader on the same frozen chip. The keyboard supplies an independent clock. The cassette supplies only transitions on one input.</p>
 <h2 id="history--reading-the-history">Reading the history</h2>
 <p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/c0373ac6e0dac6ee5a44a06baa678962faeb0e3f">initial import</a> through the <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/cd003d643d3b905433118bbca186b3a3bc402413">three-lane baseline</a> are original commits. Later experiments were often saved as source bundles. Commits headed <strong>Recover</strong> reproduce the source files whose checksums matched those bundles. Their timestamps record recovery. Their parents show which designs to compare. The supporting tests in those snapshots are selected examples and can depend on old environments.</p>
 <p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/2e2ed01b07036b7ecd09a5cddeb319ee74e146c7">release freeze</a> has an independent root. The recovered 6AD8 source tree matches it byte for byte. The subsequent <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/64f91d397aee138876bbd1d0a93f3a1cd12df20f">merge</a> joins the histories while keeping the verified release files. To check that claim locally, run the following command in a clone with tags. It exits successfully with no output.</p>
@@ -5560,6 +5581,118 @@ if __name__==&#x27;__main__&#x27;:
   }
 }
 </pre></article>
+<article class="srcpage" id="source-examplesextensionsps2hostreadmemd"><h1>examples/extensions/ps2_host/README.md</h1><p>Use Back to return to the guide.</p><pre># PS/2 keyboard host
+
+Run the stored pin replay from the repository root.
+
+    python3 -IB examples/extensions/run.py ps2_host
+
+For a fresh RTL and functional gate replay use the same command with
+`--model both --out NEW_DIR --kit PATH_TO_IHP_LIBS_REF` and Icarus on PATH.
+See [the extension runner](../README.md).
+
+## Exchange
+
+[Lane F](F.asm) uses 68 words, UIO3 for clock and UIO5 for data with
+open-drain outputs and external pull-ups. The core runs at 60 MHz. Each
+nonzero queued byte requests a transmission. Zero requests one incoming
+byte. This convention reserves zero on transmit. A command and each reply
+use separate bounded jobs so the exchange can exceed a single 65,535-tick
+watchdog. No reload is needed.
+
+* The host inhibits clock for 110 µs, asserts data low, and releases clock
+  10 µs later. The keyboard supplies every following clock in both directions.
+  The host sends eight bits least significant first, generates odd parity
+  with a one-bit polynomial, releases data for stop and tests the device&#x27;s
+  physical low ACK on pulse 11. Only then can it return the transmitted byte.
+* The scripted peer clocks all 11 pulses for an initial Echo (`EE`) but
+  leaves the physical ACK high. No Echo response byte follows. After
+  fault recovery, Identify (`F2`) receives physical ACK and the distinct
+  command reply `FA`, then keyboard ID byte `AB`. Three attempts at the
+  final byte `83` have bad parity, start and stop respectively. Each is
+  followed by a host Resend (`FE`) with its own physical ACK. The final
+  `83` is valid.
+* The lane checks framing and parity before publishing a received byte.
+  Each malformed transfer must instead return TEST fault 2. The serial
+  controller drains that fault, clears the stopped lane with service 9
+  and schedules the next job. Resend policy and ID interpretation belong
+  to the controller. The scripted recovery sequence assumes a synchronized
+  peer and an idle bus. A missing ACK alone cannot prove the keyboard
+  ignored a command.
+
+[The checker](case.py) reconstructs the two wires from device pulls and
+recorded chip output enables. It samples host bits on rising edges and
+device bits on falling edges, checks ownership, timing, parity, physical
+ACK, fault records and successful bytes, and challenges the decoder with
+11 additional trace mutations. The [decision log](capture/decision.txt)
+lists zero-based edge ticks. The fixture spans 775,916 core clocks
+including cold boot. Clock periods vary between frames from 3,740 to
+3,890 ticks (15.42–16.04 kHz).
+
+This is a scheduled digital peer. Its input trace is fixed before replay,
+and each side&#x27;s wire behavior is checked afterward. The example covers
+a single keyboard ID and bounded turnaround times. It excludes unsolicited
+scan codes, arbitrary response delays, analog rise time, level translation,
+contact noise and metastability. Use appropriate interface electronics for
+a real keyboard.
+
+Timing and command references are Adam Chapweske&#x27;s
+[PS/2 Mouse/Keyboard Protocol](https://www.burtonsys.com/ps2_chapweske.htm),
+the Gdańsk University of Technology [keyboard reference](https://www.ue.eti.pg.gda.pl/fpgalab/info_kbd/info_kbd_en.html)
+and the [OSDev PS/2 keyboard command table](https://wiki.osdev.org/PS2_Keyboard).
+</pre></article>
+<article class="srcpage" id="source-examplesextensionsfskrxreadmemd"><h1>examples/extensions/fsk_rx/README.md</h1><p>Use Back to return to the guide.</p><pre># BBC Micro cassette block receiver
+
+Lane A accepts a complete one-byte file called `A` on UI3. It checks framing, the header, and **both CRCs** before clocking the byte out. One zero-valued host push starts each attempt. No data, bit timing, or decoded symbols arrive over the host interface.
+
+## Replay
+
+From the repository root, review the saved trace with
+
+```sh
+python3 -IB examples/extensions/run.py fsk_rx
+```
+
+To rebuild and simulate both models, use a new output directory and the pinned kit.
+
+```sh
+python3 -IB examples/extensions/run.py fsk_rx --model both --out fsk-run --kit &quot;$IHP_LIBS_REF&quot;
+```
+
+[Assembly](A.asm) uses 132 of 256 words. [The fixture and checker](case.py) schedule 545,312 clocks including cold boot. The checker reconstructs cells by accumulating full cycles and counting transitions, verifies codewords by polynomial division, reads the serial host receipt, and samples the emitted byte independently. It checks idle pins and enables throughout and requires an injected output bit flip to fail.
+
+## Signals and time scale
+
+- UI3 idles high. Each bit starts on a falling edge. A zero occupies one 1200 Hz cycle and a one occupies two 2400 Hz cycles. The firmware polls for each new cell and samples at offsets 16, 48, 80 and 112 ticks. The observed patterns should be `0011` or `0101`. A slicer or equivalent digital source is required.
+- At **153,600 core ticks/s**, 128 ticks per cell means 1200 baud. The functional harness runs at 60 MHz with the input compressed by 390.625×. This tests cycle ratios only. It does not demonstrate real-time audio reception at 60 MHz or electrical operation at the lower clock.
+- The fixture supplies the last 36 carrier cycles, equivalent to 15 ms of a longer leader. Arm near the end of the leader. Sixteen short cycles qualify the input and the first long cycle starts sync. A full multi-second leader would exceed the 65,535-tick job limit.
+- UO3 high qualifies eight rising UO1 clock edges carrying UO2 data, MSB first, ten ticks apart. The byte stays private until both CRCs pass. All UIO drivers remain released. POP returns 0 for success, 1 for unsupported format, 2 for header CRC and 3 for data CRC. A framing TEST failure sets the separate error flag with fault 2. The host drains it and clears the stopped lane with service 9.
+
+## Wire format and checks
+
+The [BBC Micro User Guide](https://manualzz.com/doc/4167776/acorn-microcomputer-system-user-guide) describes the cassette block fields. See also [PlayUEF&#x27;s cassette encoding](https://www.dompajak.com/blog/playuef/index.html) for the 8N1 waveform. Each octet has a zero start, eight data bits LSB first, and a one stop. The nominal example is
+
+```text
+2a  41 00  00 19 ff ff  00 19 ff ff  00 00  01 00  80  00 00 00 00  aa 30  96  e3 7f
+```
+
+After sync, the header contains the NUL-terminated name, little-endian load and execution addresses, block zero, length one, last-block flag and four reserved zeros. Addresses are covered by the check and have no effect on execution. The header from the name through the reserved bytes and the payload each have a separate CRC-16, polynomial 0x1021, initial zero, MSB first, high check byte first. The lane requires a zero residue over each protected region including its check bytes.
+
+| Input | Required behavior |
+|---|---|
+| Nominal | Emit 96 hex |
+| 132 and 124 ticks per cell, each with ±2 ticks of deterministic crossing displacement | Emit 00 and FF respectively |
+| Flip one load-address or payload bit while retaining the original checks | Suppress output and report the corresponding CRC error |
+| File B with both checks correct | Suppress output and report format error |
+| Delay the first rising crossing of the first payload bit of 37 hex by 16 or 17 ticks, keeping subsequent crossings fixed | Emit 37 at +16, fault at +17 |
+| Force the last stop bit to zero, then clear the fault and offer a fresh block | Fault with no output, then emit 81 |
+
+The +16 result lands exactly on a digital sample. It gives no physical setup margin. These tests bound one particular perturbation and exercise two clock offsets. They do not characterize arbitrary jitter, polarity, analog filtering, false lock, metastability or tape-speed variation. This profile handles a single short block without implementing a tape filesystem or loading executable code.
+
+## Optional byte sweep
+
+Run `python3 -IB examples/extensions/fsk_rx/review.py` for a separate software-only check. The [instruction model](review.py) reads the assembled A bank and uses its own crossing generator. It covers all 256 payloads at 128 ticks per cell, then again at 124 and 132 ticks with a repeating +2, −2, 0 displacement on successive crossings. A final 256 blocks each have one altered payload bit with unchanged CRC. Only the ten cases in [the decision log](capture/decision.txt) run through the paired RTL and gate harness.
+</pre></article>
 <article class="srcpage" id="source-examplesextensionsarbitrationreadmemd"><h1>examples/extensions/arbitration/README.md</h1><p>Use Back to return to the guide.</p><pre># Lose arbitration, then acknowledge the winner
 
 Queue byte `A5` for base identifier `403` (hex) on [lane A](A.asm). With an ordinary peer ACK, the host reads status `00`. Queue the same byte again and let a competing `402` win on the last identifier bit. Atlas releases the pad through the winning payload and CRC, then sinks the line for exactly one ACK bit. The host reads `02`. Change the winner&#x27;s CRC and Atlas stays released, reporting `03`.
@@ -5806,6 +5939,33 @@ The interface is an ideal synchronous serial stream. At 90 MHz each nominal bit 
 A real link needs an external PHY and adaptation to this timing. This test varies packet arrival time in core ticks. It excludes recovered-clock error, line coding, link pulses, analog behavior, collision handling, continuous reception, arbitrary addresses, VLANs and arbitrary-frame CRC. Arm one request at a time. Missing RX_DV can stop B on its 4,096-tick wait limit and require cold recovery.
 
 The packet format follows [IEEE 802.3](https://standards.ieee.org/ieee/802.3/10422/) and [RFC 826](https://www.rfc-editor.org/rfc/rfc826.html). The [Ethernet Lite MAC reference](https://docs.amd.com/api/khub/documents/DXkzlCjy38cxQlZIGf4lDA/content#page=6) describes the FCS and gap. Addresses use [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737.html) documentation space.
+</pre></article>
+<article class="srcpage" id="source-examplesextensionsps2hostcapturedecisiontxt"><h1>examples/extensions/ps2_host/capture/decision.txt</h1><p>Use Back to return to the guide.</p><pre>way byte first_fall last_rise period_ticks inhibit_ticks result
+tx EE 211804 251044 3740 7200 fault2-ack
+tx F2 267052 307862 3890 7200 ok
+rx FA 317104 357484 3840 0 ok
+rx AB 367036 406276 3740 0 ok
+rx 83 415888 456698 3890 0 fault2-parity
+tx FE 473056 513436 3840 7200 ok
+rx 83 522698 561938 3740 0 fault2-start
+tx FE 578256 619066 3890 7200 ok
+rx 83 628308 668688 3840 0 fault2-stop
+tx FE 684986 724226 3740 7200 ok
+rx 83 733528 774338 3890 0 ok
+PASS keyboard FA AB 83, four recovered faults, 11 mutations rejected, 775916 ticks, 68 words
+</pre></article>
+<article class="srcpage" id="source-examplesextensionsfskrxcapturedecisiontxt"><h1>examples/extensions/fsk_rx/capture/decision.txt</h1><p>Use Back to return to the guide.</p><pre>case input_start input_end pulses min max block_hex header_residue data_residue POP first_output_clock decoded
+clean 197252 231556 756 32 64 2a41000019ffff0019ffff000001008000000000aa3096e37f 0000 0000 status0 231582 96
+slow 232052 267428 724 29 70 2a41000019ffff0019ffff000001008000000000aa30000000 0000 0000 status0 267450 00
+fast 267924 301156 756 27 66 2a41000019ffff0019ffff000001008000000000aa30ff1ef0 0000 0000 status0 301186 FF
+header 301652 335956 754 32 64 2a41000018ffff0019ffff000001008000000000aa3096e37f F031 0000 status2 - -
+data 336452 370756 754 32 64 2a41000019ffff0019ffff000001008000000000aa3016e37f 0000 3B5A status3 - -
+name 371252 405556 756 32 64 2a42000019ffff0019ffff000001008000000000d83096e37f 0000 0000 status1 - -
+plus16 406052 440356 748 16 64 2a41000019ffff0019ffff000001008000000000aa303746b4 0000 0000 status0 440382 37
+plus17 440852 475156 748 15 64 2a41000019ffff0019ffff000001008000000000aa303746b4 0000 0000 fault2 - -
+bad_stop 475748 510052 746 32 64 2a41000019ffff0019ffff000001008000000000aa303746b4 0000 0000 fault2 - -
+recovered 510644 544948 740 28 68 2a41000019ffff0019ffff000001008000000000aa308181a9 0000 0000 status0 544972 81
+PASS BBC Micro cassette block, 5 outputs, 5 rejections, output mutation rejected, 132 words, 545312 ticks
 </pre></article>
 <article class="srcpage" id="source-examplesextensionsreadmemd"><h1>examples/extensions/README.md</h1><p>Use Back to return to the guide.</p><pre># Post-freeze pin experiments
 
@@ -30673,6 +30833,108 @@ class Cold(peers.Run):
   }
 }
 </pre></article>
+<article class="srcpage" id="source-cipinspy"><h1>ci/pins.py</h1><p>Use Back to return to the guide.</p><pre>&quot;&quot;&quot;Recompile the wrapper twice for each saved regression and protocol experiment.&quot;&quot;&quot;
+from __future__ import annotations
+
+from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import gzip
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTENSIONS = ROOT / &#x27;examples/extensions&#x27;
+EVIDENCE = ROOT / &#x27;evidence&#x27;
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    clocks: int
+    stimulus: str
+    digest: str
+    original: dict | None = None
+    extension: bool = False
+
+
+def cases():
+    for name, row in json.loads((EVIDENCE / &#x27;regression.json&#x27;).read_bytes()).items():
+        assert row[&#x27;gate&#x27;]
+        yield Case(name, row[&#x27;clocks&#x27;], row[&#x27;stimulus&#x27;], row[&#x27;trace&#x27;])
+    cold = json.loads((EVIDENCE / &#x27;cold.json&#x27;).read_bytes())
+    count, remainder = divmod(len(gzip.decompress((EVIDENCE / &#x27;cold.hex.gz&#x27;).read_bytes())), 7)
+    assert not remainder
+    yield Case(&#x27;cold&#x27;, count, cold[&#x27;stimulus&#x27;], cold[&#x27;capture&#x27;][&#x27;rtl&#x27;], cold)
+    for program in sorted(EXTENSIONS.glob(&#x27;*/case.py&#x27;)):
+        record = json.loads((program.parent / &#x27;capture/receipt.json&#x27;).read_bytes())
+        assert record[&#x27;case&#x27;] == program.parent.name
+        yield Case(record[&#x27;case&#x27;], record[&#x27;clocks&#x27;], record[&#x27;inputs&#x27;][&#x27;stim.txt&#x27;],
+                   record[&#x27;capture&#x27;][&#x27;rtl&#x27;], record, True)
+
+
+def run(case, output, tools):
+    folder = output / case.name
+    if case.extension:
+        command = [EXTENSIONS / &#x27;run.py&#x27;, case.name, &#x27;--out&#x27;, folder]
+    elif case.name == &#x27;cold&#x27;:
+        command = [&#x27;simulate.py&#x27;, &#x27;cold&#x27;, folder]
+    else:
+        command = [&#x27;simulate.py&#x27;, &#x27;suite&#x27;, folder, &#x27;--case&#x27;, case.name]
+    log = output / (case.name + &#x27;.log&#x27;)
+    with log.open(&#x27;xb&#x27;) as stream:
+        result = subprocess.run([sys.executable, &#x27;-IB&#x27;, *command, &#x27;--model&#x27;, &#x27;both&#x27;, *tools],
+                                cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT)
+    if result.returncode:
+        raise RuntimeError(f&#x27;{case.name} failed. See {log}&#x27;)
+    receipt = json.loads((folder / &#x27;receipt.json&#x27;).read_bytes())
+    assert receipt[&#x27;capture&#x27;] == {&#x27;gate&#x27;: case.digest, &#x27;rtl&#x27;: case.digest}, case.name
+    if case.original:
+        assert receipt == case.original, case.name
+    else:
+        assert receipt[&#x27;stimulus&#x27;] == case.stimulus, case.name
+    assert (folder / &#x27;gate/out.hex&#x27;).stat().st_size == 7 * case.clocks
+    print(f&#x27;{case.name:16} {case.clocks:&gt;10,} clocks  {case.digest}&#x27;, flush=True)
+    return case.name, dict(clocks=case.clocks, trace=case.digest, stimulus=case.stimulus)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument(&#x27;--out&#x27;, type=Path, help=&#x27;new directory outside the checkout&#x27;)
+    parser.add_argument(&#x27;--kit&#x27;, type=Path, help=&#x27;IHP libs.ref directory&#x27;)
+    parser.add_argument(&#x27;--bin&#x27;, type=Path, help=&#x27;directory containing iverilog and vvp&#x27;)
+    parser.add_argument(&#x27;--jobs&#x27;, type=int, choices=range(1, 5), default=1)
+    parser.add_argument(&#x27;--list&#x27;, action=&#x27;store_true&#x27;, help=&#x27;show the saved test inventory only&#x27;)
+    args = parser.parse_args()
+    selected = sorted(cases(), key=lambda case: -case.clocks)
+    assert len({c.digest for c in selected}) == len({c.name for c in selected}) == len(selected)
+    for c in selected:
+        if c.original:
+            assert c.original[&#x27;capture&#x27;] == {&#x27;gate&#x27;: c.digest, &#x27;rtl&#x27;: c.digest}
+    if args.list:
+        for c in selected:
+            print(f&#x27;{c.name:16} {c.clocks:&gt;10,} clocks&#x27;)
+    else:
+        if args.out is None or args.kit is None or args.out.resolve().is_relative_to(ROOT):
+            parser.error(&#x27;provide --out outside this checkout and --kit&#x27;)
+        tools = [&#x27;--kit&#x27;, args.kit.resolve(strict=True)]
+        if args.bin:
+            tools.extend([&#x27;--bin&#x27;, args.bin.resolve(strict=True)])
+        output = args.out.resolve()
+        output.mkdir(parents=True)
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            checked = dict(pool.map(lambda c: run(c, output, tools), selected))
+        (output / &#x27;checked.json&#x27;).write_text(json.dumps(checked, indent=2) + &#x27;\n&#x27;)
+    print(f&#x27;{len(selected)} cases, {sum(c.clocks for c in selected):,} clocks per model&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    if not __debug__:
+        raise SystemExit(&#x27;Enable Python assertions.&#x27;)
+    main()
+</pre></article>
 <article class="srcpage" id="source-examplesreceiverasm"><h1>examples/receiver.asm</h1><p>Use Back to return to the guide.</p><pre>.lane A 5
 PIN UO2 HIGH 1
 CAP UI3 LOW UI3 EDGE 8
@@ -33831,12 +34093,12 @@ show();requestAnimationFrame(resize);
 })();
 </script>
 <script>(() => {
- const data=[{"name":"mixed","title":"Six edges","detail":"The peers start at different times. All six lanes change a pin on the marked clock.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1,360,720],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":213982,"end":214703,"cursor":214342},{"name":"mixed","title":"A bad stop bit","detail":"B refuses the damaged request. The UART line stays high. Five other transitions still land on the reference clock.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":237326,"end":238047,"cursor":237686},{"name":"mixed","title":"Change one bit","detail":"The SPI command changes from 76 to 56 hex. The reply now starts with a one. The other five lanes keep their appointments.","wave":{"UO1 SPI":[1,530,710],"PAD4 UART":[1,360,720],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":261246,"end":261967,"cursor":261606},{"name":"mixed","title":"Replace B","detail":"The five active lanes change pins on the same tick as bit 24 of the memory echo. B stays paused.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":319054,"end":319775,"cursor":319414},{"name":"ibus","title":"Temperature sample","detail":"Request 04A15AFF hex. The sensor begins its reply after 6000 clocks and sends 06A1560200FF hex. B keeps sending on UO4.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105],"OE0 Atlas":[0,27792,28834,29876,32480,33001,33522,34043,36127,36648,37169,38210,39252,40294,40815,41336,41857,42378,42898,43419,44461,44982,48107,48628,53316,53838,54359],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,27792,28834,29876,32480,33001,33522,34043,36127,36648,37169,38210,39252,40294,40815,41336,41857,42378,42898,43419,44461,44982,48107,48628,53316,53838,54359],"UO4 UART":[1,52,1492,2452,3892,4852,6292,7252,8692,9652,11092,12052,13492,14452,15892,16852,18292,19252,20692,21652,23092,24052,25492,26452,27892,28852,30292,31252,32692,33652,35092,36052,37492,38452,39892,40852,42292,43252,44692,45652,47092,48052,49492,50452,51892,52852,54292,55252,56692,57652,59092,60052,61492]},"rate":60,"start":1319136,"end":1380736,"cursor":1346928},{"name":"ibus","title":"Checksum carry","detail":"Request 04A15AFF hex. The sensor begins its reply after 6048 clocks and sends 06A15702FFFE hex. B keeps sending on UO4.","wave":{"EXT0 peer":[1,161,1709,2225,4805,5321,5837,6353,8417,8933,9449,10481,11513,12029,12545,13577,14093,14609,15125,15641,16157],"OE0 Atlas":[0,26849,27891,28933,31537,32058,32579,33100,35184,35705,36226,37267,37788,39351,39872,40393,40914,41435,41955,42476,43518,44039,47164,47685,48206,52895,53937],"PAD0 wire":[1,161,1709,2225,4805,5321,5837,6353,8417,8933,9449,10481,11513,12029,12545,13577,14093,14609,15125,15641,16157,26849,27891,28933,31537,32058,32579,33100,35184,35705,36226,37267,37788,39351,39872,40393,40914,41435,41955,42476,43518,44039,47164,47685,48206,52895,53937],"UO4 UART":[1,52,292,532,772,1012,2212,2452,2692,2932,3172,3412,4612,4852,5092,5332,5572,5812,7012,7252,7492,7732,7972,8212,9412,9652,9892,10132,10372,10612,11812,12052,12292,12532,12772,13012,14212,14452,14692,14932,15172,15412,16612,16852,17092,17332,17572,17812,19012,19252,19492,19732,19972,20212,21412,21652,21892,22132,22372,22612,23812,24052,24292,24532,24772,25012,26212,26452,26692,26932,27172,27412,28612,28852,29092,29332,29572,29812,31012,31252,31492,31732,31972,32212,33412,33652,33892,34132,34372,34612,35812,36052,36292,36532,36772,37012,38212,38452,38692,38932,39172,39412,40612,40852,41092,41332,41572,41812,43012,43252,43492,43732,43972,44212,45412,45652,45892,46132,46372,46612,47812,48052,48292,48532,48772,49012,50212,50452,50692,50932,51172,51412,52612,52852,53092,53332,53572,53812,55012,55252,55492,55732,55972,56212,57412,57652,57892,58132,58372,58612,59812,60052,60292,60532,60772,61012]},"rate":60,"start":1385110,"end":1446710,"cursor":1411959},{"name":"ibus","title":"Bad checksum","detail":"Request 04A15BFF hex. The sensor rejects the packet. OE0 stays low. Check the external waveform and the framing separately.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,11897,12938,13459,14501,15022,15542,16063,16584,17105],"OE0 Atlas":[0],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,11897,12938,13459,14501,15022,15542,16063,16584,17105],"UO4 UART":[1,52,292,532,1012,1492,1972,2452,2692,2932,3412,3892,4372,4852,5092,5332,5812,6292,6772,7252,7492,7732,8212,8692,9172,9652,9892,10132,10612,11092,11572,12052,12292,12532,13012,13492,13972,14452,14692,14932,15412,15892,16372,16852,17092,17332,17812,18292,18772,19252,19492,19732,20212,20692,21172,21652,21892,22132,22612,23092,23572,24052,24292,24532,25012,25492,25972,26452,26692,26932,27412,27892,28372,28852,29092,29332,29812,30292,30772,31252,31492,31732,32212,32692,33172,33652,33892,34132,34612,35092,35572,36052,36292,36532,37012,37492,37972,38452,38692,38932,39412,39892,40372,40852,41092,41332,41812,42292,42772,43252,43492,43732,44212,44692,45172,45652,45892,46132,46612,47092,47572,48052,48292,48532,49012,49492,49972,50452,50692,50932,51412,51892,52372,52852,53092,53332,53812,54292,54772,55252,55492,55732,56212,56692,57172,57652,57892,58132,58612,59092,59572,60052,60292,60532,61012,61492]},"rate":60,"start":1649006,"end":1710606,"cursor":1670798},{"name":"ibus","title":"Broken stop bit","detail":"Request 04A15AFF hex. The sensor rejects the packet. OE0 stays low. Check the external waveform and the framing separately.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,21272,21792],"OE0 Atlas":[0],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,21272,21792],"UO4 UART":[1,52,532,772,1252,1492,1732,1972,2212,2452,2932,3172,3652,3892,4132,4372,4612,4852,5332,5572,6052,6292,6532,6772,7012,7252,7732,7972,8452,8692,8932,9172,9412,9652,10132,10372,10852,11092,11332,11572,11812,12052,12532,12772,13252,13492,13732,13972,14212,14452,14932,15172,15652,15892,16132,16372,16612,16852,17332,17572,18052,18292,18532,18772,19012,19252,19732,19972,20452,20692,20932,21172,21412,21652,22132,22372,22852,23092,23332,23572,23812,24052,24532,24772,25252,25492,25732,25972,26212,26452,26932,27172,27652,27892,28132,28372,28612,28852,29332,29572,30052,30292,30532,30772,31012,31252,31732,31972,32452,32692,32932,33172,33412,33652,34132,34372,34852,35092,35332,35572,35812,36052,36532,36772,37252,37492,37732,37972,38212,38452,38932,39172,39652,39892,40132,40372,40612,40852,41332,41572,42052,42292,42532,42772,43012,43252,43732,43972,44452,44692,44932,45172,45412,45652,46132,46372,46852,47092,47332,47572,47812,48052,48532,48772,49252,49492,49732,49972,50212,50452,50932,51172,51652,51892,52132,52372,52612,52852,53332,53572,54052,54292,54532,54772,55012,55252,55732,55972,56452,56692,56932,57172,57412,57652,58132,58372,58852,59092,59332,59572,59812,60052,60532,60772,61252,61492]},"rate":60,"start":1978972,"end":2040572,"cursor":2000764},{"name":"usb_ls","title":"USB OUT","detail":"The token and data pass. UO3 enables the ACK three bit times after the end of the data packet.","wave":{"UI3 D\u2212":[1,60,120,180,240,300,360,420,600,660,720,780,1080,1140,1200,1260,1320,1380,1500,1560,1620,1800,1920,1980,2100,2280,2340,2400,2460,2520,2580,2640,2880,2940,3000,3060,3240,3360,3540,3660,3720,3780,3840,3900,3960,4020,4200,4260,4380,4440,4500,4560,4800],"UI4 D+":[0,60,120,180,240,300,360,420,600,660,720,780,1080,1140,1200,1260,1320,1380,1500,1560,1620,1800,1920,2280,2340,2400,2460,2520,2580,2640,2880,2940,3000,3060,3240,3360,3540,3660,3720,3780,3840,3900,3960,4020,4200,4260,4380,4440,4500,4560,4680],"UO3 enable":[0,4980,6120],"UO1 D\u2212":[1,4980,5040,5100,5160,5220,5280,5340,5460,5580,5640,5760,6060],"UO2 D+":[0,4980,5040,5100,5160,5220,5280,5340,5460,5580,5640,5760,5940]},"rate":90,"start":197300,"end":203640,"cursor":202280},{"name":"usb_ls","title":"Flipped USB bit","detail":"A changed data bit fails CRC16. UO3 stays low during the reply slot.","wave":{"UI3 D\u2212":[1,66,126,186,246,306,366,426,606,666,726,786,1086,1146,1206,1266,1326,1386,1506,1566,1626,1806,1926,1986,2106,2286,2346,2406,2466,2526,2586,2646,2886,2946,3006,3066,3306,3726,3786,3846,3906,3966,4026,4086,4206,4266,4686,4806,4926],"UI4 D+":[0,66,126,186,246,306,366,426,606,666,726,786,1086,1146,1206,1266,1326,1386,1506,1566,1626,1806,1926,2286,2346,2406,2466,2526,2586,2646,2886,2946,3006,3066,3306,3726,3786,3846,3906,3966,4026,4086,4206,4266,4686],"UO3 enable":[0],"UO1 D\u2212":[1],"UO2 D+":[0]},"rate":90,"start":266390,"end":272780,"cursor":271496},{"name":"ethernet10","title":"ARP reply","detail":"A valid broadcast asks for 192.0.2.1. At the TX_EN rise the unicast reply begins. One bit occupies nine clocks.","wave":{"PAD4 RX_DV":[0,67,5251],"UI5 RXD":[0,67,76,85,94,103,112,121,130,139,148,157,166,175,184,193,202,211,220,229,238,247,256,265,274,283,292,301,310,319,328,337,346,355,364,373,382,391,400,409,418,427,436,445,454,463,472,481,490,499,508,517,526,535,544,553,562,571,580,589,598,607,616,625,1075,1084,1093,1444,1453,1534,1543,1588,1606,1723,1732,1822,1831,1948,1966,2029,2038,2155,2164,2236,2245,2596,2605,2713,2731,2812,2821,2884,2893,3433,3451,3532,3541,3595,3604,4963,4972,4981,4990,4999,5035,5053,5071,5098,5116,5125,5152,5161,5170,5179,5197,5206,5215],"UO3 TX_EN":[0,6172,11356],"UO2 TXD":[0,6172,6181,6190,6199,6208,6217,6226,6235,6244,6253,6262,6271,6280,6289,6298,6307,6316,6325,6334,6343,6352,6361,6370,6379,6388,6397,6406,6415,6424,6433,6442,6451,6460,6469,6478,6487,6496,6505,6514,6523,6532,6541,6550,6559,6568,6577,6586,6595,6604,6613,6622,6631,6640,6649,6658,6667,6676,6685,6694,6703,6712,6721,6730,6748,6757,6766,7117,7126,7189,7198,7540,7549,7639,7648,7693,7711,7828,7837,7927,7936,8053,8071,8134,8143,8269,8278,8341,8350,8692,8701,8818,8836,8917,8926,8980,8989,9061,9070,9421,9430,9538,9556,9637,9646,9709,9718,11068,11077,11104,11113,11149,11158,11176,11212,11239,11248,11257,11293,11302,11320,11329,11347]},"rate":90,"start":198120,"end":209600,"cursor":204292},{"name":"ethernet10","title":"Corrupt check sequence","detail":"Only the first check bit changes. No transmit enable follows this request.","wave":{"PAD4 RX_DV":[0,70,5254],"UI5 RXD":[0,70,79,88,97,106,115,124,133,142,151,160,169,178,187,196,205,214,223,232,241,250,259,268,277,286,295,304,313,322,331,340,349,358,367,376,385,394,403,412,421,430,439,448,457,466,475,484,493,502,511,520,529,538,547,556,565,574,583,592,601,610,619,628,1078,1087,1096,1447,1456,1537,1546,1591,1609,1726,1735,1825,1834,1951,1969,2032,2041,2158,2167,2239,2248,2599,2608,2716,2734,2815,2824,2887,2896,3436,3454,3535,3544,3598,3607,4984,4993,5002,5038,5056,5074,5101,5119,5128,5155,5164,5173,5182,5200,5209,5218],"UO3 TX_EN":[0],"UO2 TXD":[0]},"rate":90,"start":211300,"end":222780,"cursor":217475},{"name":"spi_target","title":"SPI register","detail":"A mode-0 controller writes 96 hex. Clock the register back in the next selection.","wave":{"UI3 select":[0,20,60,654,694,1288,1328],"UI4 clock":[1,2,78,96,114,132,150,168,186,204,222,240,258,276,294,312,330,348,366,384,402,420,438,456,474,492,510,528,546,564,582,600,618,636,712,730,748,766,784,802,820,838,856,874,892,910,928,946,964,982,1000,1018,1036,1054,1072,1090,1108,1126,1144,1162,1180,1198,1216,1234,1252,1270,1346],"PAD0 MOSI":[0,28,60,276,312,348,384,456,492,528,600,662,694,910,982,1296,1328],"UO1 MISO":[0,6,1023,1095,1131,1167,1239,1274]},"rate":90,"start":197810,"end":199160,"cursor":198504}], id=s=>document.getElementById(s);
+ const data=[{"name":"mixed","title":"Six edges","detail":"The peers start at different times. All six lanes change a pin on the marked clock.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1,360,720],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":213982,"end":214703,"cursor":214342},{"name":"mixed","title":"A bad stop bit","detail":"B refuses the damaged request. The UART line stays high. Five other transitions still land on the reference clock.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":237326,"end":238047,"cursor":237686},{"name":"mixed","title":"Change one bit","detail":"The SPI command changes from 76 to 56 hex. The reply now starts with a one. The other five lanes keep their appointments.","wave":{"UO1 SPI":[1,530,710],"PAD4 UART":[1,360,720],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":261246,"end":261967,"cursor":261606},{"name":"mixed","title":"Replace B","detail":"The five active lanes change pins on the same tick as bit 24 of the memory echo. B stays paused.","wave":{"UO1 SPI":[1,360,530,710],"PAD4 UART":[1],"PAD6 SCL":[1,135,360,585],"UO7 direction":[1,360],"UO5 Manchester":[0,180,360,540,720],"PAD3 MDC":[1,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675,720]},"rate":90,"start":319054,"end":319775,"cursor":319414},{"name":"ibus","title":"Temperature sample","detail":"Request 04A15AFF hex. The sensor begins its reply after 6000 clocks and sends 06A1560200FF hex. B keeps sending on UO4.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105],"OE0 Atlas":[0,27792,28834,29876,32480,33001,33522,34043,36127,36648,37169,38210,39252,40294,40815,41336,41857,42378,42898,43419,44461,44982,48107,48628,53316,53838,54359],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,27792,28834,29876,32480,33001,33522,34043,36127,36648,37169,38210,39252,40294,40815,41336,41857,42378,42898,43419,44461,44982,48107,48628,53316,53838,54359],"UO4 UART":[1,52,1492,2452,3892,4852,6292,7252,8692,9652,11092,12052,13492,14452,15892,16852,18292,19252,20692,21652,23092,24052,25492,26452,27892,28852,30292,31252,32692,33652,35092,36052,37492,38452,39892,40852,42292,43252,44692,45652,47092,48052,49492,50452,51892,52852,54292,55252,56692,57652,59092,60052,61492]},"rate":60,"start":1319136,"end":1380736,"cursor":1346928},{"name":"ibus","title":"Checksum carry","detail":"Request 04A15AFF hex. The sensor begins its reply after 6048 clocks and sends 06A15702FFFE hex. B keeps sending on UO4.","wave":{"EXT0 peer":[1,161,1709,2225,4805,5321,5837,6353,8417,8933,9449,10481,11513,12029,12545,13577,14093,14609,15125,15641,16157],"OE0 Atlas":[0,26849,27891,28933,31537,32058,32579,33100,35184,35705,36226,37267,37788,39351,39872,40393,40914,41435,41955,42476,43518,44039,47164,47685,48206,52895,53937],"PAD0 wire":[1,161,1709,2225,4805,5321,5837,6353,8417,8933,9449,10481,11513,12029,12545,13577,14093,14609,15125,15641,16157,26849,27891,28933,31537,32058,32579,33100,35184,35705,36226,37267,37788,39351,39872,40393,40914,41435,41955,42476,43518,44039,47164,47685,48206,52895,53937],"UO4 UART":[1,52,292,532,772,1012,2212,2452,2692,2932,3172,3412,4612,4852,5092,5332,5572,5812,7012,7252,7492,7732,7972,8212,9412,9652,9892,10132,10372,10612,11812,12052,12292,12532,12772,13012,14212,14452,14692,14932,15172,15412,16612,16852,17092,17332,17572,17812,19012,19252,19492,19732,19972,20212,21412,21652,21892,22132,22372,22612,23812,24052,24292,24532,24772,25012,26212,26452,26692,26932,27172,27412,28612,28852,29092,29332,29572,29812,31012,31252,31492,31732,31972,32212,33412,33652,33892,34132,34372,34612,35812,36052,36292,36532,36772,37012,38212,38452,38692,38932,39172,39412,40612,40852,41092,41332,41572,41812,43012,43252,43492,43732,43972,44212,45412,45652,45892,46132,46372,46612,47812,48052,48292,48532,48772,49012,50212,50452,50692,50932,51172,51412,52612,52852,53092,53332,53572,53812,55012,55252,55492,55732,55972,56212,57412,57652,57892,58132,58372,58612,59812,60052,60292,60532,60772,61012]},"rate":60,"start":1385110,"end":1446710,"cursor":1411959},{"name":"ibus","title":"Bad checksum","detail":"Request 04A15BFF hex. The sensor rejects the packet. OE0 stays low. Check the external waveform and the framing separately.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,11897,12938,13459,14501,15022,15542,16063,16584,17105],"OE0 Atlas":[0],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,11897,12938,13459,14501,15022,15542,16063,16584,17105],"UO4 UART":[1,52,292,532,1012,1492,1972,2452,2692,2932,3412,3892,4372,4852,5092,5332,5812,6292,6772,7252,7492,7732,8212,8692,9172,9652,9892,10132,10612,11092,11572,12052,12292,12532,13012,13492,13972,14452,14692,14932,15412,15892,16372,16852,17092,17332,17812,18292,18772,19252,19492,19732,20212,20692,21172,21652,21892,22132,22612,23092,23572,24052,24292,24532,25012,25492,25972,26452,26692,26932,27412,27892,28372,28852,29092,29332,29812,30292,30772,31252,31492,31732,32212,32692,33172,33652,33892,34132,34612,35092,35572,36052,36292,36532,37012,37492,37972,38452,38692,38932,39412,39892,40372,40852,41092,41332,41812,42292,42772,43252,43492,43732,44212,44692,45172,45652,45892,46132,46612,47092,47572,48052,48292,48532,49012,49492,49972,50452,50692,50932,51412,51892,52372,52852,53092,53332,53812,54292,54772,55252,55492,55732,56212,56692,57172,57652,57892,58132,58612,59092,59572,60052,60292,60532,61012,61492]},"rate":60,"start":1649006,"end":1710606,"cursor":1670798},{"name":"ibus","title":"Broken stop bit","detail":"Request 04A15AFF hex. The sensor rejects the packet. OE0 stays low. Check the external waveform and the framing separately.","wave":{"EXT0 peer":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,21272,21792],"OE0 Atlas":[0],"PAD0 wire":[1,959,2522,3042,5647,6167,6688,7209,9292,9813,10334,11376,12417,12938,13459,14501,15022,15542,16063,16584,17105,21272,21792],"UO4 UART":[1,52,532,772,1252,1492,1732,1972,2212,2452,2932,3172,3652,3892,4132,4372,4612,4852,5332,5572,6052,6292,6532,6772,7012,7252,7732,7972,8452,8692,8932,9172,9412,9652,10132,10372,10852,11092,11332,11572,11812,12052,12532,12772,13252,13492,13732,13972,14212,14452,14932,15172,15652,15892,16132,16372,16612,16852,17332,17572,18052,18292,18532,18772,19012,19252,19732,19972,20452,20692,20932,21172,21412,21652,22132,22372,22852,23092,23332,23572,23812,24052,24532,24772,25252,25492,25732,25972,26212,26452,26932,27172,27652,27892,28132,28372,28612,28852,29332,29572,30052,30292,30532,30772,31012,31252,31732,31972,32452,32692,32932,33172,33412,33652,34132,34372,34852,35092,35332,35572,35812,36052,36532,36772,37252,37492,37732,37972,38212,38452,38932,39172,39652,39892,40132,40372,40612,40852,41332,41572,42052,42292,42532,42772,43012,43252,43732,43972,44452,44692,44932,45172,45412,45652,46132,46372,46852,47092,47332,47572,47812,48052,48532,48772,49252,49492,49732,49972,50212,50452,50932,51172,51652,51892,52132,52372,52612,52852,53332,53572,54052,54292,54532,54772,55012,55252,55732,55972,56452,56692,56932,57172,57412,57652,58132,58372,58852,59092,59332,59572,59812,60052,60532,60772,61252,61492]},"rate":60,"start":1978972,"end":2040572,"cursor":2000764},{"name":"usb_ls","title":"USB OUT","detail":"The token and data pass. UO3 enables the ACK three bit times after the end of the data packet.","wave":{"UI3 D\u2212":[1,60,120,180,240,300,360,420,600,660,720,780,1080,1140,1200,1260,1320,1380,1500,1560,1620,1800,1920,1980,2100,2280,2340,2400,2460,2520,2580,2640,2880,2940,3000,3060,3240,3360,3540,3660,3720,3780,3840,3900,3960,4020,4200,4260,4380,4440,4500,4560,4800],"UI4 D+":[0,60,120,180,240,300,360,420,600,660,720,780,1080,1140,1200,1260,1320,1380,1500,1560,1620,1800,1920,2280,2340,2400,2460,2520,2580,2640,2880,2940,3000,3060,3240,3360,3540,3660,3720,3780,3840,3900,3960,4020,4200,4260,4380,4440,4500,4560,4680],"UO3 enable":[0,4980,6120],"UO1 D\u2212":[1,4980,5040,5100,5160,5220,5280,5340,5460,5580,5640,5760,6060],"UO2 D+":[0,4980,5040,5100,5160,5220,5280,5340,5460,5580,5640,5760,5940]},"rate":90,"start":197300,"end":203640,"cursor":202280},{"name":"usb_ls","title":"Flipped USB bit","detail":"A changed data bit fails CRC16. UO3 stays low during the reply slot.","wave":{"UI3 D\u2212":[1,66,126,186,246,306,366,426,606,666,726,786,1086,1146,1206,1266,1326,1386,1506,1566,1626,1806,1926,1986,2106,2286,2346,2406,2466,2526,2586,2646,2886,2946,3006,3066,3306,3726,3786,3846,3906,3966,4026,4086,4206,4266,4686,4806,4926],"UI4 D+":[0,66,126,186,246,306,366,426,606,666,726,786,1086,1146,1206,1266,1326,1386,1506,1566,1626,1806,1926,2286,2346,2406,2466,2526,2586,2646,2886,2946,3006,3066,3306,3726,3786,3846,3906,3966,4026,4086,4206,4266,4686],"UO3 enable":[0],"UO1 D\u2212":[1],"UO2 D+":[0]},"rate":90,"start":266390,"end":272780,"cursor":271496},{"name":"ethernet10","title":"ARP reply","detail":"A valid broadcast asks for 192.0.2.1. At the TX_EN rise the unicast reply begins. One bit occupies nine clocks.","wave":{"PAD4 RX_DV":[0,67,5251],"UI5 RXD":[0,67,76,85,94,103,112,121,130,139,148,157,166,175,184,193,202,211,220,229,238,247,256,265,274,283,292,301,310,319,328,337,346,355,364,373,382,391,400,409,418,427,436,445,454,463,472,481,490,499,508,517,526,535,544,553,562,571,580,589,598,607,616,625,1075,1084,1093,1444,1453,1534,1543,1588,1606,1723,1732,1822,1831,1948,1966,2029,2038,2155,2164,2236,2245,2596,2605,2713,2731,2812,2821,2884,2893,3433,3451,3532,3541,3595,3604,4963,4972,4981,4990,4999,5035,5053,5071,5098,5116,5125,5152,5161,5170,5179,5197,5206,5215],"UO3 TX_EN":[0,6172,11356],"UO2 TXD":[0,6172,6181,6190,6199,6208,6217,6226,6235,6244,6253,6262,6271,6280,6289,6298,6307,6316,6325,6334,6343,6352,6361,6370,6379,6388,6397,6406,6415,6424,6433,6442,6451,6460,6469,6478,6487,6496,6505,6514,6523,6532,6541,6550,6559,6568,6577,6586,6595,6604,6613,6622,6631,6640,6649,6658,6667,6676,6685,6694,6703,6712,6721,6730,6748,6757,6766,7117,7126,7189,7198,7540,7549,7639,7648,7693,7711,7828,7837,7927,7936,8053,8071,8134,8143,8269,8278,8341,8350,8692,8701,8818,8836,8917,8926,8980,8989,9061,9070,9421,9430,9538,9556,9637,9646,9709,9718,11068,11077,11104,11113,11149,11158,11176,11212,11239,11248,11257,11293,11302,11320,11329,11347]},"rate":90,"start":198120,"end":209600,"cursor":204292},{"name":"ethernet10","title":"Corrupt check sequence","detail":"Only the first check bit changes. No transmit enable follows this request.","wave":{"PAD4 RX_DV":[0,70,5254],"UI5 RXD":[0,70,79,88,97,106,115,124,133,142,151,160,169,178,187,196,205,214,223,232,241,250,259,268,277,286,295,304,313,322,331,340,349,358,367,376,385,394,403,412,421,430,439,448,457,466,475,484,493,502,511,520,529,538,547,556,565,574,583,592,601,610,619,628,1078,1087,1096,1447,1456,1537,1546,1591,1609,1726,1735,1825,1834,1951,1969,2032,2041,2158,2167,2239,2248,2599,2608,2716,2734,2815,2824,2887,2896,3436,3454,3535,3544,3598,3607,4984,4993,5002,5038,5056,5074,5101,5119,5128,5155,5164,5173,5182,5200,5209,5218],"UO3 TX_EN":[0],"UO2 TXD":[0]},"rate":90,"start":211300,"end":222780,"cursor":217475},{"name":"spi_target","title":"SPI register","detail":"A mode-0 controller writes 96 hex. Clock the register back in the next selection.","wave":{"UI3 select":[0,20,60,654,694,1288,1328],"UI4 clock":[1,2,78,96,114,132,150,168,186,204,222,240,258,276,294,312,330,348,366,384,402,420,438,456,474,492,510,528,546,564,582,600,618,636,712,730,748,766,784,802,820,838,856,874,892,910,928,946,964,982,1000,1018,1036,1054,1072,1090,1108,1126,1144,1162,1180,1198,1216,1234,1252,1270,1346],"PAD0 MOSI":[0,28,60,276,312,348,384,456,492,528,600,662,694,910,982,1296,1328],"UO1 MISO":[0,6,1023,1095,1131,1167,1239,1274]},"rate":90,"start":197810,"end":199160,"cursor":198504},{"name":"arbitration","title":"Lost at ID0","detail":"Atlas sends 403 hex. The peer wins with 402. Atlas releases the wire and takes it back only for ACK, 120 clocks starting at the marker.","wave":{"EXT0 peer":[1,1580,2180,2300,2540,2660,2900,3140,3260,3500,3620,3860,3980,4100,4340,4460,4820,5420,5540],"OE0 Atlas":[0,140,260,380,980,1100,1460,5660,5780],"PAD0 bus":[1,140,260,380,980,1100,1460,1580,2180,2300,2540,2660,2900,3140,3260,3500,3620,3860,3980,4100,4340,4460,4820,5420,5540,5660,5780]},"rate":60,"start":218888,"end":226000,"cursor":224548},{"name":"arbitration","title":"Damaged winner","detail":"The same sender wins but the CRC fails. Atlas stays off the bus through the expected ACK time.","wave":{"EXT0 peer":[1,1580,2180,2300,2540,2660,2900,3140,3260,3500,3620,3860,3980,4100,4340,4460,4820,5300,5420],"OE0 Atlas":[0,140,260,380,980,1100,1460],"PAD0 bus":[1,140,260,380,980,1100,1460,1580,2180,2300,2540,2660,2900,3140,3260,3500,3620,3860,3980,4100,4340,4460,4820,5300,5420]},"rate":60,"start":226110,"end":233222,"cursor":231770},{"name":"usb_control","title":"Descriptor","detail":"First eight bytes of the device descriptor. The three drive intervals are the setup ACK, the data packet and the final ACK. The marker starts the data packet.","wave":{"UI3 D\u2212":[1,54,114,174,234,294,354,414,594,774,894,954,1014,1074,1134,1194,1254,1314,1374,1434,1494,1554,1614,1674,1794,1854,1914,1974,2094,2274,2334,2394,2454,2514,2574,2634,2874,2934,2994,3054,3234,3294,3354,3414,3474,3534,3594,3714,3894,3954,4014,4074,4134,4194,4254,4314,4374,4434,4494,4554,4614,4734,4794,4854,4914,4974,5034,5094,5154,5214,5274,5334,5394,5454,5514,5574,5634,5694,5754,5814,5874,5934,5994,6054,6114,6174,6234,6354,6414,6474,6534,6594,6654,6714,6774,6834,6894,6954,7014,7194,7314,7554,7614,7734,7854,7914,8154,9656,9716,9776,9836,9896,9956,10016,10196,10256,10376,10556,10616,10676,10736,10796,10856,10916,10976,11036,11096,11156,11216,11276,11396,11456,11516,11576,11696,17970,18030,18090,18150,18210,18270,18330,18450,18570,18630,18750,19050,19295,19355,19415,19475,19535,19595,19655,19835,19895,19955,20015,20255,20315,20375,20435,20495,20555,20615,20675,20735,20795,20855,20915,21035,21095,21155,21215,21335,21521,21581,21641,21701,21761,21821,21881,22121,22241,22301,22421,22481,22541,22601,22661,22721,22781,22841,22901,22961,23021,23081,23141,23201,23261,23321,23381,23561],"UI4 D+":[0,54,114,174,234,294,354,414,594,774,894,954,1014,1074,1134,1194,1254,1314,1374,1434,1494,1554,1614,1674,1794,1854,1914,2274,2334,2394,2454,2514,2574,2634,2874,2934,2994,3054,3234,3294,3354,3414,3474,3534,3594,3714,3894,3954,4014,4074,4134,4194,4254,4314,4374,4434,4494,4554,4614,4734,4794,4854,4914,4974,5034,5094,5154,5214,5274,5334,5394,5454,5514,5574,5634,5694,5754,5814,5874,5934,5994,6054,6114,6174,6234,6354,6414,6474,6534,6594,6654,6714,6774,6834,6894,6954,7014,7194,7314,7554,7614,7734,7854,7914,8034,9656,9716,9776,9836,9896,9956,10016,10196,10256,10376,10556,10616,10676,10736,10796,10856,10916,10976,11036,11096,11156,11216,11276,11396,11456,11516,17970,18030,18090,18150,18210,18270,18330,18450,18570,18630,18750,18930,19295,19355,19415,19475,19535,19595,19655,19835,19895,19955,20015,20255,20315,20375,20435,20495,20555,20615,20675,20735,20795,20855,20915,21035,21095,21155,21521,21581,21641,21701,21761,21821,21881,22121,22241,22301,22421,22481,22541,22601,22661,22721,22781,22841,22901,22961,23021,23081,23141,23201,23261,23321,23381,23441],"UO3 enable":[0,8334,9474,11876,17816,23741,24881],"UO1 D\u2212":[1,8334,8394,8454,8514,8574,8634,8694,8814,8934,8994,9114,9414,11876,11936,11996,12056,12116,12176,12236,12476,12596,12656,12776,12836,12956,13016,13136,13196,13256,13376,13436,13496,13556,13616,13676,13736,13796,13856,13916,13976,14036,14096,14156,14216,14276,14396,14456,14516,14576,14636,14696,14756,14816,14876,14936,14996,15056,15116,15176,15236,15296,15356,15416,15476,15536,15596,15656,15716,15776,15836,15896,15956,16016,16076,16136,16196,16256,16316,16436,16496,16556,16616,16856,16976,17096,17336,17396,17756,23741,23801,23861,23921,23981,24041,24101,24221,24341,24401,24521,24821],"UO2 D+":[0,8334,8394,8454,8514,8574,8634,8694,8814,8934,8994,9114,9294,11876,11936,11996,12056,12116,12176,12236,12476,12596,12656,12776,12836,12956,13016,13136,13196,13256,13376,13436,13496,13556,13616,13676,13736,13796,13856,13916,13976,14036,14096,14156,14216,14276,14396,14456,14516,14576,14636,14696,14756,14816,14876,14936,14996,15056,15116,15176,15236,15296,15356,15416,15476,15536,15596,15656,15716,15776,15836,15896,15956,16016,16076,16136,16196,16256,16316,16436,16496,16556,16616,16856,16976,17096,17336,17396,17636,23741,23801,23861,23921,23981,24041,24101,24221,24341,24401,24521,24701]},"rate":90,"start":197200,"end":222330,"cursor":209076},{"name":"i2c_target","title":"First read","detail":"Atlas acknowledges address 52 hex and returns zero on the next eight clocks. It keeps SDA low across the boundary. A six-clock release here exposed a bug in the first program.","wave":{"PAD3 SCL":[1,624,930,1224,1530,1824,2130,2424,2730,3024,3330,3624,3930,4224,4530,4824,5130,5424,5730,6024,6330,6624,6930,7224,7530,7824,8130,8424,8730,9024,9330,9624,9930,10224,10530,10824,11130,11424,11730],"EXT5 peer":[1,324,648,1248,1848,2448,3648,4248,4848,11448],"OE5 Atlas":[0,5428,10829],"PAD5 SDA":[1,324,648,1248,1848,2448,3648,4248,4848,5428,10829,11448]},"rate":60,"start":197360,"end":209190,"cursor":202788},{"name":"ps2_host","title":"Identify","detail":"F holds the clock low before sending F2 hex. The keyboard supplies the clock pulses and a physical ACK. Its following FA byte is a separate reply.","wave":{"OE3 inhibit":[0,1064,8264],"PAD3 clock":[1,1064,8264,12052,13962,15942,17852,19832,21742,23722,25632,27612,29522,31502,33412,35392,37302,39282,41192,43172,45082,47062,48972,50952,52862,62104,64084,65944,67924,69784,71764,73624,75604,77464,79444,81304,83284,85144,87124,88984,90964,92824,94804,96664,98644,100504,102484],"OE5 Atlas":[0,7664,16546,20436,28216,43777,47666],"EXT5 peer":[1,49962,53502,61174,68854,72694,76534],"PAD5 data":[1,7664,16546,20436,28216,43777,47666,49962,53502,61174,68854,72694,76534]},"rate":60,"start":255000,"end":359100,"cursor":267052},{"name":"fsk_rx","title":"Good block","detail":"The simulated cassette runs at compressed timing. The file passes both checksums. Read 96 hex on eight rising clocks while valid is high. The return to idle is outside the byte. Zoom in to see individual data bits.","wave":{"UI3 sliced":[1,9,41,73,105,137,169,201,233,265,297,329,361,393,425,457,489,521,553,585,649,713,745,777,809],"UO3 valid":[0,862,943],"UO1 clock":[1,860,867,871,877,881,887,891,897,901,907,911,917,921,927,931,937,941,943],"UO2 data":[0,864,874,894,904,914,934]},"rate":60,"start":230715,"end":231794,"cursor":231582},{"name":"fsk_rx","title":"Damaged byte","detail":"Changing a file byte without updating its CRC gives status 3. The qualification line stays low and no output byte appears.","wave":{"UI3 sliced":[1,9,41,73,105,137,169,201,233,265,297,329,361,393,425,457,489,521,553,585,649,713,745,777,809],"UO3 valid":[0],"UO1 clock":[1],"UO2 data":[0]},"rate":60,"start":369915,"end":370994,"cursor":370782}], id=s=>document.getElementById(s);
  const sel=id("case"), svg=id("instrument"), slider=id("cursor"), sep=n=>n.toLocaleString("en-US");
  let row, span, low, high, left, width;
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const colors=['#225c8e','#007466','#ac4e26','#70448c','#9c325b','#65711f'];
- const labels={mixed:'Six lanes',ibus:'iBus',spi_target:'SPI',usb_ls:'USB',ethernet10:'Ethernet'};
+ const labels={arbitration:'CAN',usb_control:'USB',i2c_target:'I²C',ps2_host:'PS/2',fsk_rx:'FSK',mixed:'Six lanes',ibus:'iBus',spi_target:'SPI',usb_ls:'USB',ethernet10:'Ethernet'};
  function draw(){
   if(!row||svg.clientWidth<110)return;
   const t=+slider.value, w=svg.clientWidth, keys=Object.keys(row.wave), h=52+keys.length*51;

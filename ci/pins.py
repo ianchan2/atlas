@@ -1,4 +1,6 @@
 """Recompile the wrapper twice for each saved regression and protocol experiment."""
+from __future__ import annotations
+
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass

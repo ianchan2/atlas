@@ -1,6 +1,6 @@
 # Read the pins
 
-Open [Interactive](../Atlas.html#signals) in the local guide. Choose **Protocols** to step through a saved transaction. The plots come from the same sampled bytes used by the checkers. A transition shows the first sample at the new level.
+Open [Interactive](../Atlas.html#signals) in the local guide. Choose **Protocols** to step through a saved transaction. The twenty views use the same sampled bytes as the checkers. A transition shows the first sample at the new level.
 
 ## One small edit
 

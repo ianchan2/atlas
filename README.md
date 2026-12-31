@@ -37,7 +37,7 @@ A-E matched the control for 41,000 clocks, including 32,922 during the update.
 Rejected 5 deliberate errors.
 ```
 
-Open [Atlas.html](Atlas.html#interactive) locally. **Interactive** lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the `guide` folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.
+Open [Atlas.html](Atlas.html#interactive) locally after extracting the repository. **Interactive** lets you step through the program, zoom into the placed design and inspect individual transitions in the saved simulations. Keep the `guide` folder next to the HTML file for the full-resolution GDS view. The whole guide works offline.
 
 ## Read on
 

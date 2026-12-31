@@ -20,6 +20,12 @@ Atlas first used all 256 words of one bank for code. A second bank lets the host
 
 The last revision chose a deadline, three pin swaps, a readback check and a programmable polynomial. A fifth idea, recovering the sampling phase after each transition, fit in an ordinary [30-word program](verification.md#a-limit-worth-reproducing). That leaves the policy open to the next author.
 
+## After the freeze
+
+We kept the layout and instruction set fixed for the [new experiments](https://github.com/ianchan2/jane-street-asic/commit/990922f2c8c55087fa033d1c2566c990dd308257). Two failures changed our software. An extra MDIO wait moved a clock. Releasing SDA between an ACK and the next data bit briefly let a pull-up raise the wire. A final byte comparison would have missed the second mistake.
+
+We then [added 26 separate examples](https://github.com/ianchan2/jane-street-asic/commit/0f86f30f660dc22b4d3410a33c667dfe5c8455b5) and rechecked every plotted sample. The last two exercises put a PS/2 host and a cassette block reader on the same frozen chip. The keyboard supplies an independent clock. The cassette supplies only transitions on one input.
+
 ## Reading the history
 
 The [initial import](https://github.com/ianchan2/jane-street-asic/commit/c0373ac6e0dac6ee5a44a06baa678962faeb0e3f) through the [three-lane baseline](https://github.com/ianchan2/jane-street-asic/commit/cd003d643d3b905433118bbca186b3a3bc402413) are original commits. Later experiments were often saved as source bundles. Commits headed **Recover** reproduce the source files whose checksums matched those bundles. Their timestamps record recovery. Their parents show which designs to compare. The supporting tests in those snapshots are selected examples and can depend on old environments.

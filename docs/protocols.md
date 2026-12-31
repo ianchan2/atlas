@@ -2,12 +2,14 @@
 
 A trace can look right when the host already knows every bit. Ask a different question. Which bit does the peripheral get to choose, and how would changing it show up in the reply?
 
-All eight experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.
+All ten experiments below use the same RTL and routed netlist. Each row links to its programs, input schedule and checker. The last column gives the scope of the test.
 
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
 | [Six at once](experiment.md) | Break a UART stop bit or change a command in a live SPI transfer. Only the addressed lane changes its reply. | Scheduled peers and distinct pins. |
 | [iBus sensor](challenge.md) | Crossing a checksum carry changes three reply bytes. A bad poll gets no drive. | One synthetic temperature sensor. |
+| [PS/2 keyboard](../examples/extensions/ps2_host/README.md) | Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend. | One command or reply byte per job. The host sequences retries. |
+| [Cassette receiver](../examples/extensions/fsk_rx/README.md) | Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet. | A one-byte BBC Micro block. Compressed timing and a sliced digital input. |
 | [CAN arbitration](../examples/extensions/arbitration/README.md) | Lose arbitration, listen to the winner and decide whether to drive ACK. | Base identifiers and a modeled dominant wire. |
 | [I²C target](../examples/extensions/i2c_target/README.md) | Read the new register value after STOP. Interrupt the write and the old value survives. | One addressed byte, nominal 100 and 400 kHz. |
 | [SPI target](../examples/extensions/spi_target/README.md) | Write the register in one mode and read it back in another. | Four clock modes and a dedicated return. |
@@ -27,8 +29,16 @@ python3 -IB examples/extensions/run.py arbitration
 
 Inspect tick **220558** in this case. The winning bit has reached the sampler. Atlas next drives only at ticks **224548–224667**, the ACK slot. The fixture represents an identical shared prefix with one driver. It does not test real transceiver timing or all error states.
 
+## Which clock matters?
+
+Choose **Identify** in [the pin viewer](../Atlas.html#signals). In this capture, the PS/2 host drives both wires, then lets the keyboard supply the clocks. There are two acknowledgements. The first is a bit on the wires at the end of the command. The second is the byte `FA`. The keyboard ID should then be `AB 83`. Three attempts at the last byte have bad parity, a bad start and a bad stop. The host requests a resend each time. The [pin log](../examples/extensions/ps2_host/capture/decision.txt) shows when it finally accepts `83`.
+
+The cassette receiver has no separate clock wire. A zero takes one long cycle and a one takes two short cycles. The core samples a bit in four places. In **Good block**, zoom in on the marker to read `96`. Only count rising clocks while UO3 is high. The line also rises as the outputs return to idle at the end of the byte. In **Damaged byte**, the CRC check fails and none of the eight output clocks appears.
+
+At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for this program. The simulation compresses both the input and the program in time. It tests their ratios. The [boundary cases](../examples/extensions/fsk_rx/capture/decision.txt) include an edge delayed by 16 ticks that passes and one delayed by 17 that fails on this input.
+
 ## A useful distinction
 
 The USB descriptor demonstration recognizes a specific exchange. It cannot enumerate an arbitrary device. The Ethernet example computes a reply for a family of requesters. It can still miss a correctly formed frame if the peer is early. Neither experiment includes a physical transceiver.
 
-The [eight records](../examples/extensions/README.md) contain 4,564,026 clocks in each simulation model. Use the [trace viewer](inspection.md) to inspect the waveforms or [verification guide](verification.md) to check the outputs. The [catalogue](catalogue.md) separately lists individual frames, device transactions and smaller pieces of protocols.
+The [first eight records](../examples/extensions/README.md) and the two receivers together contain 5,885,254 clocks in each simulation model. Use the [trace viewer](inspection.md) to inspect the waveforms or [verification guide](verification.md) to check the outputs. The [catalogue](catalogue.md) separately lists individual frames, device transactions and smaller pieces of protocols.
