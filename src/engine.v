@@ -7,7 +7,7 @@ module proto_engine #(
     parameter [2:0] IN_MASK = 3'b011, OUT_MASK = 3'b111, IDLE = 3'b001,
     parameter [3:0] U_MASK = 4'hf
 ) (
-    input  wire        clk, clear, start,
+    input  wire        clk, clear, park_state, start,
     input  wire [3:0]  count,
     input  wire [7:0]  tx_head, seed_x,
     output wire [7:0]  working_x,
@@ -43,8 +43,9 @@ module proto_engine #(
     wire [7:0] target = imm;
     wire [2:0] source = issue_word[7:5];
     wire load_slot = port_live && (issue_word[15:2] == 14'h3140 || issue_word == 16'hc530);
-    wire terminal = port_live && (issue_word[15:2] == 14'h3144 ||
-                    issue_word[15:2] == 14'h3148 || issue_word == 16'hc531);
+    wire private_store = issue_word[15:4] == 12'hc71 && !issue_word[3];
+    wire terminal = private_store || (port_live && (issue_word[15:2] == 14'h3144 ||
+                    issue_word[15:2] == 14'h3148 || issue_word == 16'hc531));
     wire core_legal;
     wire legal = core_legal || load_slot || terminal;
     word_legal check_word (.word(issue_word), .legal(core_legal));
@@ -150,6 +151,25 @@ module proto_engine #(
     assign done = execute && (op == HALT || terminal);
     wire stop = done || fault != 0;
     wire launch = !busy && start;
+
+    // Only a successful PSTORE retires a write. A listener abort clears
+    // the engine but leaves all previously committed bytes intact.
+    reg [7:0] private_bytes [0:7];
+    integer slot;
+    always @(posedge clk) begin
+        if (park_state) begin
+            for (slot = 0; slot < 8; slot = slot + 1)
+                private_bytes[slot] <= 0;
+        end else if (done && private_store) private_bytes[imm[2:0]] <= x;
+    end
+
+    // At issue tick t, age is t-1. STAMP immediately after a successful
+    // CAP or WAIT records the tick of the sample that ended the poll.
+    reg [15:0] stamp;
+    always @(posedge clk) begin
+        if (clear || launch) stamp <= 0;
+        else if (execute && issue_word == 16'hc720) stamp <= age;
+    end
     wire again = op == LOOP && (!looping || repeats != 0);
     wire jump = again || op == CALL || (op == BRANCH && branch_taken);
     // At launch SRAM reads the entry word. One cycle later issue_word
@@ -278,6 +298,11 @@ module proto_engine #(
                                 tx <= {symbols,6'b0};
                                 rx <= {7'b0,pair};
                             end
+                        end
+                        7: begin
+                            if (imm[7:3] == 0) x <= private_bytes[imm[2:0]];
+                            if (imm == 8'h21) x <= stamp[7:0];
+                            if (imm == 8'h22) x <= stamp[15:8];
                         end
                         default: ;
                     endcase

@@ -6,7 +6,8 @@ module proto_queue (
     input wire commit, push, pop,
     input wire [7:0] data,
     output wire [11:0] snapshot,
-    input wire paused, step,
+    input wire paused, step, recover, purge,
+    output wire recoverable, purgeable,
     output wire start, permit, drained, room, available, failed_head, launchable,
     output wire [7:0] forward_data,
     output wire [7:0] tx_head,
@@ -22,6 +23,8 @@ module proto_queue (
     reg stopped;
     wire failed = |fault;
     wire [3:0] space = 4'd8 - rx_used;
+    assign purgeable = stopped && !busy && rx_used == 0;
+    assign recoverable = purgeable && tx_used == 0;
     assign permit = !clear && !busy && !stopped && tx_used == 0;
     assign drained = permit && rx_used == 0;
     assign room = !stopped && tx_used < 8;
@@ -62,11 +65,18 @@ module proto_queue (
             end
             tx_rd <= tx_rd + consume[2:0];
             tx_used <= tx_used + {3'b0,push} - consume;
+            // Stopped, no publication outstanding, host has drained
+            // the fault. Only the explicit purge may drop queued TX.
+            if (purge && purgeable) begin
+                tx_rd <= tx_wr;
+                tx_used <= 0;
+            end
             if (pop) rx_rd <= rx_rd + 1'b1;
             if (stage || done || failed) rx[write_pos] <= entry;
             if (stage) staged <= staged + 1'b1;
             if (done || failed) staged <= 0;
             if (failed) stopped <= 1;
+            else if (recover && recoverable) stopped <= 0;
             rx_wr <= rx_wr + publish[2:0];
             rx_used <= rx_used + publish - {3'b0,pop};
         end

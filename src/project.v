@@ -49,13 +49,14 @@ module tt_um_ianchan2_proto (
     wire sample_due;
     wire [11:0] captured [0:5];
 
+    wire [15:0] echo [0:5];
     wire [15:0] rdata =
-        ({16{addr[10:8] == 3'd0}} & inst[0]) |
-        ({16{addr[10:8] == 3'd1}} & inst[1]) |
-        ({16{addr[10:8] == 3'd2}} & inst[2]) |
-        ({16{addr[10:8] == 3'd3}} & inst[3]) |
-        ({16{addr[10:8] == 3'd4}} & inst[4]) |
-        ({16{addr[10:8] == 3'd5}} & inst[5]);
+        ({16{addr[10:8] == 3'd0}} & echo[0]) |
+        ({16{addr[10:8] == 3'd1}} & echo[1]) |
+        ({16{addr[10:8] == 3'd2}} & echo[2]) |
+        ({16{addr[10:8] == 3'd3}} & echo[3]) |
+        ({16{addr[10:8] == 3'd4}} & echo[4]) |
+        ({16{addr[10:8] == 3'd5}} & echo[5]);
     wire [11:0] snapshot =
         ({12{lane == 3'd0}} & captured[0]) |
         ({12{lane == 3'd1}} & captured[1]) |
@@ -73,12 +74,17 @@ module tt_um_ianchan2_proto (
     wire [2:0] faults [0:5];
     wire [5:0] active;
     wire page_write, route_write, run_write, trace_sel, trace_pc;
-    wire [5:0] host_tx = ~routed_in;
-    wire [5:0] host_rx = ~routed_out;
+    wire [5:0] event_admit, source_on, sink_on, owned, edge_input, pending, overflow;
+    wire [5:0] image, backup, service_ok;
+    wire service_write, updating;
+    wire [12:0] report [0:5];
+    reg [7:0] epoch;
+    wire [5:0] host_tx = ~(routed_in | source_on);
+    wire [5:0] host_rx = ~(routed_out | sink_on);
     wire [5:0] linked = routed_in | routed_out;
     wire path_idle = &(drained | ~linked);
     wire [5:0] safe_config = ~linked | {6{path_idle}};
-    wire [5:0] safe_page = drained & safe_config;
+    wire [5:0] safe_page = drained & safe_config & ~owned;
     wire [2:0] parked_fault [0:5];
     reg [2:0] fault_view;
     reg [5:0] paused;
@@ -90,13 +96,14 @@ module tt_um_ianchan2_proto (
     wire [11:0] observed;
     wire [11:0] inspection = {observed[11:9] | fault_view,observed[8:0]};
     wire [7:0] reserved = {2'b0,routed_out};
-    wire [7:0] can_step = {2'b0,paused & launchable};
+    wire [7:0] can_step = {2'b0,paused & launchable & ~owned};
     wire run_ok = data < 2 || (data == 2 && can_step[lane]);
     wire arm_a;
     reg armed_a;
-    wire no_ab = !(|((paused | routed_in | routed_out) & 6'b11));
+    wire [5:0] update_ok = paused & drained & ~linked & ~owned & ~{4'b0,armed_a,armed_a};
+    wire no_ab = !(|((paused | owned | routed_in | routed_out) & 6'b11));
     wire route_idle = (&drained[5:2]) && (armed_a || (&drained[1:0]));
-    wire route_ok = route_idle && (data[2:0] == 7 ||
+    wire route_ok = !(|owned) && route_idle && (data[2:0] == 7 ||
         (data[2:0] < 6 && data[2:0] != lane && !reserved[data[2:0]] &&
          (!armed_a || data[2:0] >= 2)));
     wire can_arm_a = no_ab && permit[1] && !status[1][10] && counts[19:16] == 1 &&
@@ -117,6 +124,8 @@ module tt_um_ianchan2_proto (
         .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
         .diag_op(diag_op), .observed(inspection),
         .host_tx(host_tx), .host_rx(host_rx), .route_fault(failed_head), .switch_ok(safe_page),
+        .update_ok(update_ok), .service_ok(service_ok), .report(report[data[2:0]]),
+        .image(image), .backup(backup), .updating(updating), .service_write(service_write),
         .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
         .route_write(route_write), .run_write(run_write),
         .trace_sel(trace_sel), .trace_pc(trace_pc),
@@ -126,7 +135,7 @@ module tt_um_ianchan2_proto (
         .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
         .c_switch(c_switch),
         .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
-        .permit(permit & safe_config), .cfg_write(cfg_write), .cfg_value(cfg_value),
+        .permit(permit & safe_config & ~owned), .cfg_write(cfg_write), .cfg_value(cfg_value),
         .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
@@ -152,6 +161,7 @@ module tt_um_ianchan2_proto (
     wire [3:0] drive [0:5];
     wire [3:0] enable [0:5];
     wire park = clear || !live;
+    always @(posedge clk) epoch <= park ? 0 : epoch + 1'b1;
     assign c_idle = safe_page[2] && counts[15:12] == 1 &&
                     enable[2] == 0 && dedicated[2][0];
     always @(posedge clk) begin
@@ -161,7 +171,7 @@ module tt_um_ianchan2_proto (
             c_flipped <= 0;
             c_fixed <= 0;
         end else begin
-            if (c_switch || stream_push[2] || (push && lane == 3'd2)) c_fixed <= 1;
+            if (c_switch || event_admit[2] || stream_push[2] || (push && lane == 3'd2)) c_fixed <= 1;
             if (c_switch) begin
                 c_selected <= 1;
                 c_uart <= data[0];
@@ -248,9 +258,11 @@ module tt_um_ianchan2_proto (
         wire [2:0] fault;
         assign active[i] = busy;
         assign faults[i] = fault;
+        wire service_set = service_write && selected;
+        wire recover = service_set && data == 9;
         reg [2:0] saved_fault;
         always @(posedge clk) begin
-            if (park || listen || receive_b) saved_fault <= 0;
+            if (park || listen || receive_b || recover) saved_fault <= 0;
             else if (|fault) saved_fault <= fault;
         end
         assign parked_fault[i] = saved_fault;
@@ -268,16 +280,20 @@ module tt_um_ianchan2_proto (
 
         wire [7:0] next_row;
         wire request;
-        wire addressed = !live && addr[10:8] == BANK_ID;
+        reg [15:0] host_sample;
+        always @(posedge clk) host_sample <= inst[i];
+        assign echo[i] = host_sample;
+        wire addressed = (!live || updating) && addr[10:8] == BANK_ID;
         wire wr = !clear && addressed && we;
-        wire rd = !clear && (live ? request : addressed && !we);
-        wire [7:0] row = live ? next_row : addr[7:0];
-        RM_IHPSG13_1P_256x16_c2_bm_bist program_store (
+        wire rd = !clear && (addressed ? !we : live && request);
+        wire [7:0] row = addressed ? addr[7:0] : next_row;
+        wire half_select = image[i] ^ (addressed && updating);
+        RM_IHPSG13_1P_512x16_c2_bm_bist program_store (
             .A_CLK(clk), .A_MEN(wr || rd), .A_REN(rd), .A_WEN(wr),
-            .A_ADDR(row), .A_DIN(wdata), .A_DOUT(inst[i]),
+            .A_ADDR({half_select,row}), .A_DIN(wdata), .A_DOUT(inst[i]),
             .A_DLY(1'b1), .A_BM(16'hffff), .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0),
             .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0), .A_BIST_REN(1'b0),
-            .A_BIST_ADDR(8'b0), .A_BIST_DIN(16'b0), .A_BIST_BM(16'b0)
+            .A_BIST_ADDR(9'b0), .A_BIST_DIN(16'b0), .A_BIST_BM(16'b0)
         );
 
         reg [8:0] cfg;
@@ -292,15 +308,73 @@ module tt_um_ianchan2_proto (
             end
         end
 
+        // An event owns the PUSH port until explicitly released. A
+        // successful local sink and the routed consumer are exclusive.
+        reg [2:0] mode;
+        reg halted, waiting, overrun;
+        reg [8:0] remaining;
+        reg [7:0] event_byte;
+        wire purge = service_set && data == 10;
+        wire purgeable, recoverable;
+        wire active_source = source_on[i] && !halted;
+        assign owned[i] = |mode;
+        assign source_on[i] = |mode[1:0];
+        assign sink_on[i] = mode[2];
+        assign edge_input[i] = ^mode[1:0];
+        assign pending[i] = waiting;
+        assign overflow[i] = overrun;
+        wire drained_here = drained[i] || recoverable;
+        wire source_req = |data[1:0];
+        wire mode_allowed = data[7:3] == 0 && data[2:0] != 0 && safe_page[i] &&
+            (!source_req || (count == 1 && !routed_in[i])) &&
+            (!data[2] || !routed_out[i]) && (data[1:0] != 3 || cfg_valid);
+        assign service_ok[i] = mode_allowed ||
+            (data == 8 && active_source) ||
+            (data == 0 && owned[i] && !active_source && !waiting && drained_here) ||
+            (data == 9 && !owned[i] && !linked[i] && recoverable) ||
+            (data == 10 && !active_source && !linked[i] && purgeable);
+        wire stop_now = service_set && data == 8;
+        wire pin_now = i < 4 ? pins[i][0] : pins[i][3];
+        wire pin_old = i < 4 ? prev[i][0] : prev[i][3];
+        wire match_event = mode[1:0] == 3 ? remaining == 0 :
+                           pin_now != pin_old && pin_now == mode[1];
+        wire event_tick = active_source && !stop_now && match_event;
+        assign event_admit[i] = waiting && room[i];
+        assign report[i] = {saved_fault,overrun,waiting,active_source,mode[2],
+                            backup[i],image[i],busy,BANK_ID};
+        always @(posedge clk) begin
+            if (park || (service_set && data != 8)) begin
+                mode <= (park || recover || purge) ? 0 : data[2:0];
+                remaining <= cfg;
+                halted <= 0;
+                waiting <= 0;
+                overrun <= 0;
+                event_byte <= 0;
+            end else begin
+                if (stop_now) halted <= 1;
+                if (active_source && mode[1:0] == 3)
+                    remaining <= remaining == 0 ? cfg : remaining - 1'b1;
+                if (event_admit[i]) waiting <= 0;
+                if (event_tick) begin
+                    if (waiting && !room[i]) overrun <= 1;
+                    else begin
+                        waiting <= 1;
+                        event_byte <= epoch;
+                    end
+                end
+            end
+        end
+
         proto_queue fifo (
+            .purgeable(purgeable), .purge(purge), .recover(recover), .recoverable(recoverable),
             .permit(permit[i]), .drained(drained[i]), .paused(paused[i]),
             .step(selected && run_write && data == 2), .room(room[i]),
             .available(available[i]), .failed_head(failed_head[i]),
             .launchable(launchable[i]), .forward_data(forward_data[i]),
             .clk(clk), .clear(park || listen || receive_b), .count(count),
-            .commit(commit && selected), .push((push && selected) || stream_push[i]),
-            .pop((pop && selected) || stream_pop[i]),
-            .data(routed_in[i] ? routed_data[i] : data), .snapshot(status[i]),
+            .commit(commit && selected), .push((push && selected) || stream_push[i] || event_admit[i]),
+            .pop((pop && selected) || stream_pop[i] || (sink_on[i] && available[i])),
+            .data(routed_in[i] ? routed_data[i] : source_on[i] ? event_byte : data), .snapshot(status[i]),
             .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)
         );
@@ -311,7 +385,7 @@ module tt_um_ianchan2_proto (
             .IDLE(i == 5 ? 3'b000 : 3'b001)
         ) engine (
             .cfg(cfg), .cfg_valid(cfg_valid), .entry_pc({page[i],6'b0}), .issue_word(issued[i]),
-            .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
+            .clk(clk), .clear(park || abort_frame), .park_state(park), .start(start), .count(count),
             .seed_x(i == 2 ? {7'b0,c_uart} : 8'h00), .working_x(working_x),
             .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
             .port_live(listen && !park), .slot_value(i==0 ? slot_value : 8'b0),
@@ -333,7 +407,7 @@ module tt_um_ianchan2_proto (
                      {c_data, drive[5][1], drive[1][0], drive[5][0],
                       drive[3][0], drive[4][0], drive[0][0]};
     assign uio_oe = park ? 8'b0 :
-                    {c_pad_oe, enable[5][1], enable[1][0], enable[5][0],
-                     enable[3][0], enable[4][0], enable[0][0]};
+                    {c_pad_oe, enable[5][1], enable[1][0], enable[5][0] && !edge_input[5],
+                     enable[3][0], enable[4][0] && !edge_input[4], enable[0][0]};
 endmodule
 `default_nettype wire

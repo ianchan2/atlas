@@ -32,6 +32,9 @@ module word_legal (
                     // Slot words C5xx are legal only via port_live.
                     4'h6: legal = word[7:0] <= 8'h05 ||
                                   (word[7:0] >= 8'h10 && word[7:0] <= 8'h3f);
+                    4'h7: legal = word[7:0] <= 8'h07 ||  // PLOAD
+                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h17) || // PSTORE
+                                  (word[7:0] >= 8'h20 && word[7:0] <= 8'h22);   // timestamp
                     default: legal = 1'b0;
                 endcase
             end

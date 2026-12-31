@@ -1,9 +1,9 @@
-"""Wire format for a single 6AD6 owner. There is no device or network access here."""
+"""Wire format for a single 6AD7 owner. There is no device or network access here."""
 from dataclasses import dataclass
 from struct import unpack
 NAMES="ABCDEF"
 SIZE=3078
-PROFILE=0x6AD6
+PROFILE=0x6AD7
 def _limit(v,m):
     if not isinstance(v,int) or not 0<=v<=m:
         raise ValueError((v,m))
@@ -133,3 +133,41 @@ class Session:
         except BaseException:
             self.phase=None
             raise
+
+    def replace(self,lane,bank,exchange):
+        """Exchange one continuous CS window exactly once, while paused.
+
+        exchange(bits) returns (15-bit marker reply, 512-byte observed echo,
+        clean-close ACK). A high ACK commits the device even on an echo error.
+        The host owns the target and must check the bank status via diagnostic
+        before any execution or retirement. No retry on uncertainty.
+        """
+        if self.phase is None:raise LostSession("uncertain previous transaction")
+        m=marker(lane)
+        bits=replacement(lane,bank)
+        try:
+            reply,echo,ack=exchange(bits)
+            result=self.receive(m,reply,ack)
+            if not result.accepted:return 'refused'
+            if type(echo) is not bytes or echo!=bank:return 'hold-for-rollback'
+            return 'matched'
+        except BaseException:
+            self.phase=None
+            raise
+
+def service(lane,mode):
+    return Frame(_bank(lane),0,1,3,_limit(mode,10))
+def marker(lane):return Frame(7,0,1,2,0xa0+_bank(lane))
+def rollback(lane):return Frame(7,0,1,3,0xb0+_bank(lane))
+def retire(lane):return Frame(7,0,1,3,0xc0+_bank(lane))
+def diagnostic(lane):return Frame(7,0,1,3,0xd0+_bank(lane))
+def replacement(lane,bank):
+    if type(bank) is not bytes or len(bank)!=512:raise ValueError("exact 256-word program required")
+    bits=''.join(f'{b:08b}' for b in bank)
+    return marker(lane).bits()+bits+bits.translate(str.maketrans("01","10"))+format(0x5ab0+_bank(lane),"016b")
+def extract_bank(lane,boot,candidate):
+    boot_stream(boot)
+    boot_stream(candidate)
+    if candidate[:6]!=boot[:6]:raise ValueError("live replacement cannot change counts")
+    offset=6+512*_bank(lane)
+    return bytes(candidate[offset:offset+512])

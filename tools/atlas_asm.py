@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Assemble and check one six-lane 6AD6 SRAM image. Python 3.9+."""
+"""Assemble and check one six-lane 6AD7 SRAM image. Python 3.9+."""
 import argparse
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
@@ -10,7 +10,7 @@ import struct
 
 
 LANES = "ABCDEF"
-PROFILE = 0x6AD6
+PROFILE = 0x6AD7
 PAD = 0xFFFF
 # In selector order. UIO starts at local selector 3. C assumes unflipped pads.
 PADS = {
@@ -28,7 +28,8 @@ MODES = ("Z", "OD", "PP0", "PP1")
 IMMEDIATE = ("LDX", "XORI", "ANDI", "ADDI")
 PORT = ("SLOT_LOAD", "SLOT_STORE", "SLOT_SEND")
 ARMED = PORT + ("STATUS_LOAD", "STATUS_CLEAR")
-TERMINAL = ("HALT", "SLOT_STORE", "SLOT_SEND", "STATUS_CLEAR")
+PRIVATE = ("PLOAD", "PSTORE")
+TERMINAL = ("HALT", "PSTORE", "SLOT_STORE", "SLOT_SEND", "STATUS_CLEAR")
 STEP = ("CRC8", "CRC16", "NRZI", "MANCHESTER", "STUFF", "STUFF_NRZI")
 FIXED = {
     0: "HALT", 0xA000: "RET", 0xC000: "PAYLOAD", 0xC001: "NEXT",
@@ -37,6 +38,7 @@ FIXED = {
     0xC530: "STATUS_LOAD", 0xC531: "STATUS_CLEAR", 0xC5FF: ".BAD_COMMAND",
     0xC600: "RESET_CODEC", 0xC601: "CRC_LO_X", 0xC602: "CRC_HI_X",
     0xC603: "X_CRC_LO", 0xC604: "X_CRC_HI", 0xC605: "LINE_X",
+    0xC720: "STAMP", 0xC721: "X_TLO", 0xC722: "X_THI",
 }
 # Base words and positions. Counts are encoded as N-1.
 FIELDS = {
@@ -50,6 +52,7 @@ FIELDS = {
     **{name: (0xC100 + i*256, (0,)) for i, name in enumerate(IMMEDIATE)},
     **{name: (0xC500 + i*16, (0,)) for i, name in enumerate(PORT)},
     **{name: (0xC610 + i*8, (0,)) for i, name in enumerate(STEP)},
+    **{name: (0xC700 + i*16, (0,)) for i, name in enumerate(PRIVATE)},
 }
 
 
@@ -84,6 +87,8 @@ def decode(word):
             return PORT[lo >> 4], lo & 3
         if sub == 6 and 0x10 <= lo < 0x40:
             return STEP[(lo-0x10) >> 3], lo & 7
+        if sub == 7 and (lo >> 4) <= 1 and (lo & 15) <= 7:
+            return PRIVATE[lo >> 4], lo & 7
     if op == 13 and 3 <= pin <= 6 and lo & 127 == 0:
         return "MODE", pin, MODES[(word >> 7) & 3]
     if op == 14:
@@ -266,6 +271,8 @@ def instruction(lane, bank, pc, op, args, armed):
     elif op == "DELAY":
         low = high = number(args[0], 4096)
         values = (high,)
+    elif op in PRIVATE:
+        values = (number(args[0], 7),)
     elif args:
         values = (number(args[0], 255),)
     word = encode(op, *values)
@@ -451,7 +458,7 @@ def assemble(source, *, armed=False):
 def disassemble(image, *, armed=False, pages=None):
     """Check and reconstruct a listing. Additional host entries need side information."""
     require(len(image) == 3078 and image[:2] == PROFILE.to_bytes(2, "big") and image[5] == 0,
-            "expected 3078-byte 6AD6 image with zero reserved byte")
+            "expected 3078-byte 6AD7 image with zero reserved byte")
     counts = image[2:5].hex()
     require(all(c in "12345678" for c in counts), "invalid count header")
     pages = {} if pages is None else pages

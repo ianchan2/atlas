@@ -1,6 +1,6 @@
-# 6AD6 R3 · Preserve the second fault on a routed transfer
+# 6AD7 R4 · Add a spare image and per-lane state
 
-Correct a hidden double fault and guard linked rates. The routed 90 MHz result required further physical work. A later firmware fix uses C5FF for unconditional rejection.
+Use 512 words per lane as active and backup halves. Replace one image while peers run, retain eight private bytes and permit rollback. Initial timing control.
 
 ## Recovered checkpoint
 
