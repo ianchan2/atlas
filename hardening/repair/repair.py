@@ -148,9 +148,36 @@ def matches(state,fp,key):
         metrics[name]=None
     return identity(dict(state,metrics=metrics))==FRESH[key]
 
-def check_views(base,views):
+def explicit_tables(path,expected):
+    # This generated *output* model has a redundant default index. Accept
+    # only an observed alternate already present as an explicit table index.
+    data=path.read_bytes()
+    lines=data.splitlines(keepends=True)
+    header=b'  lu_table_template(template_1) {\n'
+    require(len(lines)>31 and lines[27]==header and
+            lines[28]==b'    variable_1 : total_output_net_capacitance;\n','unexpected template')
+    require(data.count(b'template_1')==289 and data.count(b'index_1(')==289,'unexpected table count')
+    indexes=set()
+    for i,line in enumerate(lines):
+        if i==27 or b'template_1' not in line:continue
+        require(re.fullmatch(rb'        (cell_fall|cell_rise|fall_transition|rise_transition)\(template_1\) \{\n',line)
+                and i+3<len(lines) and lines[i+1].startswith(b'          index_1(')
+                and lines[i+2].startswith(b'          values(') and lines[i+3]==b'        }\n',
+                'missing explicit table index')
+        indexes.add(lines[i+1][6:])
+    original=b'    index_1("0.00100,  0.18720,  0.31200,  0.51840,  0.86400,  1.44000,  2.40000");\n'
+    require(len(indexes)==3 and lines[29] in indexes and original in indexes,'unexpected template index')
+    lines[29]=original
+    require(digest(b''.join(lines))==expected,'changed table or other Liberty content')
+    print(path.name,'default index differs. All 288 explicit indexes and values match.')
+
+def check_views(base,views,fresh=False):
     for k,h in views.items():
-        require(view_id(checked(base,k))==h,'view mismatch '+k)
+        p=checked(base,k)
+        if view_id(p)==h:continue
+        if fresh and '/59-openroad-stapostpnr/' in k and p.suffix=='.lib':
+            explicit_tables(p,h)
+        else:raise ValueError('view mismatch '+k)
 
 def source_inputs(source,fp,plan):
     verify(source,{'inputs.json':plan['input_id'],**plan['inputs']})
@@ -295,7 +322,7 @@ def finish(source,work,root,fp,plan,write):
         final=relative_state(checked(work,LAST))
         require(matches(final,fp,'state60'),'step 60 state drift')
         require(read(work/LAST)==absolute_state(final,work),'step 60 foreign paths')
-        check_views(work,fp['after'])
+        check_views(work,fp['after'],fp.get('fresh',False))
     print('Verified 34,476 prior placements and 19 insertions. Logical and powered netlists restore exactly.')
     if write:print('Prepared the external continuation through IRDropReport. No tools run.')
     else:print('Step 60 matches all recorded views. Repeat independent STA and physical acceptance.')
@@ -307,7 +334,7 @@ def main():
     p.add_argument('work',type=Path,help='separate edit directory, new for prepare')
     p.add_argument('pdk_root',type=Path,help='directory containing ihp-sg13cmos5l')
     p.add_argument('--packet',type=Path,default=PACKET)
-    p.add_argument('--fresh',action='store_true',help='compare design states independent of 14 runtime measurements')
+    p.add_argument('--fresh',action='store_true',help='compare design states independent of elapsed time and unused output Liberty defaults')
     a=p.parse_args()
     source=safe(a.source.resolve(strict=True))
     work=safe(a.work.parent.resolve(strict=True)/a.work.name)
