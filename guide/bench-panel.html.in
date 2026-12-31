@@ -62,7 +62,7 @@ function draw(){
 }
 function show(){
  trial=db[name][+pick.value];slider.max=trial.ticks-1;slider.value=0;zoom.value='0';
- get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   image '+trial.image+' at sample '+fmt(trial.offset);
+ get('probe-origin').textContent='Lane '+trial.lane+'   ·   '+trial.rate+' MHz   ·   '+fmt(trial.ticks)+' clocks   ·   '+(trial.supplement?'Supplement':'Original')+' image '+trial.image+' at sample '+fmt(trial.offset);
  const bytes=s=>s.length?s.toUpperCase().match(/../g).join(' '):'empty';
  get('probe-fields').textContent='Queued '+bytes(trial.tx)+'    ·    Lane result '+bytes(trial.rx)+'    ·    Software decoder '+bytes(trial.decoded)+(trial.listener?'    ·    Lane B '+bytes(trial.listener):'');
  get('probe-note').textContent='UO shows a sampled output. UI appears when a scripted peer supplies an input. Byte fields are hexadecimal. The decoder reports the fields selected by this test.'+(trial.listener?' UI5 on B follows UO1 on A. The second program observes that signal and returns its own bytes.':'');

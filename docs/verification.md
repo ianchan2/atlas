@@ -58,9 +58,10 @@ Use Python 3.10 or newer and Icarus Verilog. Set `KIT` to `$PDK_ROOT/ihp-sg13cmo
 python3 -IB simulate.py cold /tmp/atlas-cold --kit "$KIT"
 python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both
 python3 -IB simulate.py catalogue /tmp/atlas-token --kit "$KIT" --cards usb
+python3 -IB simulate.py packets /tmp/atlas-packets --kit "$KIT" --model both
 python3 -IB simulate.py suite /tmp/atlas-deadline --kit "$KIT" --case deadline
 ```
 
-Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for the full firmware collection. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
+Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for all 246 original examples. The `packets` command covers the 26 later entries. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
 
 [What ran in the catalogue](catalogue.md) · [Physical timing](physical.md) · [Development method](method.md)

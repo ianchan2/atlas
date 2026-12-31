@@ -42,7 +42,8 @@ def main():
     p.add_argument('name',nargs='?',default='',help='name or substring')
     p.add_argument('--out',type=Path,help='fresh output directory')
     a=p.parse_args()
-    hits=[c for c in programs() if a.name.casefold() in c['name'].casefold()]
+    cards=list(programs()) + list(programs(sorted((ROOT/'examples/packets').glob('*.py'))))
+    hits=[c for c in cards if a.name.casefold() in c['name'].casefold()]
     if not hits:p.error('no such example')
     if a.out:
         if len(hits)!=1:p.error('choose one example')

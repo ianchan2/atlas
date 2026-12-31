@@ -116,7 +116,13 @@ for p,k in src.items():
     arts.append(f'<article class="srcpage" id="{k}"><h1>{name}</h1><p>Use Back to return to the guide.</p><pre>'+esc(p.read_text())+'</pre></article>')
 s=(here/'reader.html.in').read_text().replace('NAV_HTML',nav).replace('STAGE_LABEL','6AD8 · '+('RTL PREVIEW' if (root/'DRAFT').exists() else 'GATE REPLAY')).replace('ARTICLE_HTML','\n'.join(arts))
 if (root/'evidence/waves.json').exists():
-    blob=(root/'evidence/waves.json').read_text().replace('<','\\u003c')
+    waves=json.loads((root/'evidence/waves.json').read_bytes())
+    more=json.loads((root/'evidence/packet-waves.json').read_bytes())
+    assert not set(waves).intersection(more)
+    for trials in more.values():
+        for trial in trials:
+            trial['supplement']=True
+    blob=json.dumps({**waves,**more},separators=(',',':')).replace('<','\\u003c')
     panel=(here/'bench-panel.html.in').read_text().replace('TRACE_TABLE',blob).replace('CAPTURE_KIND','RTL OBSERVATIONS' if (root/'DRAFT').exists() else 'MATCHED PIN OBSERVATIONS')
     s=s.replace('</body></html>',panel+'</body></html>')
 from html.parser import HTMLParser

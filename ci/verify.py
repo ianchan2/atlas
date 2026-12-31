@@ -144,6 +144,7 @@ def main():
         if opts.replay:
             for script in REPLAYS:
                 run(script)
+            run('check_catalogue.py', '--packets')
             run('guide/build.py', '--check')
             folder = ROOT / 'examples/extensions'
             for entry in ('history', 'prediction_check'):

@@ -51,7 +51,7 @@ def execute_batches(vvp,wd,env,jobs):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('test',choices=['peers','catalogue','suite','cold'])
+    p.add_argument('test',choices=['peers','catalogue','suite','cold','packets'])
     p.add_argument('out',type=Path)
     p.add_argument('--jobs',choices=range(1,5),type=int,default=1)
     p.add_argument('--kit',required=True,type=Path,help='IHP libs.ref')
@@ -61,6 +61,7 @@ def main():
     p.add_argument('--case',choices=list(json.loads((ROOT/'evidence/regression.json').read_text())))
     p.add_argument('--netlist',type=Path,default=ROOT/'physical/gates.v')
     a=p.parse_args()
+    if a.cards and a.test!='catalogue':p.error('--cards belongs to catalogue')
     kit=a.kit.resolve(strict=True)
     binary=a.bin.resolve(strict=True) if a.bin else Path(shutil.which('iverilog')).parent
     out=a.out.resolve()
@@ -109,6 +110,9 @@ def main():
         import wires
         top='wires'
         test=ROOT/'breadth/wires.sv'
+        if a.test=='packets':
+            files=sorted((ROOT/'examples/packets').glob('*.py'))
+            if not files:raise ValueError('missing packet examples')
         if a.cards:
             for name in sorted(a.cards):
                 if not name.isidentifier():raise ValueError(name)
@@ -130,7 +134,7 @@ def main():
         env=dict(os.environ,TMPDIR=str(wd))
         if (binary.parent/'lib').exists():env['OSS_CAD_HOME']=str(binary.parent)
         for title,argv in [('compile',cmd),('simulate',[binary/'vvp','-N','./sim'])]:
-            if title=='simulate' and a.test=='catalogue':
+            if title=='simulate' and a.test in ('catalogue','packets'):
                 execute_batches(binary/'vvp',wd,env,a.jobs)
                 continue
             with (wd/(title+'.log')).open('xb') as log:
