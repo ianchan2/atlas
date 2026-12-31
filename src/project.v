@@ -48,20 +48,24 @@ module tt_um_ianchan2_proto (
     wire [2:0] lane;
     wire [15:0] inst [0:5];
     wire [11:0] status [0:5];
+    wire sample_due;
+    wire [11:0] captured [0:5];
 
     // Use all three selector bits. Neither invalid code aliases a bank.
-    wire [15:0] rdata = addr[8:6] == 3'd0 ? inst[0] :
-                        addr[8:6] == 3'd1 ? inst[1] :
-                        addr[8:6] == 3'd2 ? inst[2] :
-                        addr[8:6] == 3'd3 ? inst[3] :
-                        addr[8:6] == 3'd4 ? inst[4] :
-                        addr[8:6] == 3'd5 ? inst[5] : 16'b0;
-    wire [11:0] snapshot = lane == 3'd0 ? status[0] :
-                           lane == 3'd1 ? status[1] :
-                           lane == 3'd2 ? status[2] :
-                           lane == 3'd3 ? status[3] :
-                           lane == 3'd4 ? status[4] :
-                           lane == 3'd5 ? status[5] : 12'b0;
+    wire [15:0] rdata =
+        ({16{addr[8:6] == 3'd0}} & inst[0]) |
+        ({16{addr[8:6] == 3'd1}} & inst[1]) |
+        ({16{addr[8:6] == 3'd2}} & inst[2]) |
+        ({16{addr[8:6] == 3'd3}} & inst[3]) |
+        ({16{addr[8:6] == 3'd4}} & inst[4]) |
+        ({16{addr[8:6] == 3'd5}} & inst[5]);
+    wire [11:0] snapshot =
+        ({12{lane == 3'd0}} & captured[0]) |
+        ({12{lane == 3'd1}} & captured[1]) |
+        ({12{lane == 3'd2}} & captured[2]) |
+        ({12{lane == 3'd3}} & captured[3]) |
+        ({12{lane == 3'd4}} & captured[4]) |
+        ({12{lane == 3'd5}} & captured[5]);
 
     // ARM is sticky until reset or deselection. Both queues must be empty.
     wire arm_a;
@@ -92,7 +96,7 @@ module tt_um_ianchan2_proto (
         .c_switch(c_switch),
         .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
         .permit(permit), .cfg_write(cfg_write), .cfg_value(cfg_value),
-        .lane(lane), .snapshot(snapshot), .commit(commit), .push(push),
+        .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
 
@@ -136,13 +140,13 @@ module tt_um_ianchan2_proto (
             end
         end
     end
-    wire [15:0] a_issue;
+    wire [7:0] slot_value;
     wire [7:0] a_x, b_payload;
     wire a_commit, b_active, b_launch, b_error;
     state_port bridge (
         .clk(clk), .clear(park || !armed_a), .word_a(inst[0]),
         .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
-        .allow_b(ui_sync[5]), .fault_b(b_error), .issue_a(a_issue),
+        .allow_b(ui_sync[5]), .fault_b(b_error), .slot_value(slot_value),
         .launch_b(b_launch), .payload_b(b_payload));
     // Bank-local taps, independent of the external pin assignment.
     diag_trace trace (
@@ -155,6 +159,12 @@ module tt_um_ianchan2_proto (
     generate for (i=0; i<6; i=i+1) begin : bank
         localparam [2:0] BANK_ID = i[2:0];
         wire selected = lane == BANK_ID;
+        reg [11:0] captured_status;
+        assign captured[i] = captured_status;
+        always @(posedge clk) begin
+            if (clear) captured_status <= 0;
+            else if (sample_due && selected) captured_status <= status[i];
+        end
         wire [3:0] count = counts[23-4*i -: 4];
         wire [5:0] pc;
         wire [7:0] tx_head, result;
@@ -221,7 +231,8 @@ module tt_um_ianchan2_proto (
             .cfg(cfg), .cfg_valid(cfg_valid),
             .clk(clk), .clear(park || abort_frame), .start(start), .count(count),
             .seed_x(i == 2 ? {7'b0,c_uart} : 8'h00), .working_x(working_x),
-            .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(i == 0 ? a_issue : inst[i]),
+            .tx_head(receive_b ? b_payload : listen ? 8'h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
+            .port_live(listen && !park), .slot_value(i==0 ? slot_value : 8'b0),
             .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
             .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
             .done(done), .fault(fault), .result(result)

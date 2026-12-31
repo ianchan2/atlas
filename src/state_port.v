@@ -6,7 +6,7 @@ module state_port(
     input wire [7:0] x_a,
     input wire done_a,
     input wire busy_b, allow_b, fault_b,
-    output reg [15:0] issue_a,
+    output wire [7:0] slot_value,
     output wire launch_b,
     output reg [7:0] payload_b
 );
@@ -19,14 +19,7 @@ module state_port(
     wire accept = done_a && dispatch_end && room;
     assign launch_b = !clear && full && allow_b && !busy_b;
 
-    always @* begin
-        issue_a = word_a;
-        if (!clear) begin
-            if (word_a[15:2] == 14'h3140) issue_a = {8'hc1,slots[addr]};
-            if (local_end || dispatch_end || word_a == 16'hc531) issue_a = 16'h0000;
-            if (word_a == 16'hc530) issue_a = {12'hc10, failed, rejected, busy_b, full};
-        end
-    end
+    assign slot_value = word_a[5] ? {4'b0,failed,rejected,busy_b,full} : slots[addr];
     always @(posedge clk) begin
         if (clear) begin
             slots[0] <= 0;

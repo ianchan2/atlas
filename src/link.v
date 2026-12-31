@@ -13,6 +13,7 @@ module proto_link #(
     input  wire [15:0] rdata,
     output reg  [2:0]  lane,
     input  wire [11:0] snapshot,
+    output reg         sample_due,
     input  wire [LANES-1:0] permit,
     input  wire        can_arm_a, armed_a,
     input  wire [12:0] diag_status, diag_lo, diag_hi,
@@ -38,7 +39,7 @@ module proto_link #(
     reg [8:0] word_index;
     reg [5:0] age;
     reg mismatch;
-    reg phase, sample_due;
+    reg phase, check_due;
     reg [12:0] frozen, cache;
 
     wire rise = stb && !prev_stb;
@@ -81,7 +82,7 @@ module proto_link #(
                              !shift[0] ? (din ? diag_lo : diag_status) :
                                           (din ? 13'b0 : diag_hi);
     wire [12:0] reply = lane == 3'd6 ? trace_reply :
-                        (shift[0] || din) ? frozen : cache;
+                        (shift[0] || din) ? {1'b0,snapshot} : cache;
     wire lane_valid = lane < LIMIT;
     wire [7:0] permissions = {{(8-LANES){1'b0}},permit};
     wire protected_close = clean_close && live && state == PENDING &&
@@ -128,6 +129,7 @@ module proto_link #(
             age <= 0;
             mismatch <= 0;
             lane <= 0;
+            check_due <= 0;
             phase <= 0;
             sample_due <= 0;
             frozen <= 0;
@@ -136,7 +138,8 @@ module proto_link #(
             prev_cs <= cs_n;
             prev_stb <= stb;
             sample_due <= 0;
-            if (sample_due) frozen <= lane_valid ? {1'b0,snapshot} : 13'b0;
+            check_due <= 0;
+            if (check_due && shift[0] == dout) mismatch <= 1;
             if (prev_cs && !cs_n) begin
                 if (stb || prev_stb) begin
                     state <= IDLE;
@@ -172,7 +175,7 @@ module proto_link #(
                         LOAD, VERIFY: begin
                             if (state == VERIFY) begin
                                 dout <= stored[position];
-                                if (din == stored[position]) mismatch <= 1;
+                                check_due <= 1;
                             end
                             if (last_bit) begin
                                 word_index <= word_index + 1'b1;

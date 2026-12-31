@@ -17,6 +17,8 @@ module proto_engine #(
     output wire [5:0]  next_row,
     output wire        read_next,
     input  wire [15:0] instruction,
+    input  wire        port_live,
+    input  wire [7:0]  slot_value,
     input  wire [6:0]  pins, prev_pins,
     output reg  [2:0]  dout,
     output reg  [3:0]  u_data, u_oe,
@@ -38,8 +40,12 @@ module proto_engine #(
     wire [7:0] imm = instruction[7:0];
     wire [5:0] target = instruction[5:0];
     wire [2:0] source = instruction[7:5];
-    wire       legal;
-    word_legal check_word (.word(instruction), .legal(legal));
+    wire load_slot = port_live && (instruction[15:2] == 14'h3140 || instruction == 16'hc530);
+    wire terminal = port_live && (instruction[15:2] == 14'h3144 ||
+                    instruction[15:2] == 14'h3148 || instruction == 16'hc531);
+    wire core_legal;
+    wire legal = core_legal || load_slot || terminal;
+    word_legal check_word (.word(instruction), .legal(core_legal));
 
     reg [7:0] payload, tx, rx, x;
     reg [3:0] bytes_left;
@@ -120,7 +126,7 @@ module proto_engine #(
             LOOP: invalid = target >= pc || (looping && loop_end != pc);
             CALL: invalid = called || pc == 63;
             RET: invalid = !called;
-            REG_OP: invalid = (next_byte && last) || (dlyreg && !cfg_valid);
+            REG_OP: invalid = (next_byte && last) || (dlyreg && !cfg_valid) || (terminal && !last);
             default: invalid = 0;
         endcase
     end
@@ -138,7 +144,7 @@ module proto_engine #(
     end
     wire execute = busy && !clear && issue && fault == 0 && !wait_more;
     assign stage = execute && next_byte;
-    assign done = execute && op == HALT;
+    assign done = execute && (op == HALT || terminal);
     wire stop = done || fault != 0;
     wire launch = !busy && start;
     wire again = op == LOOP && (!looping || repeats != 0);
@@ -228,6 +234,7 @@ module proto_engine #(
                         2: x <= x ^ imm;
                         3: x <= x & imm;
                         4: x <= x + imm;
+                        5: x <= slot_value;
                         default: ;
                     endcase
                     default: ;

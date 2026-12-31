@@ -1,0 +1,130 @@
+.lane A
+  WAIT 1 1 4             # A[00] 5303
+  TAKE 3 0 1             # A[01] 3600
+  WAIT 1 0 4             # A[02] 5203
+  LOOP 8 0               # A[03] 8700
+  X_RX                   # A[04] C012
+  XORI 3                 # A[05] C203
+  JXZ 28                 # A[06] B41C
+  XORI 16                # A[07] C210
+  JXZ 30                 # A[08] B41E
+  XORI 48                # A[09] C230
+  JXZ 32                 # A[10] B420
+  XORI 16                # A[11] C210
+  JXZ 34                 # A[12] B422
+  XORI 112               # A[13] C270
+  JXZ 36                 # A[14] B424
+  XORI 65                # A[15] C241
+  JXZ 44                 # A[16] B42C
+  XORI 16                # A[17] C210
+  JXZ 46                 # A[18] B42E
+  XORI 48                # A[19] C230
+  JXZ 48                 # A[20] B430
+  XORI 16                # A[21] C210
+  JXZ 50                 # A[22] B432
+  XORI 112               # A[23] C270
+  JXZ 52                 # A[24] B434
+  XORI 16                # A[25] C210
+  JXZ 54                 # A[26] B436
+  .BAD_COMMAND           # A[27] C5FF
+  SLOT_LOAD 0            # A[28] C500
+  JMP 38                 # A[29] B126
+  SLOT_LOAD 1            # A[30] C501
+  JMP 38                 # A[31] B126
+  SLOT_LOAD 2            # A[32] C502
+  JMP 38                 # A[33] B126
+  SLOT_LOAD 3            # A[34] C503
+  JMP 38                 # A[35] B126
+  STATUS_LOAD            # A[36] C530
+  JMP 38                 # A[37] B126
+  TX_X                   # A[38] C011
+  SEND 0 0 1             # A[39] 2000
+  WAIT 1 1 4             # A[40] 5303
+  WAIT 1 0 4             # A[41] 5203
+  LOOP 8 39              # A[42] 8727
+  HALT                   # A[43] 0000
+  CALL 56                # A[44] 9038
+  SLOT_SEND 0            # A[45] C520
+  CALL 56                # A[46] 9038
+  SLOT_SEND 1            # A[47] C521
+  CALL 56                # A[48] 9038
+  SLOT_STORE 2           # A[49] C512
+  CALL 56                # A[50] 9038
+  SLOT_STORE 3           # A[51] C513
+  CALL 56                # A[52] 9038
+  SLOT_STORE 0           # A[53] C510
+  CALL 56                # A[54] 9038
+  STATUS_CLEAR           # A[55] C531
+  WAIT 1 1 4             # A[56] 5303
+  TAKE 3 0 1             # A[57] 3600
+  WAIT 1 0 4             # A[58] 5203
+  LOOP 8 56              # A[59] 8738
+  X_RX                   # A[60] C012
+  RET                    # A[61] A000
+.lane B
+  PAYLOAD                # B[00] C000
+  PIN 0 0 1              # B[01] 1000
+  DELAY 693              # B[02] 62B4
+  SEND 0 1 1             # B[03] 2100
+  DELAY 692              # B[04] 62B3
+  LOOP 8 3               # B[05] 8703
+  PIN 0 1 1              # B[06] 1100
+  DELAY 693              # B[07] 62B4
+  HALT                   # B[08] 0000
+.lane C
+  JXZ 15                 # C[00] B40F
+  TEST 0 1 1             # C[01] 4100
+  PAYLOAD                # C[02] C000
+  MODE 4 PP0             # C[03] D900
+  PIN 4 0 80             # C[04] 184F
+  SEND 4 1 80            # C[05] 294F
+  SEND 4 1 80            # C[06] 294F
+  SEND 4 1 80            # C[07] 294F
+  SEND 4 1 80            # C[08] 294F
+  SEND 4 1 80            # C[09] 294F
+  SEND 4 1 80            # C[10] 294F
+  SEND 4 1 80            # C[11] 294F
+  SEND 4 1 80            # C[12] 294F
+  PIN 4 1 80             # C[13] 194F
+  HALT                   # C[14] 0000
+  MODE 3 PP1             # C[15] D780
+  PIN 3 1 1              # C[16] 1700
+  PIN 0 0 40             # C[17] 1027
+  PIN 3 0 40             # C[18] 1627
+  PIN 3 1 2              # C[19] 1701
+  TAKE 0 0 38            # C[20] 3025
+  PIN 3 0 40             # C[21] 1627
+  PIN 3 1 2              # C[22] 1701
+  TAKE 0 0 38            # C[23] 3025
+  PIN 3 0 40             # C[24] 1627
+  PIN 3 1 2              # C[25] 1701
+  TAKE 0 0 38            # C[26] 3025
+  PIN 3 0 40             # C[27] 1627
+  PIN 3 1 2              # C[28] 1701
+  TAKE 0 0 38            # C[29] 3025
+  PIN 3 0 40             # C[30] 1627
+  PIN 3 1 2              # C[31] 1701
+  TAKE 0 0 38            # C[32] 3025
+  PIN 3 0 40             # C[33] 1627
+  PIN 3 1 2              # C[34] 1701
+  TAKE 0 0 38            # C[35] 3025
+  PIN 3 0 40             # C[36] 1627
+  PIN 3 1 2              # C[37] 1701
+  TAKE 0 0 38            # C[38] 3025
+  PIN 3 0 40             # C[39] 1627
+  PIN 3 1 2              # C[40] 1701
+  TAKE 0 0 38            # C[41] 3025
+  PIN 0 1 4              # C[42] 1103
+  HALT                   # C[43] 0000
+.lane D
+  PIN 3 0 4              # D[00] 1603
+  PIN 3 1 1              # D[01] 1700
+  JMP 0                  # D[02] B100
+.lane E
+  PIN 3 0 5              # E[00] 1604
+  PIN 3 1 1              # E[01] 1700
+  JMP 0                  # E[02] B100
+.lane F
+  MASK 1 3 2 5           # F[00] E994
+  MASK 1 3 1 3           # F[01] E98A
+  JMP 0                  # F[02] B100

@@ -1,6 +1,6 @@
-# 6ED5 · Switch C between interfaces and capture events
+# 6ED5 · Shorten the register and boot comparison paths
 
-Combine lane C pin selection with the state port and a seventh SRAM recording 64 events. This is the pre-timing integration control.
+Simplify register decoding, hold local snapshots and defer the boot comparison by a clock. The later 85 MHz timing repair used six physical buffers and left this RTL unchanged.
 
 ## Recovered checkpoint
 
