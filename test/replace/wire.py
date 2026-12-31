@@ -1,4 +1,5 @@
-"""Standalone 6AD7 replacement vectors for tests/pins.sv. No RTL, SDK or simulator imports."""
+"""Standalone 6AD8 replacement vectors for tests/pins.sv. No RTL, SDK or simulator imports."""
+from binascii import crc_hqx
 import argparse
 from array import array
 from hashlib import sha256
@@ -122,12 +123,15 @@ class Suite:
                 self.phase ^= 1
         return rec['close'] + 3
 
-    def cold(self, legacy=False):
+    def cold(self, legacy=False, bad=False):
         self.reset()
-        image = bits([0x6ad6 if legacy else 0x6ad7, 0x1111, 0x1100])
+        image = bits([0x6ad7 if legacy else 0x6ad8, 0x1111, 0x1100])
         image += ''.join(program(i, 0) for i in range(6))
-        self.window('legacy profile' if legacy else 'boot', image + invert(image) +
-                    bits([0x5ad0]), int(not legacy), live=False, verify='' if legacy else image)
+        tag = 0x5ad0 ^ crc_hqx(int(image,2).to_bytes(3078,'big'),0xffff)
+        wire = change(image, 24623) if bad else image
+        self.window('legacy profile' if legacy else 'bad cold pair' if bad else 'boot',
+                    wire + invert(wire) + bits([tag]), int(not legacy and not bad),
+                    live=False, verify='' if legacy else wire, expected=image)
 
     def ctl(self, i, op, value, ack=1):
         return self.window(f'control {i}/{op}/{value:02x}', frame(i, 0, 1, op, value), ack)
@@ -155,7 +159,7 @@ class Suite:
         intended = program(i, version)
         data = intended
         checks = invert(intended)
-        tag = bits([0x5ab0+i])
+        tag = bits([(0x5ab0+i) ^ crc_hqx(int(intended,2).to_bytes(512,'big'),0xffff)])
         if case == 'wrong tag':
             tag = change(tag, 15)
         if case == 'parity':
@@ -164,9 +168,11 @@ class Suite:
             checks = change(checks, 4095)
         if case == 'last write':
             data = change(data, 4095)
-        if case == 'paired corruption':
+        if case in ('paired corruption','recomputed'):
             data = change(data, 253*16+15)
             checks = invert(data)
+            if case == 'recomputed':
+                tag = bits([(0x5ab0+i) ^ crc_hqx(int(data,2).to_bytes(512,'big'),0xffff)])
         seq = marker + data + checks + tag
         require(len(seq) == 8226, len(seq))
         if case == 'extra':
@@ -194,6 +200,7 @@ class Suite:
 
     def build(self):
         self.cold(legacy=True)
+        self.cold(bad=True)
         self.cold()
         for i in range(6):
             self.diag(i, 0)
@@ -232,7 +239,12 @@ class Suite:
         self.diag(F, 0)
         self.ctl(7, 3, 0xb0+F, 0)
         self.trial(F, False)
-        self.update(F, 'paired corruption', True)
+        self.update(F, 'paired corruption')
+        self.diag(F, 0)
+        self.ctl(7, 3, 0xb0+F, 0)
+        self.diag(F, 0)
+        self.trial(F, False)
+        self.update(F, 'recomputed', True)
         self.diag(F, 0x30)
         self.ctl(7, 3, 0xb0+F)
         self.diag(F, 0)
@@ -355,9 +367,12 @@ def check(directory, plan):
             state = single_attempt(lambda: (actual, observed_ack), c['intended'])
             if label == 'replace F paired corruption':
                 errors = [j for j, (a, b) in enumerate(zip(actual, c['intended'])) if a != b]
-                require(errors == [4063] and state == 'hold-for-rollback', ('paired', errors, state))
+                require(errors == [4063] and state == 'refused' and observed_ack == 0, ('paired', errors, state))
                 paired = dict(device_ack=observed_ack, host=state, row=253, bit=0)
-                require(plan['calls'][number+3]['label'] == 'control 7/3/b5', 'must roll back before use')
+                require(plan['calls'][number+3]['label'] == 'control 7/3/b5', 'no backup to roll back')
+            elif label == 'replace F recomputed':
+                require(actual == change(c['intended'],4063) and state == 'hold-for-rollback' and observed_ack==1, label)
+                paired['retagged'] = dict(device_ack=observed_ack,host=state)
             elif ack:
                 require(state == 'confirmed', (label, state))
                 if label == 'replace F good':
@@ -424,3 +439,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

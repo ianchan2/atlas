@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Assemble and check one six-lane 6AD7 SRAM image. Python 3.9+."""
+"""Assemble and check one six-lane 6AD8 SRAM image. Python 3.9+."""
 import argparse
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
@@ -10,7 +10,7 @@ import struct
 
 
 LANES = "ABCDEF"
-PROFILE = 0x6AD7
+PROFILE = 0x6AD8
 PAD = 0xFFFF
 # In selector order. UIO starts at local selector 3. C assumes unflipped pads.
 PADS = {
@@ -38,10 +38,12 @@ FIXED = {
     0xC530: "STATUS_LOAD", 0xC531: "STATUS_CLEAR", 0xC5FF: ".BAD_COMMAND",
     0xC600: "RESET_CODEC", 0xC601: "CRC_LO_X", 0xC602: "CRC_HI_X",
     0xC603: "X_CRC_LO", 0xC604: "X_CRC_HI", 0xC605: "LINE_X",
+    0xC606: "POLY_LO_X", 0xC607: "POLY_HI_X",
     0xC720: "STAMP", 0xC721: "X_TLO", 0xC722: "X_THI",
 }
 # Base words and positions. Counts are encoded as N-1.
 FIELDS = {
+    "CRCP": (0xC608, (0,)),
     "DELAY": (0x6000, (0,)), "BYTE": (0x7000, (0,)),
     "LOOP": (0x8000, (8, 0)), "CALL": (0x9000, (0,)),
     "MODE": (0xD000, (9, 7)), "MASK": (0xE000, (11, 7, 3, 0)),
@@ -85,6 +87,8 @@ def decode(word):
             return IMMEDIATE[sub-1], lo
         if sub == 5 and (lo >> 4) < 3 and (lo & 15) <= 3:
             return PORT[lo >> 4], lo & 3
+        if sub == 6 and 8 <= lo < 16:
+            return "CRCP", lo & 7
         if sub == 6 and 0x10 <= lo < 0x40:
             return STEP[(lo-0x10) >> 3], lo & 7
         if sub == 7 and (lo >> 4) <= 1 and (lo & 15) <= 7:
@@ -130,7 +134,17 @@ def number(token, limit=65535):
     return value
 
 
+def pads(pinmap=0):
+    """Physical names at reset C orientation, in local selector order."""
+    require(type(pinmap) is int and 0<=pinmap<8, "pinmap 0..7")
+    p=list(range(8))
+    for i,(a,b) in enumerate(((0,4),(2,1),(3,5))):
+        if pinmap >> i & 1:p[a],p[b]=b,a
+    return {lane:(ui,uo,tuple('UIO'+str(p[int(n[-1])]) for n in uio))
+            for lane,(ui,uo,uio) in PADS.items()}
+
 def parse(source):
+    mapping = None
     banks = {}
     lane = None
     for line, raw in enumerate(source.splitlines(), 1):
@@ -139,6 +153,10 @@ def parse(source):
             continue
         op, *args = code.upper().split()
         try:
+            if op == ".PINMAP":
+                require(lane is None and mapping is None and len(args)==1, "one .pinmap 0..7 before lanes")
+                mapping = number(args[0],7)
+                continue
             if op == ".LANE":
                 require(len(args) in (1, 2) and args[0] in PADS, "use .lane A..F [COUNT]")
                 lane = args[0]
@@ -146,7 +164,7 @@ def parse(source):
                 count = number(args[1], 8) if len(args) == 2 else 1
                 require(count, "count must be 1..8")
                 bank = banks[lane] = dict(count=count, cfg=None, labels={}, entries={},
-                                          aliases={}, source={})
+                                          aliases={}, source={}, pinmap=mapping or 0)
                 page = pc = 0
                 continue
             require(lane is not None, "start with .lane A..F [COUNT]")
@@ -172,7 +190,7 @@ def parse(source):
                 name, pad = args
                 require(name not in bank["aliases"] and not re.fullmatch(r"(UIO?|UO)[0-9]+", name),
                         f"reserved or duplicate pin alias {name}")
-                require(any(pad in group for group in PADS[lane]), f"{lane} does not own {pad}")
+                require(any(pad in group for group in pads(bank["pinmap"])[lane]), f"{lane} does not own {pad}")
                 bank["aliases"][name] = pad
             elif op.endswith(":"):
                 label = op[:-1]
@@ -205,8 +223,8 @@ def instruction(lane, bank, pc, op, args, armed):
     n = len(FIELDS[op][1])
     require(len(args) == n, f"{op} expects {n} operands")
     require(op not in ARMED or (lane == "A" and armed), f"{op} requires armed A")
-    ins, outs, uio = PADS[lane]
-    pads = []
+    ins, outs, uio = pads(bank["pinmap"])[lane]
+    used_pads = []
 
     def selector(token, write=False):
         dedicated = outs if write else ins
@@ -220,8 +238,8 @@ def instruction(lane, bank, pc, op, args, armed):
         require(p < len(dedicated) or 3 <= p < 3+len(uio),
                 f"selector {p} unavailable for {op} on {lane}")
         if write and lane == "A" and armed:
-            require(p < 3, "armed A reserves UIO0 as input")
-        pads.append(dedicated[p] if p < 3 else uio[p-3])
+            require(p < 3, "armed A reserves its UIO as input")
+        used_pads.append(dedicated[p] if p < 3 else uio[p-3])
         return p
 
     def choice(token, names):
@@ -276,7 +294,7 @@ def instruction(lane, bank, pc, op, args, armed):
     elif args:
         values = (number(args[0], 255),)
     word = encode(op, *values)
-    return dict(pc=pc, op=op, operands=values, word=f"{word:04X}", pins=pads,
+    return dict(pc=pc, op=op, operands=values, word=f"{word:04X}", pins=used_pads,
                 image_offset=6+512*LANES.index(lane)+2*pc,
                 ticks_min=low, ticks_max=high)
 
@@ -420,7 +438,7 @@ def compile_source(source, *, armed=False):
     banks = parse(source)
     counts = [banks[k]["count"] for k in LANES]
     require(not armed or counts[:2] == [1, 1], "ARM requires single-byte A and B")
-    image = bytearray.fromhex(f"{PROFILE:04X}" + "".join(map(str, counts)) + "00")
+    image = bytearray.fromhex(f"{PROFILE:04X}" + "".join(map(str, counts)) + format(banks["A"]["pinmap"],"02x"))
     for lane in LANES:
         bank = banks[lane]
         rows, words = {}, [PAD]*256
@@ -444,7 +462,7 @@ def compile_source(source, *, armed=False):
         bank["entries"] = timings
         image.extend(struct.pack(">256H", *words))
     return bytes(image), dict(profile=f"{PROFILE:04X}", bytes=len(image),
-                              header=image[:6].hex().upper(), sha256=sha256(image).hexdigest(),
+                              header=image[:6].hex().upper(), pinmap=image[5], pads=pads(image[5]), sha256=sha256(image).hexdigest(),
                               armed=armed, banks=banks,
                               timing="Ticks since START. Path bounds ignore faults and watchdog. "
                                      "Only exact_ticks checks deadlines. Assume requested page, "
@@ -457,13 +475,13 @@ def assemble(source, *, armed=False):
 
 def disassemble(image, *, armed=False, pages=None):
     """Check and reconstruct a listing. Additional host entries need side information."""
-    require(len(image) == 3078 and image[:2] == PROFILE.to_bytes(2, "big") and image[5] == 0,
-            "expected 3078-byte 6AD7 image with zero reserved byte")
+    require(len(image) == 3078 and image[:2] == PROFILE.to_bytes(2, "big") and image[5] < 8,
+            "expected 3078-byte 6AD8 image with pinmap 0..7")
     counts = image[2:5].hex()
     require(all(c in "12345678" for c in counts), "invalid count header")
     pages = {} if pages is None else pages
     require(set(pages) <= set(LANES), "unknown lane in pages")
-    lines = []
+    lines = [f".pinmap {image[5]}"]
     for i, lane in enumerate(LANES):
         words = struct.unpack_from(">256H", image, 6+512*i)
         entries = set(pages.get(lane, [0]))

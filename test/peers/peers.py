@@ -1,4 +1,5 @@
-"""Pin-only 6AD7 replacement with all five independent edge services active."""
+"""Pin-only 6AD8 replacement with all five independent edge services active."""
+from binascii import crc_hqx
 import hashlib
 import itertools
 from pathlib import Path
@@ -67,7 +68,7 @@ def source(inverted):
 
 def images():
     old, new = [compile_source(source(mode))[0] for mode in (False, True)]
-    need(len(old) == len(new) == 3078 and old[:6] == bytes.fromhex('6ad711111100'), 'boot header')
+    need(len(old) == len(new) == 3078 and old[:6] == bytes.fromhex('6ad811111100'), 'boot header')
     diffs = [j for j, (a,b) in enumerate(zip(old,new)) if a != b]
     need(diffs == [6+512*5+3] and old[diffs[0]] == 0 and new[diffs[0]] == 255,
          'only F XORI immediate should change')
@@ -131,7 +132,7 @@ class Run:
         self.put(base+LEAD-len(self.inputs))
         if name == 'replacement':
             data = bits(self.replacement)
-            body = data + bits(bytes(x^255 for x in self.replacement)) + f'{0x5ab5:016b}'
+            body = data + bits(bytes(x^255 for x in self.replacement)) + f'{0x5ab5 ^ crc_hqx(self.replacement,0xffff):016b}'
             t, ack = self.command(7, 2, 0xa5, body=body)
             self.echo.append((t+4*(18+4096), data, ack))
         else:
@@ -154,7 +155,7 @@ class Run:
         self.put(10, ctrl=0x40000)
         self.put(12)
         data = bits(self.original)
-        t, ack = self.wire(data + bits(bytes(x^255 for x in self.original)) + f'{0x5ad0:016b}')
+        t, ack = self.wire(data + bits(bytes(x^255 for x in self.original)) + f'{0x5ad0 ^ crc_hqx(self.original,0xffff):016b}')
         self.echo.append((t+4*len(data), data, ack))
         self.command(5, 2, 1)
         self.challenge(0x96)
@@ -306,3 +307,4 @@ def main(action):
 
 if __name__ == '__main__':
     main(sys.argv[1])
+

@@ -1,9 +1,10 @@
-"""Wire format for a single 6AD7 owner. There is no device or network access here."""
+"""Wire format for a single 6AD8 owner. There is no device or network access here."""
 from dataclasses import dataclass
 from struct import unpack
+from binascii import crc_hqx
 NAMES="ABCDEF"
 SIZE=3078
-PROFILE=0x6AD7
+PROFILE=0x6AD8
 def _limit(v,m):
     if not isinstance(v,int) or not 0<=v<=m:
         raise ValueError((v,m))
@@ -12,15 +13,16 @@ def _bank(n):
     if isinstance(n,str):
         if len(n)!=1 or n not in NAMES: raise ValueError(n)
         return NAMES.index(n)
+    if type(n) is not int:raise ValueError("integer lane 0..5 or A..F required")
     return _limit(n,5)
 def boot_stream(image):
     if len(image)!=SIZE: raise ValueError("wrong boot length")
     header,c1,c2=unpack(">HHH",image[:6])
-    if header!=PROFILE or c2&255 or any(not 1<=n<=8 for n in (c1>>12,c1>>8&15,c1>>4&15,c1&15,c2>>12,c2>>8&15)):
+    if header!=PROFILE or c2&248 or any(not 1<=n<=8 for n in (c1>>12,c1>>8&15,c1>>4&15,c1&15,c2>>12,c2>>8&15)):
         raise ValueError("profile or queue counts")
-    return image+bytes(255-n for n in image)+b'\x5a\xd0'
+    return image+bytes(255-n for n in image)+(0x5ad0 ^ crc_hqx(image,0xffff)).to_bytes(2,'big')
 def boot_receipt(image,wire,ack):
-    if len(wire)!=len(boot_stream(image)) or wire[SIZE:2*SIZE]!=image or ack!=1:
+    if len(wire)!=len(boot_stream(image)) or wire[SIZE:2*SIZE]!=image or type(ack) not in (int,bool) or ack!=1:
         raise ValueError("reset required after failed or unknown boot")
 def parity(n):return bin(n).count('1')&1
 
@@ -32,6 +34,7 @@ class Frame:
     op:int=0
     payload:int=0
     def pack(self):
+        if type(self.lane) is not int:raise ValueError("integer wire lane required")
         v=(_limit(self.lane,7)<<15)|(_limit(self.rw,3)<<13)|(_limit(self.ext,1)<<12)|(_limit(self.op,3)<<10)|(_limit(self.payload,255)<<1)|1
         return v|(parity(v)<<9)
     @property
@@ -157,6 +160,12 @@ class Session:
 
 def service(lane,mode):
     return Frame(_bank(lane),0,1,3,_limit(mode,10))
+def deadline(lane,ticks=None):
+    """Last legal busy tick from START. Set only on a drained, unowned lane."""
+    if ticks is None: return Frame(_bank(lane),0,1,3,255)
+    if type(ticks) is not int or not (8<=ticks<=1016) or ticks%8:
+        raise ValueError("hardware deadline must be 8..1016 in steps of eight")
+    return Frame(_bank(lane),0,1,3,127+ticks//8)
 def marker(lane):return Frame(7,0,1,2,0xa0+_bank(lane))
 def rollback(lane):return Frame(7,0,1,3,0xb0+_bank(lane))
 def retire(lane):return Frame(7,0,1,3,0xc0+_bank(lane))
@@ -164,10 +173,10 @@ def diagnostic(lane):return Frame(7,0,1,3,0xd0+_bank(lane))
 def replacement(lane,bank):
     if type(bank) is not bytes or len(bank)!=512:raise ValueError("exact 256-word program required")
     bits=''.join(f'{b:08b}' for b in bank)
-    return marker(lane).bits()+bits+bits.translate(str.maketrans("01","10"))+format(0x5ab0+_bank(lane),"016b")
+    return marker(lane).bits()+bits+bits.translate(str.maketrans("01","10"))+format((0x5ab0+_bank(lane)) ^ crc_hqx(bank,0xffff),"016b")
 def extract_bank(lane,boot,candidate):
     boot_stream(boot)
     boot_stream(candidate)
-    if candidate[:6]!=boot[:6]:raise ValueError("live replacement cannot change counts")
+    if candidate[:6]!=boot[:6]:raise ValueError("live replacement cannot change counts or pad map")
     offset=6+512*_bank(lane)
     return bytes(candidate[offset:offset+512])

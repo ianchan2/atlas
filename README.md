@@ -1,6 +1,6 @@
-# 6AD7 R4 · Latch queue intent before the close edge
+# 6AD8 R5 · Integrate deadlines, cold pin maps and CRC checks
 
-Register the intended lane early. Validate eligibility at the synchronized close edge. This is the selected R4 source and R5 baseline.
+Combine four changes on the R4 baseline. Keep the trace, queues and state port. Receive timing uses existing instruction sequences. The RTL matches the review candidate.
 
 ## Recovered checkpoint
 

@@ -30,8 +30,7 @@ module word_legal (
                                   word[7:0] == 8'hd0; // DLYREG
                     4'h1, 4'h2, 4'h3, 4'h4: legal = 1'b1;
                     // Slot words C5xx are legal only via port_live.
-                    4'h6: legal = word[7:0] <= 8'h05 ||
-                                  (word[7:0] >= 8'h10 && word[7:0] <= 8'h3f);
+                    4'h6: legal = word[7:0] <= 8'h3f;
                     4'h7: legal = word[7:0] <= 8'h07 ||  // PLOAD
                                   (word[7:0] >= 8'h10 && word[7:0] <= 8'h17) || // PSTORE
                                   (word[7:0] >= 8'h20 && word[7:0] <= 8'h22);   // timestamp
