@@ -1,0 +1,186 @@
+{
+  "raw_magic": 355400,
+  "inside": {
+    "bank[0].program_store": 57929,
+    "bank[1].program_store": 57934,
+    "bank[2].program_store": 57927,
+    "bank[3].program_store": 57933,
+    "bank[4].program_store": 57929,
+    "bank[5].program_store": 57931,
+    "trace.events": 7817
+  },
+  "minimum_inset_nm": 40,
+  "outside": 0,
+  "raw_only": {
+    "N-diffusion overlap of N-diffusion contact < 14 (Cnt.c)": 138
+  },
+  "rules": {
+    "Can't overlap those layers": {
+      "count": 159106,
+      "inside": {
+        "bank[0].program_store": 25944,
+        "bank[1].program_store": 25944,
+        "bank[2].program_store": 25944,
+        "bank[3].program_store": 25944,
+        "bank[4].program_store": 25944,
+        "bank[5].program_store": 25944,
+        "trace.events": 3442
+      },
+      "minimum_nm": 180,
+      "nearest_nm": [
+        228340,
+        685510,
+        228800,
+        685735
+      ],
+      "ordered_sha256": "f2189830800342102f162591c9db5726d02d5deb38066a01cc0acdcab9244b75"
+    },
+    "Extension of tie diffusion beyond tie contact < 6.0um (LU.d, LU.d1)": {
+      "count": 3696,
+      "inside": {
+        "bank[0].program_store": 594,
+        "bank[1].program_store": 594,
+        "bank[2].program_store": 594,
+        "bank[3].program_store": 594,
+        "bank[4].program_store": 594,
+        "bank[5].program_store": 594,
+        "trace.events": 132
+      },
+      "minimum_nm": 240,
+      "nearest_nm": [
+        229510,
+        685980,
+        230030,
+        686280
+      ],
+      "ordered_sha256": "81fbdca75d10c614e2ce1ac62cd6f2ec63bc3ddc61b0e428efb28d19a0bfef24"
+    },
+    "Metal2 minimum area < 5760 (M2.d)": {
+      "count": 188160,
+      "inside": {
+        "bank[0].program_store": 30720,
+        "bank[1].program_store": 30720,
+        "bank[2].program_store": 30720,
+        "bank[3].program_store": 30720,
+        "bank[4].program_store": 30720,
+        "bank[5].program_store": 30720,
+        "trace.events": 3840
+      },
+      "minimum_nm": 1735,
+      "nearest_nm": [
+        230575,
+        684315,
+        230775,
+        684785
+      ],
+      "ordered_sha256": "983dd00275463a079fa7d6a77716e5cc4d141ce768a92298217be7e48b42563a"
+    },
+    "N-Diffusion spacing to N-well in SRAM < 54 (NW.d exception)": {
+      "count": 1411,
+      "inside": {
+        "bank[0].program_store": 228,
+        "bank[1].program_store": 232,
+        "bank[2].program_store": 228,
+        "bank[3].program_store": 232,
+        "bank[4].program_store": 230,
+        "bank[5].program_store": 232,
+        "trace.events": 29
+      },
+      "minimum_nm": 40,
+      "nearest_nm": [
+        228200,
+        685735,
+        228670,
+        686005
+      ],
+      "ordered_sha256": "c3c1f06f817e0d0736146786efc67862ad24ef953bc3ec5959285a745ee18265"
+    },
+    "N-diffusion overlap of N-diffusion contact < 14 (Cnt.c)": {
+      "count": 138,
+      "inside": {
+        "bank[0].program_store": 21,
+        "bank[1].program_store": 21,
+        "bank[2].program_store": 21,
+        "bank[3].program_store": 21,
+        "bank[4].program_store": 21,
+        "bank[5].program_store": 21,
+        "trace.events": 12
+      },
+      "minimum_nm": 20570,
+      "nearest_nm": [
+        946005,
+        636710,
+        946165,
+        636720
+      ],
+      "ordered_sha256": "a8d2671fc2d83b1176e570ce90a5633df104646894742cfb254f9fdfcecf020a"
+    },
+    "N-diffusion overlap of contact in SRAM < 4 (Cnt.c SRAM exception)": {
+      "count": 281,
+      "inside": {
+        "bank[0].program_store": 46,
+        "bank[1].program_store": 47,
+        "bank[2].program_store": 44,
+        "bank[3].program_store": 46,
+        "bank[4].program_store": 44,
+        "bank[5].program_store": 44,
+        "trace.events": 10
+      },
+      "minimum_nm": 310,
+      "nearest_nm": [
+        228480,
+        686180,
+        228490,
+        686210
+      ],
+      "ordered_sha256": "39e98d0bbcdeeba9c4001c61314a0006eed3bacbe71ec76fa685aa94286e13d7"
+    },
+    "This layer can't abut or partially overlap between subcells": {
+      "count": 2608,
+      "inside": {
+        "bank[0].program_store": 376,
+        "bank[1].program_store": 376,
+        "bank[2].program_store": 376,
+        "bank[3].program_store": 376,
+        "bank[4].program_store": 376,
+        "bank[5].program_store": 376,
+        "trace.events": 352
+      },
+      "minimum_nm": 7105,
+      "nearest_nm": [
+        235265,
+        198675,
+        235725,
+        198835
+      ],
+      "ordered_sha256": "99edc0f03c353c21318b13d52d2efe095d7760126bd76dfd54942d4079fda616"
+    }
+  },
+  "xml_entries": 355262,
+  "sha256": {
+    "COMMANDS": "fab6259ac428271bdc501e8f09a4ec39a3f4e72b79c6cc162fd09dadf9ee89da",
+    "MAGICRC": "55c49b71d2bcd6e7d3dccbbbe1d6a246070bebf514b48df32d1a1394cab02b26",
+    "MAGIC_PDK_SETUP": "08d3940a911505b67343af5b3e9bcc053aa5eaa13b499774e94f80df5b6a70b6",
+    "MAGIC_TECH": "c7d8b4b716f5602e20905a1250a2d7d924fc8aff0a10a9b910535a6eb46c6404",
+    "RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "RM_IHPSG13_1P_64x16_c2.lef": "c4f569509aabce950785903cc835312539e504a94d3a03579405e5b84b984bc3",
+    "_env.tcl": "6a8c204fb30ce32dad2a855012e33b6b221c3bf7501626f3c2105e89d1f30baf",
+    "checker": "89c2be96d97c7dd44c4a48059c04f6e9d31f9af546c46bdee5f641ceaa1e0263",
+    "config.json": "6fa63821cebb82cc2e85866ba10307b7f7c8ab2f314c3d2c9a6da3dda404a569",
+    "def": "66970b53a4fef7d4c13dbb3c93ff7770914c84da172c615c5e3fe7ba826f8ae2",
+    "gds": "0c846c6c7e1c615cec48285608973c3c997f51e3b4757b63fed1e2375043c713",
+    "input_manifest": "2deca530bf5796c5a4af49fa8b5c8b985f2bac311daa5190cda9d4b6f22d837a",
+    "lef": "2cb36125936d32b6618c673a2f3fa878ed7ed2cc8aceb956a571395014bf2c6c",
+    "magic-drc.log": "5476083bb4990b4162dc3547f3e2ec0aa5e2da1e365a9374acf205f84334120d",
+    "nl": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+    "origin": "6f072b63051731e8f38683986f64f44ee7bbedaeaf7e3f1441d859c768d302f1",
+    "pnl": "45ebf5349c95158a1ee3ec9899195023f71327eaae53ee9164632e970df053f7",
+    "prior": "9e561d3d28f466b9e8b9318788514631edac2f7a1370c28c146a75b844344682",
+    "raw": "5489d161619d0beb5a2fbb5fd474a78aabcb83d4564296f78d18377cfbb97143",
+    "resolved": "d26e965d2275f8a14e6b41c02d879e8f53dddf664576baf4ea2ade37738a42a3",
+    "route_exit": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "state_in.json": "5f6233473fe081b8571102b426cd981a3aaf0d826cbb8f34d18dc4300b434cfa",
+    "state_out.json": "bf69fbeb7560212ad040001ac15f6f472a5855a463f34c8cf3aec8a03da3a858",
+    "xml": "43457668a60c3c013dbaf94f49720c13d0ba2067af371dce0af9734d192a7c6a"
+  }
+}

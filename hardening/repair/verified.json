@@ -1,0 +1,48 @@
+{
+  "scope": "Archived design views. No CAD invoked.",
+  "command_stages": [
+    "prepare",
+    "resume",
+    "check"
+  ],
+  "input_manifest": "2deca530bf5796c5a4af49fa8b5c8b985f2bac311daa5190cda9d4b6f22d837a",
+  "stage47_odb": "3f1ea5bac65712caeb8acaca356e44ecb1af4d4130051cd6f5289a28b2ef54ce",
+  "retained": 34476,
+  "insertions": 19,
+  "recovered_netlists": [
+    "logical",
+    "powered"
+  ],
+  "normalized_resume": "fdc5787fdb72f87e95586beb473d2b1cb33478dd57a6ffb622661c6ee15fa4cf",
+  "step60_views": 14,
+  "extracted_netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "path_changes": [
+    "state roots",
+    "source prefix in Yosys metadata"
+  ],
+  "timestamp_change": "one pre-route SDF DATE",
+  "rejected": 21,
+  "mutations": [
+    "original database",
+    "unapproved RTL",
+    "source metadata",
+    "delay content",
+    "original SDC",
+    "changed/tt_um_ianchan2_proto.nl.v",
+    "changed/tt_um_ianchan2_proto.pnl.v",
+    "changed/tt_um_ianchan2_proto.odb",
+    "changed/tt_um_ianchan2_proto.def",
+    "placement delta independent of byte check",
+    "wrong supply",
+    "wrong parent",
+    "read script",
+    "altered repair",
+    "existing output",
+    "unsafe Tcl path",
+    "incomplete edit log",
+    "state metric drift",
+    "mixed state roots",
+    "changed SPEF",
+    "stale resume path"
+  ]
+}

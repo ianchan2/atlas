@@ -1,0 +1,60 @@
+# What appears on the pins?
+
+We check the wrapper where a peripheral would see it. Each test supplies a reset, a serial program load, host commands and external inputs. At each falling edge the bench saves three bytes in order. They are the dedicated outputs, the bidirectional output enables and the bidirectional output data.
+
+The enables matter. A controller that drives high when it should let go can return the right byte while holding another device off the bus.
+
+## A comparison, then a counterexample
+
+In [the change to F](inspect.html), the quiet run and the update run match on all 23 nonserial bits for 41,000 consecutive clocks. There are two ways this test could be too easy. The other lanes might ignore their inputs, or the replacement might never take effect.
+
+- Delay the five inputs by 17, 19, 21, 23 and 25 clocks. The five corresponding output edges move by exactly those amounts.
+- Give F the same input before and after replacement. Both its returned byte and the bit stream on UIO5 change from `96` to `69`.
+
+Run `python3 -IB replay.py --details` to find the first failing sample for each intentional error. The checker rejects a displaced edge, unrelated pin drift, an incorrect F bit, a changed memory echo and a missing acknowledgement. These mutations change the saved observation in memory. They test the checker.
+
+## What survives a reset?
+
+[The first program](../examples/cold-0.asm) sends `96` and saves it in private byte 3. Deselect the chip. The host tries a command from the old session. After reset, it tries to load a complete image but stops one bit before the end of the tag. Both transactions close without acknowledgement. Neither starts a job.
+
+The host resets and loads [a different program](../examples/cold-1.asm). For this test we chose a mask after layout by taking the first byte of the netlist digest and setting its high bit. The job XORs the same input with private byte 3 and this mask, `F6`. If the old state leaked through, the result would equal the mask. We get `60`. We also change the bit width from 4 clocks to 6. The program runs only after an explicit step.
+
+Use `python3 -IB check_cold.py` to repeat the checks over 593,676 samples. The [test](../test/cold.py) observes the boot echoes and external pins on every clock. It models logical deselection and reset. No supply voltage is switched in the simulator.
+
+## The regression set
+
+The [capture index](../evidence/regression.json) records input and output digests per test. A gate match means exact equality over the entire capture with a functional netlist. No cell or wire delay is applied in this simulation.
+
+| Test | Clocks | RTL and gates | Distinguishing check |
+|---|---:|---|---|
+| system | 434,728 | Match | Six independent counters, retained state across replacement and rollback, local purge and reset. |
+| deadline | 253,048 | Match | An eight-clock store succeeds, a nine-clock store fails. Polling and held outputs also expire. |
+| edges | 209,685 | Match | Receive six Manchester frames, record edges and exercise two fault exits. |
+| pins | 1,796,676 | Match | Check eight legal maps and reject an invalid map with an otherwise valid checksum. |
+| peers | 325,966 | Match | Replace F under five independently timed inputs. |
+| service | 212,670 | Match | Trigger work, transfer results and stall one of three paths. |
+| replace | 1,718,818 | Match | Distinguish refusal, acceptance and a bad echo after a successful close. |
+| crc | 204,360 | Match | Compare fixed and programmable polynomials, including widths 8, 12 and 16. |
+
+The total is 5,155,951 clock samples. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.
+
+## A limit worth reproducing
+
+The [Manchester receiver](../examples/receiver.asm) assumes a 24-clock symbol. It samples the first half 18 clocks after the last centre and waits for the next centre transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.
+
+Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py). The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. It decoded all 51,200 cases. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte `07` decoded as `06` with no fault. Check frame integrity separately.
+
+## Run the simulator
+
+Use Python 3.10 or newer and Icarus Verilog. Set `KIT` to `$PDK_ROOT/ihp-sg13cmos5l/libs.ref`. The tested IHP PDK revision is `e73adb4045731ddec21634146d536380057f6a26`. Each run takes a fresh output directory. The [input manifest](../evidence/design.json) lists the exact RTL, kit models and functional netlist expected by the runner.
+
+```sh
+python3 -IB simulate.py cold /tmp/atlas-cold --kit "$KIT"
+python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both
+python3 -IB simulate.py catalogue /tmp/atlas-token --kit "$KIT" --cards usb
+python3 -IB simulate.py suite /tmp/atlas-deadline --kit "$KIT" --case deadline
+```
+
+Use `--bin` to specify the directory containing iverilog and vvp. Use `--model rtl` for RTL alone. Omit `--cards` for the full firmware collection. The result directory holds the stimulus, expected outputs or decoded observations and per-model hashes. The suite compares a fresh run against the matching frozen output digest.
+
+[What ran in the catalogue](catalogue.md) · [Physical timing](physical.md) · [Development method](method.md)

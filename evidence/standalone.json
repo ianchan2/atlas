@@ -1,0 +1,1478 @@
+{
+  "AT21CS01 random byte read": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "8e0da416c9d537e7f2116b96b81f00a70ebe376185025da5c9cf0541bba06a21",
+    "image": "c8cc77d6751806e58880ac9ad1c3ac8eb134558d339c5bff91f181048572a75a"
+  },
+  "DS2408 Channel Access Write": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8641021d77593a840666b7218905a23f610b5ef89ac2d48f3765ae682b12f6f6",
+    "image": "df82d4ecd2c16f17db9314cdf01f532feaea4ce35ae93de15aa0749d8e85d7d4"
+  },
+  "SHT3xA single shot with CRC": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "dbc3a923500b9e53e9f668af16a9a478bf3ce0715ddc53621272e711b24cc58a",
+    "image": "19d274230f4eff81c229246ea96ae02505642b8e018f1848cea624308f0ae49d"
+  },
+  "MB85RC64TA reserved ID read": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "f1caf92cb388b0aa86b40bb20bf0139fe9748f36231b73ef0604179d5258ee78",
+    "image": "d24e9d63d06495cba40c5d6a11324ad341a1014a9b2910899bf6d78e84cd9495"
+  },
+  "24LC64 page write with ACK polling": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "2fa2b2ca99392355c06f4a51fdc386638b1dc13d904263b3a3dea0542624de44",
+    "image": "3033c463c4b32fd8ba3e9892a04c28397be16bb650962283a772f3d01bc0f86a"
+  },
+  "AS5048A pipelined encoder read": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "c40d4acaa5b5e31d76303a49ca0016a3e4c763d9d8f2c36cb9cc110834e31602",
+    "image": "abf638b20f1c870e23b100adb77fbf5fc1c19769318a2ef530a326dca6d72f40"
+  },
+  "TMAG5170 bilateral CRC read": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "54a1fd3bc0c75119c2323fdbbad51dbcd367865783796d8b26988cee82a8fae1",
+    "image": "8819264db76f33c14aceb2bea953ae1a6931cc718dbb6a855fca7fb4cd33914d"
+  },
+  "LTC6811 cell register group": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "8d9f12abd2ef421e35be35b9161a0c5aa0cc36cf81f643e5e9ad8f495f1224fa",
+    "image": "9762d0314f73ff80900ec308902618744bafbcc7929e057bd28f3bfa72bffced"
+  },
+  "X24C44 NOVRAM word read": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "e2c17163cafed29e7e5536ea4bc9be32116f74095135464738af0bf88485f4a4",
+    "image": "60bffe9bce5f2b7e41eb726c4ba84c978f7a6ec90c047f70e50587975e4fe675"
+  },
+  "DS1620 threshold write and readback": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "45358d316aed1b3d1e92f715ffa9d310b9240c89724481468d7d3ebc1f97375a",
+    "image": "c3c2027d17c157a80780e7ef0f11922da22feb5a6a34cf23a5dccf4b61225fb9"
+  },
+  "SST25VF016B AAI word pair": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "648e946e10aa83a09d12db272e610a9a3c1db0ba3dc1d97ed2d6bac9a171fd5f",
+    "image": "070b99bd1850f27fd2fbd971803da8994d81d726bbfde1b89c2e7953ffd1521e"
+  },
+  "TMP107 individual temperature read": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "006a2f7aff23d7022a5b9724406d99e1ee4df5f7be2090c2678a93f1af9a3b0b",
+    "image": "b62fa25ee5177572dd1d8c222b0a9cc019d12fd2ddd5f381ce026b7925041113"
+  },
+  "SDS011 particulate query reply": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "2eac1c7c3d7bd5dd341776bcffefb3d773021b727f4394388d7bfcc66ff6df82",
+    "image": "6f22e056ddb0462c54863d4392370088da87906145c490af8dab7b0c98d3fe12"
+  },
+  "SPS30 SHDLC interval read": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "2241197df36e4e046fab53a0449215301321802fc4fa0daee6263fe808e7cb69",
+    "image": "72c7f8d46ca84e3890069852ce6eec8ad8b6b2847c361207742ad3339d98661c"
+  },
+  "DAC161P997 SWIF data frame": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "f31eeed9f5210bc7694a7935f391f1a692bcd32a094c9bf1bee1efa450584ecf",
+    "image": "c2383d02d8f642129d3e0cbc7f8fae9f69dee17bbe2a063d6774b4adc82d16b6"
+  },
+  "DALI": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "fc47f22a71a42ea16e628bfce239b4b7cd81c7b4bb69753edc63cded3b5d1f58",
+    "image": "50e2ba854210c283a1ee110053f19bc67ed7601f009e1416e52fea498a00a8c0"
+  },
+  "MIL-STD-1553B data word": {
+    "rate": 32,
+    "trials": 2,
+    "assembly": "f1ca8801bd9687a4e74b674e87a5d97d7495d11c95be5b0ace57c743a4dedc1d",
+    "image": "1790baa920fa6e2a202f7a8ee7d04c1b7f976a18e423d8721d5742b7ad77c686"
+  },
+  "S/PDIF": {
+    "rate": 43,
+    "trials": 2,
+    "assembly": "aa9447c4fe0739d3c55bac371eefda830ecfb4f1c1ba5002eb38c2ac72c727a0",
+    "image": "d008523895647c00336b5cc7d91719dadddceae78aad857ec70dc623a68a2203"
+  },
+  "Classical CAN": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "14d152a561c00f492d940b158055846c84540900b3084d082d70882d2ca7ab9a",
+    "image": "6553775e49bf440b6d4cf9d8d7c721bafa2d00fb2207ce3eaacb0354daa8727e"
+  },
+  "PPP over bit-synchronous HDLC": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "1cb2fb96b47083215de044e74d655e0b23f475e06439a7347e5a3aff1f1d00f6",
+    "image": "15264582d2ac29a2820e7682e78d8a92acbc874238d54aade74ce50a12b40735"
+  },
+  "NES controller": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "3cdee881c266320b53ce8592d1b8ce0ae647a57f740e3dca5e4308c71152c076",
+    "image": "659244f7ca97b456a8f36421979de7d805893c55290f0c376cae600d96355cbf"
+  },
+  "BiSS C unidirectional": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "92cce79a3fe708e00be311153f1ab3b6209758a86e5f624ea22fca71e483f02e",
+    "image": "40e68d9238fa42f5ebcccdf89fbeacae3733de3716f1e973c3cce942130d21fc"
+  },
+  "Microwire 93LC46B": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "d591142aacc94845ba1a4ebf24241791879148ac42e6654999016b00cfa95381",
+    "image": "2676186057d39fd9212a739372ef62a82dd419166ae0a36e683ce57f0efe9e59"
+  },
+  "SD native CMD8": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "17ed14eba4d9442f9cccb39c6a7596b5a2a9b79baa04a3be42bb1bb9e45a7d33",
+    "image": "37e7d8d8d7cc80df4c812e8aaba0f8e9477bc179a2ed6d82db8aa2b5013745f7"
+  },
+  "PCM short-frame TDM": {
+    "rate": 64,
+    "trials": 2,
+    "assembly": "85f52651e7b25f9b20b45156f355556e3228275d617a8936d3185f28194758e9",
+    "image": "c0f2cb113672a267b6e2490a7bd7ab0a2860ff7b05015492f1a81594a92260ca"
+  },
+  "ARINC 429 bipolar word": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "8207ecf46c2623dd92810ce73d2f217e54b64fdc2a1d2daa4cae830213e2b704",
+    "image": "a40d125fb514b16effd761f6a24e092ef76691e3fd53a296db0bf1906d43a54b"
+  },
+  "J1850 VPW symbols": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "d1a29f9da43f2a53eb08aa5744162eef3dfcf481c661f7499a0b9c3186c14b62",
+    "image": "6d6d735e91be67e1d52eb8140c0c4e7c0ca8a1df7b7bdd7fdcc2a251caa4e3dc"
+  },
+  "NMRA DCC baseline packet": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "fe7a3f228879c588c90cc16fc082e935467a057fb54b22e31d325cd4cbc049a5",
+    "image": "075dcf57f3801792175cb80671e5bbde25f8cee01b31b89ef6f646698e6bddc7"
+  },
+  "IrDA SIR baseband": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "0e740edfcdd9d944faa4adb259f46cb87219cd94852c5a5da809b0ed26c5075d",
+    "image": "78446e37fd8e0a1cfa6ad0718ea46ab4cc871fcec680318c2708eac731610df8"
+  },
+  "SpaceWire data and strobe": {
+    "rate": 90,
+    "trials": 2,
+    "assembly": "51acbcaa2cee715ebb5979c95f00cbd1b73ee30b9aab2a15545e32cbe10be10d",
+    "image": "d41f2dea7a534eb7f9c7fcad70a64cbc8c48c4a4b3f1010bca51431a1bbc0ecb"
+  },
+  "CCSDS sync and randomization": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "7af0728765a68ec3cecc7de2a5f39a3fe2e97575e79c58b90811551eb5b7e9d9",
+    "image": "f85987172e119c031bb047c85420247296459162d115742df4ff93f1f64e79b7"
+  },
+  "UNI/O address handshake": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "cd45b9e4437b0aa298add5cec5811650cf5266a99a2b08103dceabd463ba5683",
+    "image": "8a79ce16e479267c3e779d7a4ee5a91830257a6f002093a8e4d49d02b0f5a6e6"
+  },
+  "AS-Interface slave response": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "79991d68444d62b922571789fc76290ff440d4cd106c4dd241a484f278f3c21b",
+    "image": "3e81c57d8d5bc3ed168a5823f4e1638ba83a25aa924cc34df7463641d0399b9c"
+  },
+  "IBM System 34 MFM ID prefix": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "289951c38b58fa6293d5abef5c81c90525d2171134343693d3dc3975dca55cdc",
+    "image": "90fef4de7521e3891dff9a7d77af9f8dc6b1b64b626b4ee2113c35510795b3fc"
+  },
+  "Dreamcast Maple information request": {
+    "rate": 50,
+    "trials": 2,
+    "assembly": "d61f15d87a692d03cc9f10bf289a22510f5b347120e407f95f2a32bf8ca0be1f",
+    "image": "6ddf3bb94334e428dd26fa3347c6b2774a97cf25b60987a1329133ae7173b732"
+  },
+  "TI-83 DBus control packet": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e6e50a647dabfe20bb72614fe26816bf30956adb458b6dd5e717f8735bf96f11",
+    "image": "bc982494cc8c721a2050aa5fc3c70b8465aa4e2dd5415b23c550137676653370"
+  },
+  "AC\u201997 stereo output frame": {
+    "rate": 74,
+    "trials": 2,
+    "assembly": "6d6e6c764d35ccc9e72ae856872cd37e7b63aa7d39671d3e5875d556719312e3",
+    "image": "3e61ce7b90adf53b6d002d4e8713ad38a8ca64e390ff648130be5330a1fb55bf"
+  },
+  "Famicom Disk System file-count block": {
+    "rate": 3,
+    "trials": 2,
+    "assembly": "91a56b948838eacd3ec83b5f4cb8e26211f099de4d37ac0520d1776b95135a0e",
+    "image": "fc8089b3ce64509e3946bb9ca678e2a8a1c6c3279546bbd9563a4defeb9bf8a8"
+  },
+  "T.4 modified Huffman scanline": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0f452e91b7abc5e6af9c487835b54b052131384f8408bd0ef7de6ccda2fbc31b",
+    "image": "8408dcaaaa0bb257dbba619df725e993d43afb78f1e866a26feda25b15536e8a"
+  },
+  "SMPTE vertical interval timecode": {
+    "rate": 29,
+    "trials": 2,
+    "assembly": "7e69dbab78c3ad7b248790d009179bf11b07b7a7a4e1b363bd3472622bf2c7ec",
+    "image": "dfdd80878561363877433d3282d7365893349720773fff3fb52f460f4682fd2b"
+  },
+  "XMODEM checksum block": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "864e166b2914d93b05b3da60fc5bd7bbc4bcf2c5345124e681e702b7e3121bab",
+    "image": "6a5be82e0d04445b1439388890c6222f79be5cf8f26381529a4fdef2b768e7a2"
+  },
+  "Open Sound Control over SLIP": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "3ccd13dba37b8abaf364378136a0f633b145901f3d2750f81be8033f006703ef",
+    "image": "6bd452f989686500c33c1611530751d5a4d14fde3d170a8623efd144b8f8cd61"
+  },
+  "Mindstorms RCX infrared message": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "20257ecd0a3f957c2d1f7e39a66d05ddce51c94e50dedb44d9103cdcea1ab172",
+    "image": "8f5276dbc7de2de3c2d12b295606cccd98e6f016c9f480dff694ed3f2062daf8"
+  },
+  "CoCo Color BASIC cassette data block": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "6ecd5f52f4684f6c1af9409e074b4f77c7d36fa3877be950895cb20cbf03ce65",
+    "image": "a003dc79abcba9b20f94e9b499600a56d29a195e0f6872eec3e067acd3f77dc1"
+  },
+  "HP 82240 Red Eye character": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "d2bcda2c67b214be58619aa418451b5d74c5fc5b08ef6464aede270d561770bb",
+    "image": "5a62b2df2e9eef86214a03c7deaa72c5dda95fd32e0169cd9452e759ed213f88"
+  },
+  "LEGO Power Functions Combo Direct": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "f17ca444d6355ec0b4961522ce61c260b561634857ba9c509681c6da4a37b9e8",
+    "image": "3ac7039235656580fd48976baaff52ee1b3ff8d9575b86bc059510838bfa8e91"
+  },
+  "General Instrument 4DTV": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "44240f911141516b1ad82af5079f990a054a470c672d4f5e4bbd16a01c5c7caf",
+    "image": "b10744d9b20fddef667aceb7eb1860b926661f1a8bf09e825f443716d8fab702"
+  },
+  "Humax 4Phase": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "2f212f35631443ee413450901fbb8cd0aa9ef068f83b16b078beeaabde2b8d6c",
+    "image": "a610ca75476dda6562d562dd83939d8b1129217d0fe0a873bc00f454e956d615"
+  },
+  "Grundig16": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "303d960eca970334fbb4d28327e5ba28fbe9de2bf96aa8b8292f7ca92be9013f",
+    "image": "52edde20cbf324f8b65cd7aa29529c0b8c315de782d070f0b0dafb2b4d8a68f4"
+  },
+  "XMP initial command": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "575cc48efba439e28c1bb9e410ab35d413808e6b4a2bfbb8b3a56b6b40bcc33f",
+    "image": "aff4d39a2213baa676a1c4fc463b064daa0fc32f03114699fbb0062282fee64f"
+  },
+  "60-2 crank reference": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "83afc19cbd8369de3b512905e6d2bb5cca063a43e55960ec47f2b8a5682d81ac",
+    "image": "6fd0e9aa97304ac5b76ee01fed6fb0d001240868655acf801d0e98a296aa0cb3"
+  },
+  "120-degree BLDC Hall sequence": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "1fd10eff2b950764c8e96c90cd0ea51e01b0697b6623bccdfb44a8a7f1d4b7cd",
+    "image": "262cb9bfc8567dbc4d1538d22a5589045bf97298fe09ea4e6f3a81e50231a220"
+  },
+  "Four-wire fan PWM and tach": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "977ccb3244629ce986c275354d98bd83c04e691b28ad8cc535505704479e674e",
+    "image": "4bd7be0dc072edeae377d2a1410531ae5e6bc9472b234029aacfd9bf25460494"
+  },
+  "Complementary ePWM dead-band": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "ebf6cfead89ade45efbbae09d2d29519b2c4e27156dff2c02f76d807d2d542de",
+    "image": "ead7b68393caa6e8bd6694f2f88d04a06b4cc2f5e94a0c5a749e9becaa6022df"
+  },
+  "XY2-100 standard axis": {
+    "rate": 40,
+    "trials": 2,
+    "assembly": "f8b9b35e0d638cbf47a14c1b2d81daea67b4c60aff111bcc69c9d3b9640a48d7",
+    "image": "3d3d543d9d1f8786dab7ccab5f27a1690bdd76a24ca67c4d77918478a0303a32"
+  },
+  "ADNS-2610 motion read": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "861fff600e784738c31e34eabf6b0cce586a92ebb22a991223129ce53ebd4869",
+    "image": "76f0ee158df433f616c67f6f5553d98142c77aab3d1a1942d8d0da2715e153d1"
+  },
+  "TMC2209 UART register request": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e2208ad1bb1807877d37e3b23e4f3e25a1b00bfb047adbe1de51f9d00bfbc30c",
+    "image": "7f01cbe68a5827a21afc809e83f1164c810f593cbb2bd6ea44b849c354aa8325"
+  },
+  "SDI-12 measurement command": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "4c3d87bec19f15b0385a02d863f6c1871df1e48551b49741d6373233f642d654",
+    "image": "7ce6210477f59a5f76c6ebb399882466cceaf7f19cd48052c39a3365961f6fcc"
+  },
+  "Wired M-Bus short frame": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "49664282b3bc871ae81b4db11a1032fd3f3f840ebc8ede1728ae1a8f576a07a2",
+    "image": "b358b825e01f1cb0a06e6a8852ea5e069478345c86c8c712a5b3969dfc6850f5"
+  },
+  "PROFIBUS FDL status": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "a9d5e9e10d731dc2284ee12fdab7150cf1ae2d2e4033b14cf60c4bdd8d37a984",
+    "image": "6a9ee80e1c18e4d3863bde7811f25c6e9accf257df18ebbc9cd2469f6d0d5f95"
+  },
+  "X9C103 volatile wiper": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "f8543c121b7234d01ed99521653330f97f6d4a46c1d50cef194a599d13f17157",
+    "image": "dd8f5945e90690795d88880a841b1a9f28ed653c028db6353b4e40293f50e9af"
+  },
+  "TPS61060 single-wire dimming": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "197f2b35f81ba731533bc9c8d78f4616df98f1fd3e330fa168ae966d21aa503b",
+    "image": "0c56433f868a118792f4c09a9d591ef759e3a7ae52bb12ca2ae4faaa414b9440"
+  },
+  "AD9850 DDS update": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "5b1055ceaca9acb7489c380bf1564db0f16264282911aa02f42cd7f63bd3394a",
+    "image": "020b5cc95d830d12a999e3840ea2fecad9258d163e20f2b1b068b199d356fdc1"
+  },
+  "DS1267 stacked wipers": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "507490848b056381e527d07e9e0b636661b3d761c01f741767b38709d8dc6e5e",
+    "image": "45771781926165ddd0f725f31838322f6bac441874869099bc5565e6eda83f03"
+  },
+  "DAC1220 clock reset and register write": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "3e0c4aa8969bc40514bbbe605814a787f814d32ae179b8a46f3ea58e3c89c3d5",
+    "image": "32c55e9776a4d70571321e61a5f0decadfedcb8fff7139ab5945102ef67ffe69"
+  },
+  "MAX1241 conversion responder": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "6fe992d24e15dba8d51dd97ba83ee226465202c6b6c9f94403a1e60740494269",
+    "image": "e8c197a203cff5c165ddadc7a6011199e916dfb7e873a6a96d5d2d5338f55ff9"
+  },
+  "MCP3201 reflected read": {
+    "rate": 40,
+    "trials": 2,
+    "assembly": "08fed016c88a4ce36d264a8fe9e4863eb0893672ea4d277d0806f2f27c85c037",
+    "image": "4cb6c87fc33910825824f9181eaa450dc130645f16cae8f77adb5732a4ddccdf"
+  },
+  "LTC2400 internal clock": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "651e9f6bf812f13768219207c6d4f5aecac931ed734104c0e6cee659c7cba165",
+    "image": "3625c47061d7a25c49a1f77b1a8cd282ab3f9cf87b5d5fd0192a081de0a65839"
+  },
+  "DDC112 dual integrator retrieval": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "2511f78d5237fd867fb7730585da0dc8cb3002f45bf49baa0c15b092c495a59e",
+    "image": "59c7fdd2f76471ab2419ce85fb05d06eb4feccd2d897c190445bcad4b814f0f1"
+  },
+  "TCS3200 photodiode selection": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "f2429c2681ebaee0a98d6ffd5662a82da3c71a11591ab1c1886928477405d8fb",
+    "image": "007e1062d1ef968ccc5fc7f45a264846e40fb78cc7d24d1b9b6a0e370948d065"
+  },
+  "SVGA monochrome line": {
+    "rate": 40,
+    "trials": 2,
+    "assembly": "7169798d05f94ede4f8f17441e12857d36788f61391fdc6738e1d5be65d87377",
+    "image": "11ecc93ff850c164d4c9cbbc7903c78447fb3f5250814f959ac3b1590972e02c"
+  },
+  "SSD1306 three-wire OLED": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "40227b03977e1f5601efd44b3736c1252b12b530ca6560270e52767ad74d6dea",
+    "image": "51ab4e126e6d34f2c16403434947e8f00bab6a32a260042cbfbbb653f8b9a1b8"
+  },
+  "Sharp LS013B7DH03 line": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "66663d334c2fa30764ad3c9379143b5940b5b66358e8eb77a2ec7a486ccefdc7",
+    "image": "b7d32e95569782ccf07c2ce060d38d9c39de5630dc9ee17066ac7f9ccc620c92"
+  },
+  "HT1621 segment RAM": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "266fb9ad19e922a1c6ec1f42939b29752d7cc0e4f5d22ba855b24e6031f2287f",
+    "image": "a45d58d003591d9af6a8e9f8c7a62db849de8020f9492e8dc4887688489aa153"
+  },
+  "MAX7219 cascaded digits": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "bc0c951faa0e5ee581ab43c1db0f62b571d42b67a2ac93868166e382d62a4c8d",
+    "image": "4296b1dbc0b766c011023776a420d0e8415b574b90794d9f76d20a7d3dd4a916"
+  },
+  "M5451 35-output word": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "a2b19021350a2bd7c613e091c9c4c7b68c8a5d7beeee526b44ca0b9b099fec3c",
+    "image": "def2a5a6004c61afe01e84163593ae10e868298941b48844f2197336d4d8788c"
+  },
+  "TLC5940 grayscale load": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "a29d02fd8fb78e120bc663bcf0294b95f1234f1924aa94ef8c992cb171d0c6fe",
+    "image": "3a055aec98426dd193062da0e8883f3a69c3165628b2ee3a799aec32510bb423"
+  },
+  "WS2801 clock-gap latch": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "f7cd3464e7ea689a5f002cdba7e136bd3a5cb3bb07abf060061e2ab853d8a2d7",
+    "image": "a83410e6bf72a0c2898064714c4aab055f8af2d1cd1c2387c847de0af4f1fd93"
+  },
+  "HD44780 four-bit character": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "227b311a4136e350dfa473e4b78fa78a744d500f48f7dbd58d2eda72d1a920f6",
+    "image": "f48df3a0a29e1d89ea47f905579a672b0fefe468bd126d0a86bf3fc41aea13b3"
+  },
+  "TM1637 display control": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "1d7dfc53c9a41e1c78a387500e32b59903281f56b9971f45818be25be023ef8a",
+    "image": "84c7b903c72f8bd9ad2fc8b620c1b8c4db737578528c7a9f120422b980d5a541"
+  },
+  "TPS61165 EasyScale": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "48008007655c489c2b6224f8a10ac61947c6a30603530f2cc3a300647ddeb802",
+    "image": "7d9205f01c370cd46bca385c39a915e6a743326fabe3bdab8ea28879ce6e3ffc"
+  },
+  "TLC5973 EasySet": {
+    "rate": 24,
+    "trials": 2,
+    "assembly": "b430b019174f89523c2a324c69410d108078dbb13b34426c71c7af9419bb7c66",
+    "image": "5b3b94a027fa1ee3f1c141f5c2a2719549450f260036e97f3cb4f31fd9239d7b"
+  },
+  "PMBus telemetry with PEC": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "34d31dc9f10f21fb7c6a9e653b8fa49e66e215ddfbcd1664ba25ff10c08b4639",
+    "image": "fa59842019242943f17f50fbbb477bd85ac96c174d7683bdaeb731246bf52f19"
+  },
+  "Clause 45 register read": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "ce2b48d45f00eab7ed6fb6d4c52ce31deb5d537bb9311aa104b5fc33451f472b",
+    "image": "0defb4856315037e3e0809e73ba4e1caeac861b4deb46c4e0ee41efc1c2ae036"
+  },
+  "ET1100 PDI read with wait": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "439d209f163245eb3e2ecc1182b10f434d5728a47363f260665254df90fe1c50",
+    "image": "7c951f6533fad85be07613a3dc1a3379e5c2760c39b442c842fefad09eee9fa8"
+  },
+  "1-Wire Search ROM pass": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "700d9ba86b35796a46eb51d2d87db5e77e2268a9d12f12697660fd5f08aa6c2b",
+    "image": "8e6f79ef5b5a4d98d0035692402fdab64815c85a8d68493b3387a67735ff497d"
+  },
+  "Tamagawa T-Format readout": {
+    "rate": 50,
+    "trials": 2,
+    "assembly": "242e542b411e2594eed2925b162ec7918e22066c391f335cda1e3e75fde7ad4e",
+    "image": "1bc62950c4078cd648181547194eefa76ca88b411ea499c8ff0b6ef36b7c4d21"
+  },
+  "DNP3 link status": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "dacbd3d897b023e47f75d2cfeceb860f53fc507c5df9cb87e680be86474c1b59",
+    "image": "e6c7ba31caca8e166a6c11f587283394de8b73b034a053211fa43b9ca37a0d52"
+  },
+  "HIPERFACE absolute position": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "ed7c0e3b0f5d339552526429d4a45640e257e2c1ebd78a1e58767d698de9dd26",
+    "image": "3eccf433bb4fe8ce845f5696c7e03e1a7ef7a37e0a9cfb18b65e0d86b628df83"
+  },
+  "DDC/CI Get VCP Feature": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "642700eb1de4eac0debf67b16beb8735d3e88bdef30036885ad78bcdcd6664ab",
+    "image": "792fa175c710a804564d88e77e8ca3fb2f68ad36f2e2a2ebb7eb9f3bb19c7ed9"
+  },
+  "MIL-STD-1553B one-word transfer": {
+    "rate": 60,
+    "trials": 2,
+    "assembly": "2c73296e300284b620547cc9acdfa5f94374285005666503caf7509da1d26864",
+    "image": "e182ae36e10690a95afd02a7a68ea4ddc976857eecdab8ab2240b4920110ee98"
+  },
+  "CANopen node guarding": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "74fe837bc588a1d6231cb35ee0fc928daada6cfd76d86aa06cac70413eb158d4",
+    "image": "3fc52813c03ab0cc13cfdc93ac953347c13af4c05e7e2b55d2470efdf4233887"
+  },
+  "Omron Host Link C-mode RD": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "2fb45af319a4eb4fd90b62717a1861a3c62ad2052de61c567b42451cd79d3940",
+    "image": "3d52e78681195e7dbcd7beba6beb761c92ed7c8406e83946e3ac9f209c4b8541"
+  },
+  "RDM GET start address": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "36bf8fe19628e8a05ca09369f3e33e2f7bac874ca96f88cad233169d81d5a10a",
+    "image": "4bede9e8f2b815fbedcfdf5a1cf25eec2964034e4f4514d947e492e2e66fcf4f"
+  },
+  "RailCom channel 1 address": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "69218d9d839360861241838cc0dfdffa9c2bad12699d5df51021535d77513abd",
+    "image": "c5ce61124d07ee6de8acb7ae7183e5cbae7433230d5c50ad895d34016335b650"
+  },
+  "DiSEqC committed switch": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "e8a14b2c2fde4768aa4825987bc2e9f2cb4fce67297475efc00edce694ab63bd",
+    "image": "befbea6cd38fb1623cf660357bc9a90f626a947d80cef224421000efa8245ef8"
+  },
+  "OpenTherm temperature reply": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "0bcc2646e350acf0ef41044fd959bb5d6d2c27c8b7b8dc91fff765b20c0d746e",
+    "image": "4498946fa506289db879edbbd33d8ef1375c1688f6385c89a2830a52bf52b15e"
+  },
+  "KNX TP1 group write": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8519691efe7f1f56fbab602aa0be6874ec95d1a9f5271336b6b2e057ae02fc49",
+    "image": "fbd5c390a5be8ebf7f0f776ec3fc7db21436ed7d5dd8a85454b528b4435eac9a"
+  },
+  "MAVLink 2 HEARTBEAT": {
+    "rate": 12,
+    "trials": 3,
+    "assembly": "be8908f225f289c2af4ddae5b6d89819cad4c0916b5af717aacdee0f3ddd80d6",
+    "image": "986c031d18f69c799d79db91040b91cce8d037fb09e04a3f8641a54b42e6e425"
+  },
+  "FrSky S.Port altitude": {
+    "rate": 12,
+    "trials": 4,
+    "assembly": "0f168c8c3aa7c8bad8f7d4b865432b0607ab4369d9c474e646595d458462ef78",
+    "image": "c016ca68717c859baec5ad9010ae97a796ac316ccd3fe9eaf6ee395033e061cb"
+  },
+  "TMP04 ratiometric temperature": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "40fc2bb3f61635a198dfab90d15698afaa91cc8769bfb71440a561125bdec788",
+    "image": "c1210ced59741e32c70a31f66b3817595d68201923f2603bc0859faa760df98f"
+  },
+  "PGA460 time-command ranging": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "def9ad889bd025e35f8054af54ebb400f7c9d87816e4187ec293562fc80b66a2",
+    "image": "08f9922cf1fb4cae266429eada65eaff5d27ef6923d77b5e8b4b9a9e98e87c4a"
+  },
+  "TTP229-BSF key scan": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8146ba6ca88cc231895fbac49fd46908f00854086a899a5cddd773b6fff395ce",
+    "image": "629bbc1afc12713a617d9824dcc700fef5025c1b0fd3c1b490e3ff08b5707e3f"
+  },
+  "AD7606-4 four-channel read": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "d1b68195ad75ed7d6a143976f4443842ab32a7c29a1ae6dab1b0e1640648e1b7",
+    "image": "0ba0b05f07eef013c8064a7b4b5de42f7e4a142456c685eb22fb887cf3058222"
+  },
+  "TLC59711 timed latch": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "4b0eab0260ed65fb2159fb4d1d923769587991efec607c9eb7efeed10db10899",
+    "image": "a87c8db10cdd43c25e0634d78960011048214efda1a35249ec4bb95091f4a8e2"
+  },
+  "TPS929120-Q1 FlexWire burst": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "726af70e0781912b98d45b3ad2a8cb540ed0106c622ecf56ddbf4d619ee50c4e",
+    "image": "2321f583d97f91b344996e2c353ee4974941a6d5699bac051658adc834287751"
+  },
+  "NEC extended": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "81f5f81d504fb904074340c730f40edb0078bcf094acee31a0b9ca7798512dff",
+    "image": "7a250bf418573cad6a524230f9b25c96caa7c925a0ce8dc585b826a01b0ad31d"
+  },
+  "Sony SIRC": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "5dcff588d2a0c124d6c0ad37c05659ff4eed609a9f79d14e87c1051dd194565d",
+    "image": "ffb7ad35e61554eeb373f478ba3871a674f025d003d633c21a57a326984a4718"
+  },
+  "JVC": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "dd7928d45e65d12fbbbf0a9fed1594e00ccb2aea560b0e1bfa9cdf6f62ccfef3",
+    "image": "d6fb1453c9d32b4e12fb286f3354a20ce40ef77a7378aa024a7343b8c4eceba8"
+  },
+  "Sharp": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "698e3dd10903311208f80a48ef85ddc93f2564a9c36b6c06648871c3f6fc39b0",
+    "image": "267a59f06a316d854bf52ae84cf001b1eefab79f45eb54cdaae9c01395b90844"
+  },
+  "Panasonic Kaseikyo": {
+    "rate": 1,
+    "trials": 3,
+    "assembly": "45471ad6db1be426db0bf4ce9731186f70eff0165744a0aff86b2de5456de97c",
+    "image": "e6eae35afaae123db810fd94c254aa8385535972e9da225b832ff62bcecb2c14"
+  },
+  "Philips RC5": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "5305a58b7fb8f84b31adbb0acc21703018ac1fc27da0ed80580ac3c2f39a6287",
+    "image": "c3c48c4d5c8f96a197c2b6f52f933b791db75a65a53d1bb12b3ea6e3edaddac6"
+  },
+  "Philips RC6": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "c83494b9de8f538c08addf6f7da07bb4326f272d2cc2c21f3f92761ca4b515a0",
+    "image": "33e3f62eda18b31284d5d79b33223534893661a87bf7fc09b91177825cd2440c"
+  },
+  "DISH Network": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "82e58de89c61a9baa3cf2479824bfd0e6311a6cd0e32f5985f80a253dc0083b0",
+    "image": "e80da8657e7470ada6e9c610b573046648030b974d43ccc4836b1ce82d4e07f5"
+  },
+  "RCA": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "324bec226901597c379c2d7e967daba89eac970b0cf4b2e59c1034df22bafc2c",
+    "image": "e4e6f8d8084638d24ff5965dfae2160995226b18507c749b5b83666d09ae562b"
+  },
+  "GXB": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "962487d514c91be01f54ac27ff878494010d099f0a59012b43c890f236f32564",
+    "image": "3a0a30d15a4e8479a6af139e0252513074cd51bfcc6e671615f1fd6dd4027ae3"
+  },
+  "DirecTV P0": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "7a59d85ce472c28963dd4c9bb663a57a274862873f85b143619f9287199061bd",
+    "image": "89eb5cc3642fb7b1a68cc4a468620e3e2d3d7fec02ed9cc89149a2c50ae53f38"
+  },
+  "Nokia RC-MM": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "077e4778e287a258281d1fe7f907b538a4c7d8ddec1643dfbb9356ac9f99fd12",
+    "image": "309635a56df7a281c197cb74728b6fedeed100c6bfae3743a4b5a99b4538a5dd"
+  },
+  "IEEE 1149.1 IDCODE scan": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "a50355d26f622a1a39b5bb14051e48e4a2828316ce4980baa8672739d332523f",
+    "image": "fa587002f43e07bc3e41806b4e1098da4be2441894c2c44851cb44ab2af166fb"
+  },
+  "IEEE 488 interlocked listener": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "260cfae7115e98c6476ab6598f1b90cc45113e2734d59654dcd885a7ac1b3671",
+    "image": "e02948e43f70edb636411e55d7336c95285ec0abb3c8a739197a96b673411e45"
+  },
+  "PRBS7 full period": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "40e005f0d53cdddce53f3cd186f6d3fbcc8f12265cdfc94d384598af36afe68c",
+    "image": "44d7d5fb6364f47ce067af283fdfb8843b939065ca458fda272aa769b21c2fa6"
+  },
+  "Reciprocal frequency counter": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "32757b3c5d4ca9c6ae02b9a92de100ce259e86efbe6ee9bd17d42cf1a92895d7",
+    "image": "749ca3450015bbbb029aa1be085f852944ae3440a48c1e3208bba102be922aec"
+  },
+  "Pulse width qualifier": {
+    "rate": 20,
+    "trials": 2,
+    "assembly": "ae83b2d076b9b038a769afca7c23acdd5010612db1bc079a4b87f86262f43893",
+    "image": "446dca205f6c5323ceb848939f26e3d3befe483d9b18d5bdb1003fe26e897c19"
+  },
+  "FT245 asynchronous read strobes": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "134fcf064f860fd5041880d99ff8a2eba3d551b48e3a0a321d22cea7e252a067",
+    "image": "d164f34d1e92908c775429410d29e0608dec3080079a1db81b8b87f415ab1329"
+  },
+  "TDC7200 two-stop fixture": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "07f1f631bb9f84a0ea8f80002c4807d6cd470e1780a62f96540fe82c59a05ebf",
+    "image": "1adfc11be64e48c63f617c9a751852dcfaae83d72c4713b0f4d846e11d3c40ef"
+  },
+  "C12880MA spectrometer exposure": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "4f630833e09f3c55946582b346830cf70f2e9087023534b594d6034282ce5fc2",
+    "image": "7ba526416da769196d6149abc1aa9cff4ae1e7c784e2a2e38a8d4cc9cb6c5278"
+  },
+  "AD7401A density capture": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "6b544704cb7c1eac2735997ea19ebf70b1b5c8d1dc7563cb14f875dc4ac59d46",
+    "image": "cc5fbceb7ae98253be3d7282eb37ac22edbd53152f7ced35393427c98d4aa49a"
+  },
+  "Cen-Tech 1\u00d724 caliper": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "680a421189e4509e8fc2e28649414fe3c842976d78cdfb62cce63363ffe40f9b",
+    "image": "528930079e6a1205f337fdeeb4bf914a1e568785e5cd2a5865bb88880563d9bf"
+  },
+  "Z80 M1 fetch and refresh": {
+    "rate": 64,
+    "trials": 3,
+    "assembly": "99dcc8b84fed0fd1143476625066ea92c5ed6b1af7e003a0cee75ff785c3e420",
+    "image": "e761a660a0b3b9ee7cc59590d98e00e1589954ee38b76ad16cbb5f8490eea2c9"
+  },
+  "MC68000 byte read": {
+    "rate": 80,
+    "trials": 3,
+    "assembly": "7ae4c8a8cd2dc6a7daded080ad7fc104887befcebddf64173f6bb8e01af3f0cb",
+    "image": "3300f78dba892c02267389e2b3a63bd01db1711503a82839b47b3695a1b5fa2b"
+  },
+  "Centronics printer strobe": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "3c8442cdbac7b67947c62709174b55b6a8448a273fa32ba0d363fd00362ca8da",
+    "image": "ef3d2c83e6a6586cbff77e7b73b73e13778d57df9a1715f8be5fbc8462592090"
+  },
+  "SCSI asynchronous DATA IN": {
+    "rate": 40,
+    "trials": 2,
+    "assembly": "05481edccf646b3b7a1525380af2c5bd7b1dc83dcb953082269205bfab253926",
+    "image": "b7a926a860973a698e9f97a61689f25e86d47446ccd65a984d84f21574f31184"
+  },
+  "Commodore IEC talker": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e4f33658014c4a89601d7c33e4f040d6231a8ccdba1b96cac0fc51333b662c9d",
+    "image": "cf90c1b4a52c499d664cdd5b31792c61114a5f91af0568d8623bced9e00098b1"
+  },
+  "INMOS transputer link": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "e15acd392949ff9e2eaaf95aff4f848d413e45988716d5907325d5e6c846156b",
+    "image": "8f4d1d7a1af56c9b5b8f11fcbe4255105331ef45e60a982a6a828e76ce44140b"
+  },
+  "Mega Drive six-button multiplex": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8985514b41c289b8391ea356fcc3226bc4ac84d88db235d7bb04b647738d7b20",
+    "image": "29f0d17cf0fcdf71bb3906fcfabf7e34469ea35d88027801b4bc4c35ffc37fbd"
+  },
+  "Atari ST IKBD relative report": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "3d6c5cf984784193a822dcb1d85f0d210e7f52ba68585787969f54cef5404090",
+    "image": "72113da77676ba1e8455e31791393353e23aff763dca42428917957f8c21dc15"
+  },
+  "Microsoft serial mouse": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "d3551dcceebbe7dba22170f8d777848e1286aa6d1fb8343b4485ec389e7a85e0",
+    "image": "b8da2560d581c8e4c72a3206d187defce9ecc5fac682a3d79be3280c43c3995e"
+  },
+  "TRS-80 Model I cassette": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "eb36fea642150eb4e9e7f793222c86997e97887c487c74de617abf782b175ea4",
+    "image": "e5acf600765cff92fbddb10ce79bbcf0eb8d551e1a5ee69d977a08729956a3f4"
+  },
+  "Atari 8-bit cassette FSK": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "26b327b072055a842d697e3b59c7980bdf9d6d74c1cd1d733d8ddf9054c07051",
+    "image": "2b9c7236048ab9fc9b2553b39509b216f7b9dce272bcb170bf1484ad64712fed"
+  },
+  "Commodore 1541 GCR header": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "60dddb538c7ab2d1dea875c227287801da55fceecc0a2cfd8939839849aa9be2",
+    "image": "f578f441197715a86a4bcaf31645d33c9605051d5a673d61450ff49168f6f24f"
+  },
+  "HP-IL data byte": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "0edd3899311b64dedf4a09e0c4d6f5463e371a07852939fe2f8925763cb15f77",
+    "image": "1a5ff57e66baf3e7a224957a4d2e10edead08952c6e8fc7b4634c26842529fbf"
+  },
+  "IBM PCjr keyboard": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0201c2fecfbf82f24f24b66ef62aecf86800f3219f2d13093ba822845847bceb",
+    "image": "d8637d86fffa6a2c77a67f448c70a69850c97483fcd48a92190f99dafcdc2ac1"
+  },
+  "Game Boy Pocket Printer poll": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "76ec8486b3ce7284cebb7608d567fd557be7bcc41110d7d7b5bc3d93dff74f52",
+    "image": "123b2ea3c3500994d3015d11d46e91a9dde40c507841a9a8487cfac02c895a0f"
+  },
+  "DEC VSXXX prompt reply": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "5bd4d7b60b4974ea5e8ccccf9dc96c21f26eed64b99c394de50bc4f39ea037c1",
+    "image": "6e7af37b16e0ceb17b7af7543a47773a2a30ec0b366ad30368e9b73fb4f83515"
+  },
+  "Pioneer Level III CAV queries": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "06baac1340628485b53a4ea1f19f12266fcf855b9442478e0701fd7a0933b074",
+    "image": "bda2db7fe0d212fed3aaecfcdb9305703f40352a9ff553d57e36a62f97c203a3"
+  },
+  "JAMMA JVS switch poll": {
+    "rate": 12,
+    "trials": 5,
+    "assembly": "846fa64a32ac7438bbb4da9890123985cbfefaff86397e62fa80958118c9c66c",
+    "image": "52e1fd5c3112de402b529189d0664c9deaeee694a68ac86a1e6c68ad4f74daca"
+  },
+  "Fast Link Pulse base page": {
+    "rate": 20,
+    "trials": 2,
+    "assembly": "f054a21a606ef1fd51c957e3b51e8093d1cf855e9fca474df30e4bdd4a3d3481",
+    "image": "91e1d941131694dcf2c200bdbe8d08123f8b3421070df39ff4fb69a444efa509"
+  },
+  "SMBus alert response and follow-up": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "397e7dee8e37c4d3afd1106acc113d96e709efa2ed8be3fe7b1dc29c7c79144e",
+    "image": "d731c5ca8a0cfcbd3cd5a2e56f1331b98c69f972a6cf66684a314220ad5f52fd"
+  },
+  "USB PD GoodCRC BMC packet": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "17892796e59ef2430ca7c2418fb6ee24930f67069cdd4a505748982eb3e024a8",
+    "image": "a6d37e1ccdae8e1180186d3dbb00a24ea1eca0e25c6e9f91f20d47c5c486e9ce"
+  },
+  "Bell 202 caller ID type": {
+    "rate": 6,
+    "trials": 2,
+    "assembly": "ba0fb4752fb571da804a08c2f52af062126d5ffdd13d889d98a68f0476892c4e",
+    "image": "70004d0fb3f98f7f4d035d153830f6e9c39513014de566f87b636283f42635d5"
+  },
+  "IO-Link COM2 device": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "fde9373350fafa439bec4ae4d74216658f0c5fe610e38901671d5037d0cdd419",
+    "image": "f1e1f0019ee2cc4bdf08dabf0d36aae7fcb327f97ef7b5fb5196be6e675e5267"
+  },
+  "LANC field command": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0e0b733d8603cd05a93f81fe5aaf3424474989a6a0b07fa94bc6edc064ca257c",
+    "image": "1e64a80183c321e602fbd26437d46f925a02b55465fd9e285230478abbf5c345"
+  },
+  "BACnet MS/TP poll reply": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "1b1135e96e1108ab2e4daac48239b7888d4e4df0287061edac05baad88e1e184",
+    "image": "bb84d3a941b278e13e92ed2b9215c41c3637bacb3fc141d78192051920d352f3"
+  },
+  "IEEE 802.5 priority token": {
+    "rate": 48,
+    "trials": 2,
+    "assembly": "e5bc304c977a27134b13f110553ff8bd6ac1b889f99dcfbb7293afcf6c2c837b",
+    "image": "11565fbb33e34c8d626a250d0f224d4288bdc619e8c601e265dfee3e6bad2499"
+  },
+  "I3C ENTDAA address slot": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "74520f6da74eb2a49a024ba8e2c1f41edcc4a22e633866c8a66925fc26855928",
+    "image": "0087823bdd3837c21b1f1f102f43a651e5e39a3a92d7056bcfdac41d728da3a2"
+  },
+  "MIPI RFFE register write": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "6a4dc3e8873d08ff28e1da3ed56fcc6fe27327d5c26e15cf6f20261eb2c7bcd3",
+    "image": "71bb235f670b82a6afa53aeafbd30337d8001f3853969fde61e3b671e8e9471a"
+  },
+  "MCP3008": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "e492d0a919b2f099a351c7e51dd830886176cfc98f5c9abb151609dcdc7c6dbd",
+    "image": "9edf84b672d70058fc25e3a13098b301b37135eba31e09aa7a2b493e74be6e27"
+  },
+  "AD9833": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "6ed9d8e0cd1ad9bdc5a46e27966639100173d045902bfd4e4c1ede6304cfe1c6",
+    "image": "18acb2606aaa5ef8686b5f24912243811f46df19fafba056c2477ae2cb462590"
+  },
+  "DS1302": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "43796ce7ab2286cd1b9c743da970b74070b24d04b8183aa92b916d17177ee24e",
+    "image": "8020c1190c13bb03e5af904fcd6a55e564252aed784b69f75febc754e6b45b3e"
+  },
+  "MAX6675": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "f49c033fcf8de88398bb04e0647837ce9b59224f91dac129cc18e92989541bdc",
+    "image": "126a06e15b66bf0806cab2bd2630722a1b50bf138d71b470d55c8027ced01fcd"
+  },
+  "Sensirion SHT1x": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "3c1d96fcd4915e9f106c21df9d8671f9357e0291c16bf69fa425c40d36e51530",
+    "image": "abc21838fd98508ae148a7c676dd8e394c2ab68a6895966cd8f1a7bea8019cf8"
+  },
+  "Mitutoyo Digimatic d1": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "adaae280e806ed49f706e1c31f7d74fe3ab1dd867dcc24a2d2259136ffcc4601",
+    "image": "36e8129832f0cc354654811655887bddb44cf971ec2f5f7e70e8b681790fa6d4"
+  },
+  "TSL1401CL": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "4cfda70ae3241d6455d4db4d4fa28a62935fb56a8745a9a6e316aef345024a99",
+    "image": "b5fa0e06829fa57be78a750d51ae25205cc40939df5648641e872458c6f66d6a"
+  },
+  "A4988 STEP DIR": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "85d0f95b87e5896b25f4e52aeb682a835452cc2fa2e3681cd8e162d2110a5742",
+    "image": "cc7a6fa3d1bca50354532f3f3f63bf2d54fa1346770535ea96d1aa45ba52b182"
+  },
+  "Quadrature ABZ": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "c2163174939d1ddb0d92a8ebef34a3f0533ba4518cd61a4a5776f3f339d4e643",
+    "image": "d8aa106b3ed831140b8c2c48affb2186724930880514d28e6d156b8e4fc70a22"
+  },
+  "ADXL202E": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e6a4ea3ebee8c5cbe414363466e5bcb379d738dc03df9659c1ff120c2d26fdb6",
+    "image": "99af23644112ac49098c3b516d82f3e8af3f4b9e521a0f5db437ed46e5f6626b"
+  },
+  "IRIG-B DCLS": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e8bf533decf0d59dc830e20a7bdffcd3769dcb610726c0d737d3005777ec1bf3",
+    "image": "9f8387eff8bdd6f76d55a629a1ab44c04f459bc854e419e231887e2513997039"
+  },
+  "10BASE-T Manchester": {
+    "rate": 80,
+    "trials": 2,
+    "assembly": "75d467b1667105a2354fbd8fc49d810fc33873fedeb839883bcbcf8772b6df80",
+    "image": "ee1c18e64af9a37584801b229a1ab3533889feddca90c06d4f0658aa6b4e3d67"
+  },
+  "EBU longitudinal timecode": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "d9164e019d4e81e53e7d757d96f428569c5d4f2d0fabfcec41d99db70a1fa1d3",
+    "image": "7baaa62b9af48c57b32c10a3e3d86f78fcbf82873ef92e6992fb77e02125aa7c"
+  },
+  "ADAT optical frame": {
+    "rate": 86,
+    "trials": 2,
+    "assembly": "0f772ea1f205cdc6e566f1bacada04bf9e931558628c62e1bc3b5bc5a81e6dd3",
+    "image": "053eb8087cce3d49df4d64ef563d5bea0e8715ce85528df783a8366da614cee1"
+  },
+  "RDS RadioText": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e8d49241eee5146afc4f6b0c0553179e4572c123b92221ed061cdb225b93c291",
+    "image": "dd02dfb391025103192e8845c9a6a7fc9d28b3695e8450a28788033e8baa1979"
+  },
+  "PCM1602A right-justified stereo": {
+    "rate": 48,
+    "trials": 2,
+    "assembly": "80b7c9a02b5aa21ab1bdfa56c2a77cd45ee723f457a4e86ad56f84a2eb049d29",
+    "image": "71416cb00c74b4bf25c7c7f2e0eef5e469a59cf85a2c04ed90c0195c129c0a8d"
+  },
+  "ADS1118 conversion and configuration": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "2423fc2cb823e9e32206d004fcb04fb0aa256a0e4d4ca6c2278b534c730523b0",
+    "image": "cb3cf63e99ae4b54a7631f44a2e06a410c0e65d2007e1e292a856d92829123d9"
+  },
+  "HDMI CEC directed query": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "d5817fe83c1968abbc0e0fbad968625a2487cfe5b68adabc44882eb8bf03e23e",
+    "image": "ece86ad4954b7c24a0c3263a2c7178c4e94a96c47e7b692df4b4f5fc1d62d11b"
+  },
+  "ESC/POS bit-image strip": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "a3f7d9606be7e0052a49d2c74c8ff856dfcf2463e6b7d17553931d54475a7300",
+    "image": "cbe7cc49c015367eb10e7d54c2ac5d6c61b12befab55a702aa4ee0bb83946230"
+  },
+  "MPEG-2 TS program association": {
+    "rate": 18,
+    "trials": 2,
+    "assembly": "bb09f5ada705176ea896979f8e496f47c8f6eaf2c1bd7cd61279292adb760632",
+    "image": "c24e3ca4ab8a42553b3c0df91ddee6188ac36dac73f6fc0c986f2b8d9792a70d"
+  },
+  "CTA-608 line 21 captions": {
+    "rate": 72,
+    "trials": 2,
+    "assembly": "e8a59407cbdf438ac248a0d8b6154a4e05414c53f40c7937456a6d7bed5a47e5",
+    "image": "9125104f0e1369900b18666fcf7f95daa09fec83ef0c6fd5d89c27ff0a930e7e"
+  },
+  "PSI5 synchronous sensor": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "dfecffb12d0e7abb7ad50cca93604ac3ab3f50bdeacc7daeb5e8fd3d4068e4e3",
+    "image": "0383d477bc52b34f329b1969c7e0cda73f4c68032239419e5e65e40f3e3c92ec"
+  },
+  "E1 bipolar HDB3": {
+    "rate": 64,
+    "trials": 2,
+    "assembly": "b55421fb5df44910b4b2adb03dd190f76a6d7866cb8cae5824435aa4947ef61b",
+    "image": "9c7479a3bc0d5acc6c1761b3283d4117945dca324e4d4637e329f00a5291c7cc"
+  },
+  "WS2812B pixel": {
+    "rate": 24,
+    "trials": 2,
+    "assembly": "1d901cde2ab181e0ecba0d0320542c31d844264a47906e0e460b3f9bae3e930a",
+    "image": "937bf86809757ff8aee081ec36d4ff53b2540287e67a975487b3ed015b0cc568"
+  },
+  "DShot600 frame": {
+    "rate": 24,
+    "trials": 2,
+    "assembly": "83242b4e22aacd329d7f839d2468023f6c16e6d9cfabc37e06b85818d350ffc2",
+    "image": "e3db325e5c8a832bb560ac7cf3239f3487c4414122a8c1aef01c7b13bc5667ea"
+  },
+  "SENT fast channel": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "bf2a9e0da9fbff9a370785dc495d9083d75640fa9ef870c1593b414f46b0488e",
+    "image": "2c1fa6f78492e0e4ff8ace8eb718226f87345f4ac616f9f124d8767bb41c4525"
+  },
+  "AM2302 humidity and temperature": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "40b24df54432ec1a1691e088ba74cfaac49adce8b8a877383eb70df10c1193f5",
+    "image": "db6eb7ccd762f8e24155aa7d18506631cff8c6de89479792e6a5567a8323d97d"
+  },
+  "TSic 306 ZACwire": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "222c8f66fd26684fa0aff9df302fbc23b67629797185529eef250d88e29e746f",
+    "image": "e71e60bc964ed211af9d880edb6ab03bb2bcf09cb45a53c84ae681f9044bd7ab"
+  },
+  "1-Wire DS18B20 read header": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "4723678ac48f79036ef404bb279cb8f90dbb8e9cf08b1282e29740d3e37ffec8",
+    "image": "882a3b9c674448877ced83c7d27379caebe82752063198b0e7125c39ae01a15c"
+  },
+  "HDQ8 read responder": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "733ee1bffb0758a0241147a6c541deba887b6e7f3c9b5613907ab19b68f0dc34",
+    "image": "e6f163cfa1b1168087bc899b05762e072b054981f3b53d3acad47f35a8c12fdb"
+  },
+  "HC-SR04 echo": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "ddf7352068a654db6dfa68fbbccb2a69059294c6aefcfbe29f8c05d8493af104",
+    "image": "3d2be2d8c3cd0b78bedd70272df18b9ea577a5834415987cbfdcc85686d3289a"
+  },
+  "LMT01 pulse count": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "09e27264d044219c331621e06362fa219aaee2d256742af210022c3152ab4d45",
+    "image": "3ca7cdfbb2031c8b8f89d54869018cdb2884c5f29b98130b3080113278c90213"
+  },
+  "Hobby servo PWM": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "ef08d30941d82bf6d870783597ee133fba87d0fdc8c2ab9c24fa4984ba858c97",
+    "image": "60351f95cadf96a0dd07ea7177dc6a478255ef6ddce6388dc44ec50e53a786a3"
+  },
+  "Eight-channel sum PPM": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "98f6d1915053ed338c597b04ff7b5bf8b895d4d2e75f0c45e3406c3d7edefc59",
+    "image": "f437061ed0061a5ec554e704ccd75c15eb5e444d5db311871ba30e23d73ccc28"
+  },
+  "AS5600 angle PWM": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "b5252c8bfaf72a1ad8d2852855edc8674b56f48adb9b648730e42f3cb56e3ef9",
+    "image": "a4e1490cab40b24bc34e84900b43ef72f0c5ff40da2290fec2afd5581db1e940"
+  },
+  "LaCrosse TX141TH-Bv2": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "b7199dd031e23a1aa7ae38f5f0ff6ce8eafab9b2608a8923b9e435da6d987246",
+    "image": "c9f778b2e1b55eceb6771e806fd0dff494c6c2b6a39d4f266186bc3a7f775064"
+  },
+  "Bresser 3CH": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "f1a0eb6d16939dd6639c9021d98e925c02f0b1a6a5e3e714dd81b9f2ccb47b50",
+    "image": "cefee4dadb11dd457cee59164c2ef00af288e594c029ad5c2cc7ca36d1a0123f"
+  },
+  "AcuRite 592TXR": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "9e22ab624ef6b6a379a82bf39f9c1e3518f667abacacce5f5277c7f272cff523",
+    "image": "2757ab82ecf59af67f8b98283c7ffe6a1e28ed45f76b7608f260f97b9316fa80"
+  },
+  "Baldr rain gauge": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "3179437996dd278503c6997bd1bdbea6174fb93f837b7f08a556f0ce81d2a910",
+    "image": "d1cfdbba91f239bf60bcb638f016b133d544b2423e996c7d2cb2e3ee22d31bd1"
+  },
+  "ELV WS7000": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "b1ae469ffd59a8c6a407cf9f0f14d084035bea7b32ed6e555f74bf3096175940",
+    "image": "25069b2c321434f7d71ee3c03d5266ebd42f8ff2f088f470429c9ea231b51225"
+  },
+  "TFA Drop": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "f5a6b2d6a590dc54b11e2c237eb0619012b2e5dc8878e3cfbad462565f9c1ce8",
+    "image": "e4dbb1d990b92728083b2efc2a640740000bb66dd87026ad8b10a71903dd3d5e"
+  },
+  "Ambient F007TH": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8b800be6a455d6e511936894119dbc2d2df07e11ec61a93014b43ab4128c8efb",
+    "image": "57afb22b85ffcbfbeca562bee1c082518b2cdee22edd253b4a2618b6f37ffb5b"
+  },
+  "LaCrosse TX35DTH-IT": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "c564ac535a6361777852e4916a9f4bb6bf2b66e6a199964c5dc09ec82cd6adc0",
+    "image": "a5944d99768b03d3b8cfde8b11f484d8f49602cc8c1f9c741f0b1592e32659b2"
+  },
+  "Fine Offset WH25": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0175175ca66e9a4aef0db2955ae7197bc65592bf0fe634f20fc20bd99c2378d0",
+    "image": "1ef85b510c4889a7ec6a8dbf7917783acb307cae1508aacc625571e595659dc9"
+  },
+  "ThermoPro TX7B": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "2a04c9c37b4addb2fd647e2964325ff4aa9a98f8e54faabd2560e126d823d92f",
+    "image": "f4f7726756a097bd707095b145120f6e4ff139dc10558322799223af8082eb25"
+  },
+  "Inkbird ITH-20R": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "e6f7eaa5fe780c330962f79d45000f3a4a554acd91fcf2307bdb527f8ddeee3c",
+    "image": "f50acee0f45fdb388d862524e1c8a7daf65413bd4ea7c724e97391c2c8207193"
+  },
+  "ZX Spectrum ROM tape": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "b5880c92bfd0b81da50a73f2a8938c8952f43db649933b4cabe1c1440f49f3dd",
+    "image": "9048951cdffa43f611e4cdbb0b5fca62fec88f6c9392e23b34ffe4684442194e"
+  },
+  "Apple II Monitor cassette": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "15445d7ac814307ea16651d83e4dbc14112e8ecc8736f9153b060273dc71caed",
+    "image": "ed52b8ed3ed2102ded72e875aa5e8685e280bc4372741b7f60b7eeb1b537c537"
+  },
+  "Commodore Datasette ROM": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "aaac30b0904a56eb20b9de677f5c362f8d9099e60af0ee51c8e293fcddfaae5f",
+    "image": "071ec79b75948ff0724df280cb0b30de043e347a98add7c23e3cc1cde181024a"
+  },
+  "Kansas City cassette": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0380b8c55e1d4fa411836c10eb87efbeaba8cb8dffe28fcaa93081b4312e3332",
+    "image": "59f0ea5cb8c77815e49a0b7944806897ccefc80a720e3bf3e8693b96bd25b269"
+  },
+  "Disk II address field": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "44ed9d07a8eae3821a88558ce005c9015fc69b90e05ce7205987238da58c2433",
+    "image": "8821129e7a3a97bcc8803e8c972d5fff0957b1e4248cf1f8bdded572fe7efd52"
+  },
+  "Apple Desktop Bus": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "1f4de2a13eaa2a5fd5beaf39670595930604a713c805527083b1ead600778aad",
+    "image": "efc81eec539fe3d08ec9c05155d39844674705fa1c4e2c7558088f98a30a3ea5"
+  },
+  "GameCube Joybus": {
+    "rate": 20,
+    "trials": 2,
+    "assembly": "a231e27657a1d06295603fad43708a5c0c234d4a3cb7257698511e3402cd10e6",
+    "image": "a8b894a757d79b33a01276e75fc29dc8b1223f954d28f638255262a8a1d1edb3"
+  },
+  "Atari SIO": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "336a1964414a8e7d1cd1566686fa9bbcb399620649ba75017dbbd0547e3ca398",
+    "image": "8048a381f9a9ab83d678e0f0eaa98979eb566be4ed17dc6349f7a7d6bf42c23a"
+  },
+  "Amiga keyboard": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "cacde601bf030aa147f2cce41076103221be72442c872c6ed5afb4c7e0ef9ffd",
+    "image": "e32f1a80d541b3e301094cd23c252cea6478b88f62ce7a98271bbbc67d0759b1"
+  },
+  "Macintosh M0110": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "8eacf6abbbf90cac0ee53ef704a935dd128af7dd32324ec0e4229e73ee70da90",
+    "image": "8b613c5a3467479281d05b0cb3a2b8378407c263d512e50ac51586e86b774ec3"
+  },
+  "Game Boy link": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "ff27c18f6d8e8a9f91365579242ea93b958cdb01eb7563f422ec1099148d2357",
+    "image": "c9f31e1f4ebcc129a10ea22096a863c3d89f7ab12755080c66a56cab133960df"
+  },
+  "PlayStation digital pad": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "c5f18b357ac793cf05887b1704e777863b66477de85b222a42f3e75e2a1a795f",
+    "image": "1a2a95f23371db4c1b405ed1f6ad223cbff90b49074cbaf3c71ce4dfea24e621"
+  },
+  "MIDI 1.0": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "716a066ac9a1080b3fe7194dda4d255eb757710ebc7c6d539ccaf2618646cef2",
+    "image": "31b14d0177d9e5b8eb21a1993c7a07ed0e7dec6394dc4f05e7a01fab84a31d5d"
+  },
+  "LIN 2.x": {
+    "rate": 2,
+    "trials": 2,
+    "assembly": "ff5c50627219a8a053348ed49fad3881412b9b15b3a3cffc83401bdb1d4b6108",
+    "image": "f0d5103c6e9acf21ddf9845644a30d590e9fde9402c279a800c5cd1692fa7811"
+  },
+  "DMX512-A": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "3c4ac9c2bf7d766a628aacd721eb7c23272b1a96ef8061df4e83f806eb44a959",
+    "image": "13fc2842a7f673fc2c286c151bb1490cc54d8802f5bf0754ab06af573adfd0f9"
+  },
+  "Modbus RTU": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "9d551ae4d7d9261d438be38162532433dcabf02375865ac153e8da64d2b1f09a",
+    "image": "4a63481e3a4773b8b3f441a909b163e06dd298f93796bc6b65994e62e671283d"
+  },
+  "DYNAMIXEL 1.0": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "0d62342aac536854091dbdc4e7ecf201858b7b84cb99e8f76a2aefe0a4044a3b",
+    "image": "89cf1f8459a52bc3f55ae4c1f255b518cdf2e541c511caecaefe7a73e938c8e0"
+  },
+  "SBUS": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "c36d80e38275d1e5ecd529c2d92c9a0c88037729bc9bf06ab672e7402b10b0ff",
+    "image": "40d7603b6e71b5d8c252b8a91b17d3f7e307db13e018151f59e7b7aa6a81d09c"
+  },
+  "ccTalk": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "4c04f4ebce96e3eb0d853df1bd0e518a58d666fe2638a545d6c05c7fbc40388e",
+    "image": "2d0caf4124821e8367ea556e955cffbe0b5c3ff816f50bbce608bbdc4e61eca4"
+  },
+  "Maestro Compact": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "0c7471b9743a55b0c456c448f13ea687e76ea4f80e25f75764183ffa478d7e8a",
+    "image": "08324460fe56e397740aec6c36daab7c4df729575e2b6326b8409e18246e4f06"
+  },
+  "u-blox UBX": {
+    "rate": 4,
+    "trials": 2,
+    "assembly": "963c5e26002487568cc367acf4a4fd22d387c8fbc7b503b330e2cd8cf0383368",
+    "image": "6ff03580a001f980a63f6164ec70cd343e11bfd4e2ebabeadf035aa3bcc86f7d"
+  },
+  "XBee API": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "728b7d8a2f0e5dae15c6d14ab426fc8a0095935dc028638a714f44ca7a2fc785",
+    "image": "1690bfd45003af9c765e4305ca7601c803d0c07ca09f8137eeb21b170e494927"
+  },
+  "TFmini Plus": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "3b42e9da07915cfa3690f5d5738f3a6535648d85adbae9f3fc1074844907ba24",
+    "image": "78776c16e0f6202374b1b0ebb031da42e354bbe565fa3423c7379251065e7899"
+  },
+  "NMEA 0183": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "b52a71d3fbe7fa29a8e4e6d5e5e63f14064f1e3585bff1001483213076b3226c",
+    "image": "2eaec6718be3dfff000952c95efc0ef6d225c07426bd6d79f748b022762beb96"
+  },
+  "I\u00b2S stereo": {
+    "rate": 32,
+    "trials": 2,
+    "assembly": "8b42a54e10714d1347a1e424cc5c1fb0682dfc4a1419e84d150a571c2a484419",
+    "image": "6d364cf0bd0e8a9df4c8358d76efe49fb01997ebf5df89dab20ead7be8369f51"
+  },
+  "PDM density window": {
+    "rate": 24,
+    "trials": 2,
+    "assembly": "8115ffb48fb429405f27d956b474723e6e5015532bab9ace6b0330153de847a7",
+    "image": "3b232fa3ecccb9d361f31a3018f1368ad168a2359903da8992984517e534a24c"
+  },
+  "PS/2 device frame": {
+    "rate": 1,
+    "trials": 2,
+    "assembly": "6a4a8ef2e15e5720145bf0a9064463ffdd43329a76a7f0a290a4b8139f11aef4",
+    "image": "8b30ef87f50a901c36c550d2280fb18540740e57dc67eb23719f5e98e496b7cd"
+  },
+  "Clause 22 MDIO write": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "101788d444c4dc13d0b3882df7c72407e5945399aa8ae579b89aca9ee9cf3cec",
+    "image": "4076ea16ff1dc99ee40bccd715da4ef5d1cb636c51041653eda4f136136708cc"
+  },
+  "APA102C pixel chain": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "fe34eb1d2c406efb17b18592b91fcbcfdc9684ba440419d992663a5d77c08216",
+    "image": "6783edcc3495bcbeb33d10361b36241da694e48a36891bf2d887f50d5f91225a"
+  },
+  "SN74HC595 shift and latch": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "d1074d3c85662c77abe22f410a332f1879533ef9d287b604e4cfd50326f8981e",
+    "image": "8604d9e842fb1662f3e09c431d9ee5c5e240500fb8624bcfea0b8fc185455fdc"
+  },
+  "HX711 conversion readout": {
+    "rate": 48,
+    "trials": 2,
+    "assembly": "473cd95c26c9a7ab46a2446b59060200571612c0f7fbf733f84ace455600565c",
+    "image": "775db223ae4233546768cea966db62018b57b651a586accc725a22e0124167dc"
+  },
+  "SSI absolute position": {
+    "rate": 10,
+    "trials": 2,
+    "assembly": "42ef733dbf9e8ce9f5cba7bb48fe92f5cb03ecf1532b1d427b5a75be93a53341",
+    "image": "da2ec92320ffc31a783e617931024364bf4804efa29ccbde3cb00e5bd50c52ef"
+  },
+  "625-line WSS aspect signalling": {
+    "rate": 20,
+    "trials": 2,
+    "assembly": "94bb7f617ce866ee4425881b2382e6f85158bfc139cabb6eacac74739b966aff",
+    "image": "bfeed7962db8a91875ceb7891c2fd7d974303162aec9416a4916ad30556a51b0"
+  },
+  "VPS dedicated data line": {
+    "rate": 40,
+    "trials": 2,
+    "assembly": "e5c8937c64890be88d6b532efb9ee9d932033cdf9ac0cb817b397878da445b5f",
+    "image": "d7533d0aca99e6c3684e9ce86e30a403c957601b8e50be73819d03e1d636e102"
+  },
+  "System B Teletext row": {
+    "rate": 74,
+    "trials": 2,
+    "assembly": "6a38acbd7599c8aac696f570af79b3a9ba8faa9f3950e946aa47dd80c8d850a3",
+    "image": "b66622def2f4d5f5be6454491302f3603dfe27447fa91a70c3aea20e96bd85e1"
+  },
+  "525-line monochrome baseband": {
+    "rate": 63,
+    "trials": 2,
+    "assembly": "7d6d767216c9d032da418cbdc6ede6c8f5d1756ce4f89e8a29e79ed4fdcc682a",
+    "image": "c9832104c6a4f13644809918602b715e9c823c966d1cde671a3fcaf3b3bfc489"
+  },
+  "DisplayPort AUX native request": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "75b21a795912ecf09277fd23061e331523f0518557a2ad5845e902f96c5a0a64",
+    "image": "0368ced7200bc0ae9dc10d8565d33a79c32037e8984b1248585da01e72bd1d34"
+  },
+  "HUB75 blanked row latch": {
+    "rate": 12,
+    "trials": 2,
+    "assembly": "df6fd0f289c4c2b7bcb7c8030db481c9e4e0efdba3ff6f5ac2fd4d6dabc8a833",
+    "image": "57260317bcd0b224aed3e22c797a78e3ef8f6b3184e4d3c4da287fd5cde5263f"
+  },
+  "ST7920 serial data": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "741d5282920e56e929c9002d9a8510d46435a9a21dcc02f17295bf1480bc9959",
+    "image": "af94b8d4fc1459522f484b3d8fa2e6901815c668d4ca234d0b30c54089f7c919"
+  },
+  "LC72131 CCB synthesizer": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "cbe4694afa3523d12521fabb37cfa3775ab6cd5be15f57d801a2c3857d2d1519",
+    "image": "20205ac12620c89b10552879ccc2eb31fa76db2a5a449ef5fc60b96a9a625522"
+  },
+  "UDA1341 L3 direct controls": {
+    "rate": 8,
+    "trials": 2,
+    "assembly": "1018393b4ca3838740f1cb375865e84f56c9117dab2131989be8a7007d65ac0d",
+    "image": "37e4750ac63cfe7630d5adac799b0337c3ffc85353221a46498650abf3484e0e"
+  },
+  "DoP stereo marker pair": {
+    "rate": 88,
+    "trials": 2,
+    "assembly": "b76a16c603aa29a7e7fd13b7d1755fe8e1755de6bf453dbd2e0341de1de50c47",
+    "image": "da6dda829f9da69e2c40fe9c7b01f36b88c67232beb395f6cfeb72b94e272ee4"
+  },
+  "CXD3021R CD Sub-Q readout": {
+    "rate": 16,
+    "trials": 2,
+    "assembly": "3ac94c4bae59798077bdd73e135d9630498c40919b9d537d0b8b4c883da9faf0",
+    "image": "bd8f48158c00d6af4ce2ae79e1b221c2bcd3ee9307909a1517b47651ec07902a"
+  },
+  "USB low-speed IN token": {
+    "rate": 90,
+    "trials": 13,
+    "assembly": "5b23688ca1e464cdee7aca932926100b841e5b1bdcc9bd8c5cf8d28dc330aa01",
+    "image": "5788de1673a55f35ebb87fc25cab03c81a5845255255fa9f5b4d83d62580daa8"
+  }
+}

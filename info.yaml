@@ -1,0 +1,48 @@
+project:
+  title: "Atlas programmable I/O"
+  author: "ianchan2"
+  discord: ""
+  description: "Six programmable lanes with independent timing, replaceable programs and a shared pin trace"
+  language: "Verilog"
+  clock_hz: 90000000
+  tiles: "8x4"
+  top_module: "tt_um_ianchan2_proto"
+  analog_pins: 0
+  uses_vapwr: false
+  source_files:
+    - "project.v"
+    - "engine.v"
+    - "queue.v"
+    - "link.v"
+    - "codec.v"
+    - "diag_trace.v"
+    - "word_legal.v"
+    - "state_port.v"
+
+pinout:
+  ui[0]: "Host strobe"
+  ui[1]: "Host data in"
+  ui[2]: "Host CS_n"
+  ui[3]: "A input 0"
+  ui[4]: "A input 1"
+  ui[5]: "B input 0"
+  ui[6]: "D input 0"
+  ui[7]: "C input 0"
+  uo[0]: "Host data out"
+  uo[1]: "A output 0"
+  uo[2]: "A output 1"
+  uo[3]: "A output 2"
+  uo[4]: "B output 0"
+  uo[5]: "E output 0"
+  uo[6]: "C output 0"
+  uo[7]: "D output 0"
+  uio[0]: "A or B"
+  uio[1]: "E or D"
+  uio[2]: "D or E"
+  uio[3]: "F pad 0 or 1"
+  uio[4]: "B or A"
+  uio[5]: "F pad 1 or 0"
+  uio[6]: "C pad 0 or 1"
+  uio[7]: "C pad 1 or 0"
+
+yaml_version: 6

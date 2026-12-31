@@ -1,0 +1,12 @@
+90 MHz stimulus a8888e93a6623968aac7fdb4575e6c5ff2a9ff16be8d0d1ba4c416e680bca95f 325966 ticks 125 live frames
+boot 333990f7dee4025fc2a7abc2e27a16cf15d19caeaeef8ae4d07b0aa17088b9ec replacement F 5a150a5325d5e691f475a95bf11241a9336de612f65b244a9f6795cfde78561d
+window origins {'quiet': 197956, 'delayed': 239856, 'replacement': 281756} transfer 1200 34122
+A–E post-WAIT offsets from CS assertion (78, 8270, 16462, 24654, 32846)
+F pin bytes ['96', '69']
+matched peer trace 32922 ticks, SHA256 4e104619346b2a089af7808caaeb1fbb48ebef908ae6e7036e5503a8df4c624c
+rejected in-memory mutation ('edge', 'replacement', 'C', 299418)
+rejected in-memory mutation ('peer drift', 1223, '0xf35400', '0xf24400')
+rejected in-memory mutation ('UIO5 bits', 324015, 233, 105)
+rejected in-memory mutation ('readback mismatch', 315801, 255, 0)
+rejected in-memory mutation ('image ACK', 315871)
+PASS out.hex SHA256 0eb495651a6382697e6db75623cfd906bfc1a4a53498051c70b254d4c121682b

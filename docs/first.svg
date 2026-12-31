@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="242" viewBox="0 0 870 242" role="img" aria-labelledby="t d">
+<title id="t">A response on C during a program change on F</title>
+<desc id="d">UI7 rises at tick 16,459. UO6 falls at 16,462 in both runs. The change to F inverts the output byte from 96 hex to 69 hex.</desc>
+<style>text{font:15px -apple-system,Arial,sans-serif;fill:#153449}.time{font:13px monospace;fill:#41576a;text-anchor:middle}.heading{font-weight:bold;font-size:16px}.bit{font:17px monospace;text-anchor:middle}</style>
+<rect width="870" height="242" fill="#f6f9f8"/>
+<text x="20" y="30" class="heading">C keeps its appointment</text>
+<text x="20" y="58">Clocks from the start of the update</text>
+<path d="M516 16V225" stroke="#c0d0d4"/>
+<text class="heading" x="540" y="30">F sends a different byte</text><text x="540" y="58">UIO5, most significant bit first</text>
+<path d="M178 89V220" stroke="#dbe3e5"/>
+<path d="M209 89V220" stroke="#dbe3e5"/>
+<path d="M240 89V220" stroke="#b04827"/>
+<text class="time" x="240" y="81">16,459</text>
+<path d="M271 89V220" stroke="#dbe3e5"/>
+<path d="M302 89V220" stroke="#dbe3e5"/>
+<path d="M333 89V220" stroke="#b04827"/>
+<text class="time" x="333" y="81">16,462</text>
+<path d="M364 89V220" stroke="#dbe3e5"/>
+<path d="M395 89V220" stroke="#dbe3e5"/>
+<path d="M426 89V220" stroke="#dbe3e5"/>
+<path d="M457 89V220" stroke="#dbe3e5"/>
+<text class="time" x="457" y="81">16,466</text>
+<path d="M488 89V220" stroke="#dbe3e5"/>
+<text x="20" y="118">UI7</text><path d="M178 123H209V123H240V100H271V100H302V100H333V100H364V100H395V100H426V100H457V100H488V100" stroke="#284f69" fill="none" stroke-width="2.8"/>
+<text x="20" y="161">UO6 · quiet</text><path d="M178 143H209V143H240V143H271V143H302V143H333V166H364V166H395V166H426V166H457V166H488V166" stroke="#284f69" fill="none" stroke-width="2.8"/>
+<text x="20" y="204">UO6 · update</text><path d="M178 186H209V186H240V186H271V186H302V186H333V209H364V209H395V209H426V209H457V209H488V209" stroke="#007567" fill="none" stroke-width="2.8"/>
+<text x="540" y="101">Before · 0x96</text>
+<rect x="540" y="111" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="557" y="134">1</text>
+<rect x="578" y="111" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="595" y="134">0</text>
+<rect x="616" y="111" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="633" y="134">0</text>
+<rect x="654" y="111" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="671" y="134">1</text>
+<rect x="692" y="111" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="709" y="134">0</text>
+<rect x="730" y="111" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="747" y="134">1</text>
+<rect x="768" y="111" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="785" y="134">1</text>
+<rect x="806" y="111" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="823" y="134">0</text>
+<text x="540" y="175">After · 0x69</text>
+<rect x="540" y="185" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="557" y="208">0</text>
+<rect x="578" y="185" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="595" y="208">1</text>
+<rect x="616" y="185" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="633" y="208">1</text>
+<rect x="654" y="185" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="671" y="208">0</text>
+<rect x="692" y="185" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="709" y="208">1</text>
+<rect x="730" y="185" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="747" y="208">0</text>
+<rect x="768" y="185" width="34" height="34" fill="#ffffff" stroke="#96aeb7"/><text class="bit" x="785" y="208">0</text>
+<rect x="806" y="185" width="34" height="34" fill="#d9efe8" stroke="#96aeb7"/><text class="bit" x="823" y="208">1</text>
+</svg>

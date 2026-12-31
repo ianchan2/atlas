@@ -1,0 +1,155 @@
+{
+  "files": {
+    "physical/tt_um_ianchan2_proto.gds": "0c846c6c7e1c615cec48285608973c3c997f51e3b4757b63fed1e2375043c713",
+    "physical/tt_um_ianchan2_proto.lef": "2cb36125936d32b6618c673a2f3fa878ed7ed2cc8aceb956a571395014bf2c6c",
+    "physical/gates.v": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+    "physical/main90.sdc": "bfc0fd575c913cb6dad2aa420233df8c4c33c7a5909a78dc8c6e0c79c9d38e7b",
+    "physical/fixed90.sdc": "5e031777194cca5c8451f4c42f4dcdd7d3eccabd92565a02e6642a6ff1fd3d57"
+  },
+  "extraction": {
+    "connections": 102091,
+    "def_sha256": "66970b53a4fef7d4c13dbb3c93ff7770914c84da172c615c5e3fe7ba826f8ae2",
+    "nets": 34585
+  },
+  "spef": "ade2e6d27587aa29c3ab1bf162605b4a51c425e8be8b252689b4a6bb96bacd34",
+  "endpoints": 3637,
+  "memory_endpoints": 193,
+  "corner_reports": {
+    "flow": "flow-eco1",
+    "checkpoint": "5e5e3647fa1297a98166b8e97509c206b9b6efe525fe18e2d3aaf2d853b1752f",
+    "input_id": "2deca530bf5796c5a4af49fa8b5c8b985f2bac311daa5190cda9d4b6f22d837a",
+    "status": "complete",
+    "area": 0.66098,
+    "physical": {
+      "antenna__violating__pins": 0,
+      "antenna__violating__nets": 0,
+      "route__drc_errors": 0,
+      "design__disconnected_pin__count": 0
+    },
+    "nominal_worst_drop_V": {
+      "VPWR": 0.000575,
+      "VGND": 0.000396
+    },
+    "screen": {
+      "fixed90": true,
+      "main90": true
+    },
+    "cases": {
+      "atlas_nom_fast_1p32V_m40C_main90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          4.596832,
+          0,
+          "rst_n",
+          "uo_out[0]"
+        ],
+        "hold": [
+          0.033536,
+          0,
+          "_38644_/Q",
+          "_38631_/D"
+        ]
+      },
+      "atlas_nom_fast_1p32V_m40C_fixed90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          3.326993,
+          0,
+          "rst_n",
+          "uo_out[0]"
+        ],
+        "hold": [
+          0.033536,
+          0,
+          "_38644_/Q",
+          "_38631_/D"
+        ]
+      },
+      "atlas_nom_slow_1p08V_125C_main90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          0.240179,
+          0,
+          "_38669_/Q",
+          "_38288_/D"
+        ],
+        "hold": [
+          0.203927,
+          0,
+          "ui_in[7]",
+          "_38171_/D"
+        ]
+      },
+      "atlas_nom_slow_1p08V_125C_fixed90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          0.240179,
+          0,
+          "_38669_/Q",
+          "_38288_/D"
+        ],
+        "hold": [
+          0.459948,
+          0,
+          "_38548_/Q",
+          "trace.events/A_ADDR[3]"
+        ]
+      },
+      "atlas_nom_typ_1p20V_25C_main90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          3.597038,
+          0,
+          "rst_n",
+          "uo_out[0]"
+        ],
+        "hold": [
+          0.19932,
+          0,
+          "_38548_/Q",
+          "trace.events/A_ADDR[3]"
+        ]
+      },
+      "atlas_nom_typ_1p20V_25C_fixed90": {
+        "electrical": {
+          "cap": 0,
+          "fanout": 0,
+          "slew": 0
+        },
+        "setup": [
+          2.327197,
+          0,
+          "rst_n",
+          "uo_out[0]"
+        ],
+        "hold": [
+          0.19932,
+          0,
+          "_38548_/Q",
+          "trace.events/A_ADDR[3]"
+        ]
+      }
+    },
+    "confirmed": "3c07d80ff28b5fe52dd0b0d97cd2a3d7b5a0dc08c5ec56beec783e0278e8f22a"
+  }
+}

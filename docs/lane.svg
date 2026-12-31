@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 326" width="870" height="326" role="img" aria-labelledby="t d">
+<title id="t">How one lane starts a job</title>
+<desc id="d">Inputs queue. The engine starts when it can reserve every result slot. It fetches from a private program bank, samples or drives pins, then posts results to a consumer or the host. The host can replace code on a drained, paused lane.</desc>
+<defs>
+  <marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" fill="#30536a"/></marker>
+  <style>text{font:16px -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;fill:#162e42;text-anchor:middle}text.head{font-weight:bold}text.note{font-size:14px;fill:#496273}text.tag{font:bold 13px monospace;fill:#00695b;letter-spacing:1px}.line{fill:none;stroke:#30536a;stroke-width:1.6;marker-end:url(#end)}.box{fill:white;stroke:#91aab6}.pair{fill:#e3f3ee;stroke:#388072}</style>
+</defs>
+<rect width="870" height="326" fill="#f8faf9"/>
+<text x="91" y="29" class="tag">ONE OF SIX</text>
+<path class="line" d="M111 100H249V10H510V22"/>
+<text x="111" y="77">Host</text>
+<path class="line" d="M111 82V135"/>
+<text class="note" x="197" y="91">paused load</text>
+<rect class="pair" x="281" y="23" width="154" height="91"/>
+<rect class="box" x="435" y="23" width="154" height="91"/>
+<text x="358" y="55" class="head">Active</text><text x="512" y="55" class="head">Spare</text>
+<text x="358" y="81">256 × 16</text><text x="512" y="81">256 × 16</text>
+<path class="line" d="M360 115V156"/><text x="427" y="140" class="note">fetch</text>
+<rect x="22" y="137" width="178" height="86" class="box"/>
+<text x="111" y="171" class="head">Input queue</text><text x="111" y="198">8 bytes</text>
+<path class="line" d="M201 180H279"/>
+<rect class="pair" x="281" y="158" width="308" height="88"/>
+<text x="435" y="190" class="head">Lane engine</text>
+<text x="435" y="218">shifters · codec · 8 private bytes</text>
+<path class="line" d="M590 180H668"/><text class="note" x="629" y="171">publish</text>
+<rect x="670" y="137" width="178" height="86" class="box"/>
+<text x="759" y="171" class="head">Result queue</text><text x="759" y="198">8 records</text>
+<path class="line" d="M760 224V267"/>
+<text x="759" y="287">Host, route or sink</text>
+<path class="line" d="M111 267V224"/>
+<text x="111" y="287">Event or route</text>
+<path class="line" marker-start="url(#end)" d="M435 248V278"/>
+<text x="435" y="300" class="head">Protocol pins</text>
+<path class="line" d="M556 157V132H626V66H670"/>
+<text x="757" y="60">Shared trace</text><text x="757" y="82" class="note">one selected lane</text>
+</svg>

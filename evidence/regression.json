@@ -1,0 +1,80 @@
+{
+  "system": {
+    "clocks": 434728,
+    "trace": "bec63c20cebe65310f589b10de6e5eee319b61b26db0c91402bcde233c9a62cf",
+    "stimulus": "9a12b0b61cca8f1b3e97124caa81d63281ea5d3c07f8ae5e264101f4cc139918",
+    "gate": true
+  },
+  "deadline": {
+    "clocks": 253048,
+    "trace": "e2d0d35d28aa850d614f094b0da788fae6ebcd3b448dde4d4e337455598b8d1e",
+    "stimulus": "5e18c6eb99042b8e67bfd2304c377a58070bc5dffe0490742ada488663fffa2d",
+    "gate": true
+  },
+  "edges": {
+    "clocks": 209685,
+    "trace": "09a6bac459072c6f152cd13c734456c66a04104cce6fb0a45f1cf8999b13a455",
+    "stimulus": "b89335b55e2388ff22d21d42af6714fd41c045badd4adb30f350ea45f9d9a9ad",
+    "gate": true
+  },
+  "pins": {
+    "clocks": 1796676,
+    "trace": "930e1adaaa0f516c5d2017675c8cb60cbea4652e8ed05dac9386e072992857f9",
+    "stimulus": "3c17cec417b12ac70905113533ef1d1210ce7a8860ddbf90d16fef6bb636499d",
+    "gate": true
+  },
+  "peers": {
+    "clocks": 325966,
+    "trace": "0eb495651a6382697e6db75623cfd906bfc1a4a53498051c70b254d4c121682b",
+    "stimulus": "a8888e93a6623968aac7fdb4575e6c5ff2a9ff16be8d0d1ba4c416e680bca95f",
+    "gate": true
+  },
+  "service": {
+    "clocks": 212670,
+    "trace": "3375ea0287cc12acb8d6a5d3400985013e617986f0d3dbaa3c9dae19f523e4e1",
+    "stimulus": "fdbad2507cec88187bec08ed0baca4479fee6823fe45e63a5d4fb58d856c3883",
+    "gate": true
+  },
+  "replace": {
+    "clocks": 1718818,
+    "trace": "95382989d844432168594cf52800d8b33693107e8e2eeecc75b12be1ec4e46f2",
+    "stimulus": "a7defcb59ba0b09623357fe3ab4b4f7b941110285a080bad001960a4ee6a16cb",
+    "gate": true
+  },
+  "crc": {
+    "clocks": 204360,
+    "trace": "395238d16a4396b8b58baf85ac84de857caff571ae72c5f4dd28f3ef552c5710",
+    "stimulus": "5af387be662744ce938deee858e5b4190b8fd94eba6ed6a5333fed51c2b7b961",
+    "gate": true
+  },
+  "io-uart": {
+    "clocks": 220864,
+    "trace": "346fe6362d8da4ff40a4991c9310c6e8f452685b218b64e816525e6655bf55b3",
+    "stimulus": "60282075563e2ffc4f388d99cc6f3329d29646a7c5a3bfb587d9504ae7329be5",
+    "gate": true
+  },
+  "io-spi": {
+    "clocks": 219182,
+    "trace": "4240d4b6029748ac8cdebfe822f7ec070cf34c0aa9b4d0f9ebfaab3b2bdb504d",
+    "stimulus": "880fb390ac6d7a61e7974537fd49423b57ae2f92ffba735ec024df523dd0ab51",
+    "gate": true
+  },
+  "io-i2c": {
+    "clocks": 218800,
+    "trace": "c13c8e4b825493c56b7b85469bac5aff4adbf249a6dc18a2630c41c100cdad64",
+    "stimulus": "87026afe622ddd329235ce3b3b84451baf627c86bb73bf75785471f5a0f6c7dc",
+    "gate": true
+  },
+  "io-spi_modes": {
+    "clocks": 201040,
+    "trace": "27e1cd3c03fc97db21a0723bec9423e936bcc48a2a8d11a30d6dd9c1c3d814b1",
+    "stimulus": "9be2eddc2dbccc229799b00a3827c8ed2fdbe38b7be8ad7040b3cfa931994d0e",
+    "gate": true
+  },
+  "io-i2c_rates": {
+    "clocks": 227966,
+    "trace": "97d4b26914e97a3af30af45bf91c0c3e24dc38ada6e43601efab38b0bc96ee4b",
+    "stimulus": "07ae4f7109dfa75a266eb57bd7bf5b523b128e7c98cf83a98b3baf987759eeee",
+    "gate": true
+  }
+}

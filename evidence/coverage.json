@@ -1,0 +1,2252 @@
+{
+  "initial_images": 144,
+  "initial_clocks": 34476075,
+  "initial_rtl": "c101baabf82ba283adbc0d1a2edc47fa07930bb702bf4257595fcbbe791f79db",
+  "new_cases": [
+    "AD7606-4 four-channel read",
+    "DEC VSXXX prompt reply",
+    "DiSEqC committed switch",
+    "FrSky S.Port altitude",
+    "Game Boy Pocket Printer poll",
+    "HP-IL data byte",
+    "IBM PCjr keyboard",
+    "JAMMA JVS switch poll",
+    "KNX TP1 group write",
+    "MAVLink 2 HEARTBEAT",
+    "OpenTherm temperature reply",
+    "PGA460 time-command ranging",
+    "Pioneer Level III CAV queries",
+    "RailCom channel 1 address",
+    "TLC59711 timed latch",
+    "TMP04 ratiometric temperature",
+    "TPS929120-Q1 FlexWire burst",
+    "TTP229-BSF key scan"
+  ],
+  "counts": {
+    "rejected": 518,
+    "device": 78,
+    "scripted": 98,
+    "varying_rx": 49,
+    "named": 113,
+    "line-code": 12,
+    "paired": 76,
+    "partial": 24,
+    "control": 19
+  },
+  "cases": [
+    {
+      "example": "AT21CS01 random byte read",
+      "image": "c8cc77d6751806e58880ac9ad1c3ac8eb134558d339c5bff91f181048572a75a",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DS2408 Channel Access Write",
+      "image": "df82d4ecd2c16f17db9314cdf01f532feaea4ce35ae93de15aa0749d8e85d7d4",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SHT3xA single shot with CRC",
+      "image": "19d274230f4eff81c229246ea96ae02505642b8e018f1848cea624308f0ae49d",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MB85RC64TA reserved ID read",
+      "image": "d24e9d63d06495cba40c5d6a11324ad341a1014a9b2910899bf6d78e84cd9495",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "24LC64 page write with ACK polling",
+      "image": "3033c463c4b32fd8ba3e9892a04c28397be16bb650962283a772f3d01bc0f86a",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AS5048A pipelined encoder read",
+      "image": "abf638b20f1c870e23b100adb77fbf5fc1c19769318a2ef530a326dca6d72f40",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TMAG5170 bilateral CRC read",
+      "image": "8819264db76f33c14aceb2bea953ae1a6931cc718dbb6a855fca7fb4cd33914d",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LTC6811 cell register group",
+      "image": "9762d0314f73ff80900ec308902618744bafbcc7929e057bd28f3bfa72bffced",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "X24C44 NOVRAM word read",
+      "image": "60bffe9bce5f2b7e41eb726c4ba84c978f7a6ec90c047f70e50587975e4fe675",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DS1620 threshold write and readback",
+      "image": "c3c2027d17c157a80780e7ef0f11922da22feb5a6a34cf23a5dccf4b61225fb9",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SST25VF016B AAI word pair",
+      "image": "070b99bd1850f27fd2fbd971803da8994d81d726bbfde1b89c2e7953ffd1521e",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TMP107 individual temperature read",
+      "image": "b62fa25ee5177572dd1d8c222b0a9cc019d12fd2ddd5f381ce026b7925041113",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SDS011 particulate query reply",
+      "image": "6f22e056ddb0462c54863d4392370088da87906145c490af8dab7b0c98d3fe12",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SPS30 SHDLC interval read",
+      "image": "72c7f8d46ca84e3890069852ce6eec8ad8b6b2847c361207742ad3339d98661c",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DAC161P997 SWIF data frame",
+      "image": "c2383d02d8f642129d3e0cbc7f8fae9f69dee17bbe2a063d6774b4adc82d16b6",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DALI",
+      "image": "50e2ba854210c283a1ee110053f19bc67ed7601f009e1416e52fea498a00a8c0",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MIL-STD-1553B data word",
+      "image": "1790baa920fa6e2a202f7a8ee7d04c1b7f976a18e423d8721d5742b7ad77c686",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "S/PDIF",
+      "image": "d008523895647c00336b5cc7d91719dadddceae78aad857ec70dc623a68a2203",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Classical CAN",
+      "image": "6553775e49bf440b6d4cf9d8d7c721bafa2d00fb2207ce3eaacb0354daa8727e",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PPP over bit-synchronous HDLC",
+      "image": "15264582d2ac29a2820e7682e78d8a92acbc874238d54aade74ce50a12b40735",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "NES controller",
+      "image": "659244f7ca97b456a8f36421979de7d805893c55290f0c376cae600d96355cbf",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "BiSS C unidirectional",
+      "image": "40e68d9238fa42f5ebcccdf89fbeacae3733de3716f1e973c3cce942130d21fc",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Microwire 93LC46B",
+      "image": "2676186057d39fd9212a739372ef62a82dd419166ae0a36e683ce57f0efe9e59",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SD native CMD8",
+      "image": "37e7d8d8d7cc80df4c812e8aaba0f8e9477bc179a2ed6d82db8aa2b5013745f7",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PCM short-frame TDM",
+      "image": "c0f2cb113672a267b6e2490a7bd7ab0a2860ff7b05015492f1a81594a92260ca",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ARINC 429 bipolar word",
+      "image": "a40d125fb514b16effd761f6a24e092ef76691e3fd53a296db0bf1906d43a54b",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "J1850 VPW symbols",
+      "image": "6d6d735e91be67e1d52eb8140c0c4e7c0ca8a1df7b7bdd7fdcc2a251caa4e3dc",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "NMRA DCC baseline packet",
+      "image": "075dcf57f3801792175cb80671e5bbde25f8cee01b31b89ef6f646698e6bddc7",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IrDA SIR baseband",
+      "image": "78446e37fd8e0a1cfa6ad0718ea46ab4cc871fcec680318c2708eac731610df8",
+      "category": "line-code",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SpaceWire data and strobe",
+      "image": "d41f2dea7a534eb7f9c7fcad70a64cbc8c48c4a4b3f1010bca51431a1bbc0ecb",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "CCSDS sync and randomization",
+      "image": "f85987172e119c031bb047c85420247296459162d115742df4ff93f1f64e79b7",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "UNI/O address handshake",
+      "image": "8a79ce16e479267c3e779d7a4ee5a91830257a6f002093a8e4d49d02b0f5a6e6",
+      "category": "partial",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AS-Interface slave response",
+      "image": "3e81c57d8d5bc3ed168a5823f4e1638ba83a25aa924cc34df7463641d0399b9c",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IBM System 34 MFM ID prefix",
+      "image": "90fef4de7521e3891dff9a7d77af9f8dc6b1b64b626b4ee2113c35510795b3fc",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Dreamcast Maple information request",
+      "image": "6ddf3bb94334e428dd26fa3347c6b2774a97cf25b60987a1329133ae7173b732",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TI-83 DBus control packet",
+      "image": "bc982494cc8c721a2050aa5fc3c70b8465aa4e2dd5415b23c550137676653370",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AC\u201997 stereo output frame",
+      "image": "3e61ce7b90adf53b6d002d4e8713ad38a8ca64e390ff648130be5330a1fb55bf",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Famicom Disk System file-count block",
+      "image": "fc8089b3ce64509e3946bb9ca678e2a8a1c6c3279546bbd9563a4defeb9bf8a8",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "T.4 modified Huffman scanline",
+      "image": "8408dcaaaa0bb257dbba619df725e993d43afb78f1e866a26feda25b15536e8a",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SMPTE vertical interval timecode",
+      "image": "dfdd80878561363877433d3282d7365893349720773fff3fb52f460f4682fd2b",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "XMODEM checksum block",
+      "image": "6a5be82e0d04445b1439388890c6222f79be5cf8f26381529a4fdef2b768e7a2",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Open Sound Control over SLIP",
+      "image": "6bd452f989686500c33c1611530751d5a4d14fde3d170a8623efd144b8f8cd61",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Mindstorms RCX infrared message",
+      "image": "8f5276dbc7de2de3c2d12b295606cccd98e6f016c9f480dff694ed3f2062daf8",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "CoCo Color BASIC cassette data block",
+      "image": "a003dc79abcba9b20f94e9b499600a56d29a195e0f6872eec3e067acd3f77dc1",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HP 82240 Red Eye character",
+      "image": "5a62b2df2e9eef86214a03c7deaa72c5dda95fd32e0169cd9452e759ed213f88",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LEGO Power Functions Combo Direct",
+      "image": "3ac7039235656580fd48976baaff52ee1b3ff8d9575b86bc059510838bfa8e91",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "General Instrument 4DTV",
+      "image": "b10744d9b20fddef667aceb7eb1860b926661f1a8bf09e825f443716d8fab702",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Humax 4Phase",
+      "image": "a610ca75476dda6562d562dd83939d8b1129217d0fe0a873bc00f454e956d615",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Grundig16",
+      "image": "52edde20cbf324f8b65cd7aa29529c0b8c315de782d070f0b0dafb2b4d8a68f4",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "XMP initial command",
+      "image": "aff4d39a2213baa676a1c4fc463b064daa0fc32f03114699fbb0062282fee64f",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "60-2 crank reference",
+      "image": "6fd0e9aa97304ac5b76ee01fed6fb0d001240868655acf801d0e98a296aa0cb3",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "120-degree BLDC Hall sequence",
+      "image": "262cb9bfc8567dbc4d1538d22a5589045bf97298fe09ea4e6f3a81e50231a220",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Four-wire fan PWM and tach",
+      "image": "4bd7be0dc072edeae377d2a1410531ae5e6bc9472b234029aacfd9bf25460494",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Complementary ePWM dead-band",
+      "image": "ead7b68393caa6e8bd6694f2f88d04a06b4cc2f5e94a0c5a749e9becaa6022df",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "XY2-100 standard axis",
+      "image": "3d3d543d9d1f8786dab7ccab5f27a1690bdd76a24ca67c4d77918478a0303a32",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ADNS-2610 motion read",
+      "image": "76f0ee158df433f616c67f6f5553d98142c77aab3d1a1942d8d0da2715e153d1",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TMC2209 UART register request",
+      "image": "7f01cbe68a5827a21afc809e83f1164c810f593cbb2bd6ea44b849c354aa8325",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SDI-12 measurement command",
+      "image": "7ce6210477f59a5f76c6ebb399882466cceaf7f19cd48052c39a3365961f6fcc",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Wired M-Bus short frame",
+      "image": "b358b825e01f1cb0a06e6a8852ea5e069478345c86c8c712a5b3969dfc6850f5",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PROFIBUS FDL status",
+      "image": "6a9ee80e1c18e4d3863bde7811f25c6e9accf257df18ebbc9cd2469f6d0d5f95",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "X9C103 volatile wiper",
+      "image": "dd8f5945e90690795d88880a841b1a9f28ed653c028db6353b4e40293f50e9af",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TPS61060 single-wire dimming",
+      "image": "0c56433f868a118792f4c09a9d591ef759e3a7ae52bb12ca2ae4faaa414b9440",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AD9850 DDS update",
+      "image": "020b5cc95d830d12a999e3840ea2fecad9258d163e20f2b1b068b199d356fdc1",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DS1267 stacked wipers",
+      "image": "45771781926165ddd0f725f31838322f6bac441874869099bc5565e6eda83f03",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DAC1220 clock reset and register write",
+      "image": "32c55e9776a4d70571321e61a5f0decadfedcb8fff7139ab5945102ef67ffe69",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MAX1241 conversion responder",
+      "image": "e8c197a203cff5c165ddadc7a6011199e916dfb7e873a6a96d5d2d5338f55ff9",
+      "category": "device",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MCP3201 reflected read",
+      "image": "4cb6c87fc33910825824f9181eaa450dc130645f16cae8f77adb5732a4ddccdf",
+      "category": "device",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LTC2400 internal clock",
+      "image": "3625c47061d7a25c49a1f77b1a8cd282ab3f9cf87b5d5fd0192a081de0a65839",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DDC112 dual integrator retrieval",
+      "image": "59c7fdd2f76471ab2419ce85fb05d06eb4feccd2d897c190445bcad4b814f0f1",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TCS3200 photodiode selection",
+      "image": "007e1062d1ef968ccc5fc7f45a264846e40fb78cc7d24d1b9b6a0e370948d065",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SVGA monochrome line",
+      "image": "11ecc93ff850c164d4c9cbbc7903c78447fb3f5250814f959ac3b1590972e02c",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SSD1306 three-wire OLED",
+      "image": "51ab4e126e6d34f2c16403434947e8f00bab6a32a260042cbfbbb653f8b9a1b8",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Sharp LS013B7DH03 line",
+      "image": "b7d32e95569782ccf07c2ce060d38d9c39de5630dc9ee17066ac7f9ccc620c92",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HT1621 segment RAM",
+      "image": "a45d58d003591d9af6a8e9f8c7a62db849de8020f9492e8dc4887688489aa153",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MAX7219 cascaded digits",
+      "image": "4296b1dbc0b766c011023776a420d0e8415b574b90794d9f76d20a7d3dd4a916",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "M5451 35-output word",
+      "image": "def2a5a6004c61afe01e84163593ae10e868298941b48844f2197336d4d8788c",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TLC5940 grayscale load",
+      "image": "3a055aec98426dd193062da0e8883f3a69c3165628b2ee3a799aec32510bb423",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "WS2801 clock-gap latch",
+      "image": "a83410e6bf72a0c2898064714c4aab055f8af2d1cd1c2387c847de0af4f1fd93",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HD44780 four-bit character",
+      "image": "f48df3a0a29e1d89ea47f905579a672b0fefe468bd126d0a86bf3fc41aea13b3",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TM1637 display control",
+      "image": "84c7b903c72f8bd9ad2fc8b620c1b8c4db737578528c7a9f120422b980d5a541",
+      "category": "device",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TPS61165 EasyScale",
+      "image": "7d9205f01c370cd46bca385c39a915e6a743326fabe3bdab8ea28879ce6e3ffc",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TLC5973 EasySet",
+      "image": "5b3b94a027fa1ee3f1c141f5c2a2719549450f260036e97f3cb4f31fd9239d7b",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PMBus telemetry with PEC",
+      "image": "fa59842019242943f17f50fbbb477bd85ac96c174d7683bdaeb731246bf52f19",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Clause 45 register read",
+      "image": "0defb4856315037e3e0809e73ba4e1caeac861b4deb46c4e0ee41efc1c2ae036",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ET1100 PDI read with wait",
+      "image": "7c951f6533fad85be07613a3dc1a3379e5c2760c39b442c842fefad09eee9fa8",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "1-Wire Search ROM pass",
+      "image": "8e6f79ef5b5a4d98d0035692402fdab64815c85a8d68493b3387a67735ff497d",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Tamagawa T-Format readout",
+      "image": "1bc62950c4078cd648181547194eefa76ca88b411ea499c8ff0b6ef36b7c4d21",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DNP3 link status",
+      "image": "e6c7ba31caca8e166a6c11f587283394de8b73b034a053211fa43b9ca37a0d52",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HIPERFACE absolute position",
+      "image": "3eccf433bb4fe8ce845f5696c7e03e1a7ef7a37e0a9cfb18b65e0d86b628df83",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DDC/CI Get VCP Feature",
+      "image": "792fa175c710a804564d88e77e8ca3fb2f68ad36f2e2a2ebb7eb9f3bb19c7ed9",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MIL-STD-1553B one-word transfer",
+      "image": "e182ae36e10690a95afd02a7a68ea4ddc976857eecdab8ab2240b4920110ee98",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "CANopen node guarding",
+      "image": "3fc52813c03ab0cc13cfdc93ac953347c13af4c05e7e2b55d2470efdf4233887",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Omron Host Link C-mode RD",
+      "image": "3d52e78681195e7dbcd7beba6beb761c92ed7c8406e83946e3ac9f209c4b8541",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "RDM GET start address",
+      "image": "4bede9e8f2b815fbedcfdf5a1cf25eec2964034e4f4514d947e492e2e66fcf4f",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "RailCom channel 1 address",
+      "image": "c5ce61124d07ee6de8acb7ae7183e5cbae7433230d5c50ad895d34016335b650",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "DiSEqC committed switch",
+      "image": "befbea6cd38fb1623cf660357bc9a90f626a947d80cef224421000efa8245ef8",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "OpenTherm temperature reply",
+      "image": "4498946fa506289db879edbbd33d8ef1375c1688f6385c89a2830a52bf52b15e",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "KNX TP1 group write",
+      "image": "fbd5c390a5be8ebf7f0f776ec3fc7db21436ed7d5dd8a85454b528b4435eac9a",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "MAVLink 2 HEARTBEAT",
+      "image": "986c031d18f69c799d79db91040b91cce8d037fb09e04a3f8641a54b42e6e425",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "FrSky S.Port altitude",
+      "image": "c016ca68717c859baec5ad9010ae97a796ac316ccd3fe9eaf6ee395033e061cb",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 4,
+      "post_layout": true
+    },
+    {
+      "example": "TMP04 ratiometric temperature",
+      "image": "c1210ced59741e32c70a31f66b3817595d68201923f2603bc0859faa760df98f",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "PGA460 time-command ranging",
+      "image": "08f9922cf1fb4cae266429eada65eaff5d27ef6923d77b5e8b4b9a9e98e87c4a",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 3,
+      "post_layout": true
+    },
+    {
+      "example": "TTP229-BSF key scan",
+      "image": "629bbc1afc12713a617d9824dcc700fef5025c1b0fd3c1b490e3ff08b5707e3f",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "AD7606-4 four-channel read",
+      "image": "0ba0b05f07eef013c8064a7b4b5de42f7e4a142456c685eb22fb887cf3058222",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "TLC59711 timed latch",
+      "image": "a87c8db10cdd43c25e0634d78960011048214efda1a35249ec4bb95091f4a8e2",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "TPS929120-Q1 FlexWire burst",
+      "image": "2321f583d97f91b344996e2c353ee4974941a6d5699bac051658adc834287751",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "NEC extended",
+      "image": "7a250bf418573cad6a524230f9b25c96caa7c925a0ce8dc585b826a01b0ad31d",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 3,
+      "post_layout": false
+    },
+    {
+      "example": "Sony SIRC",
+      "image": "ffb7ad35e61554eeb373f478ba3871a674f025d003d633c21a57a326984a4718",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "JVC",
+      "image": "d6fb1453c9d32b4e12fb286f3354a20ce40ef77a7378aa024a7343b8c4eceba8",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Sharp",
+      "image": "267a59f06a316d854bf52ae84cf001b1eefab79f45eb54cdaae9c01395b90844",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Panasonic Kaseikyo",
+      "image": "e6eae35afaae123db810fd94c254aa8385535972e9da225b832ff62bcecb2c14",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 3,
+      "post_layout": false
+    },
+    {
+      "example": "Philips RC5",
+      "image": "c3c48c4d5c8f96a197c2b6f52f933b791db75a65a53d1bb12b3ea6e3edaddac6",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Philips RC6",
+      "image": "33e3f62eda18b31284d5d79b33223534893661a87bf7fc09b91177825cd2440c",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DISH Network",
+      "image": "e80da8657e7470ada6e9c610b573046648030b974d43ccc4836b1ce82d4e07f5",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "RCA",
+      "image": "e4e6f8d8084638d24ff5965dfae2160995226b18507c749b5b83666d09ae562b",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "GXB",
+      "image": "3a0a30d15a4e8479a6af139e0252513074cd51bfcc6e671615f1fd6dd4027ae3",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DirecTV P0",
+      "image": "89eb5cc3642fb7b1a68cc4a468620e3e2d3d7fec02ed9cc89149a2c50ae53f38",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Nokia RC-MM",
+      "image": "309635a56df7a281c197cb74728b6fedeed100c6bfae3743a4b5a99b4538a5dd",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IEEE 1149.1 IDCODE scan",
+      "image": "fa587002f43e07bc3e41806b4e1098da4be2441894c2c44851cb44ab2af166fb",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IEEE 488 interlocked listener",
+      "image": "e02948e43f70edb636411e55d7336c95285ec0abb3c8a739197a96b673411e45",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PRBS7 full period",
+      "image": "44d7d5fb6364f47ce067af283fdfb8843b939065ca458fda272aa769b21c2fa6",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Reciprocal frequency counter",
+      "image": "749ca3450015bbbb029aa1be085f852944ae3440a48c1e3208bba102be922aec",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Pulse width qualifier",
+      "image": "446dca205f6c5323ceb848939f26e3d3befe483d9b18d5bdb1003fe26e897c19",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "FT245 asynchronous read strobes",
+      "image": "d164f34d1e92908c775429410d29e0608dec3080079a1db81b8b87f415ab1329",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TDC7200 two-stop fixture",
+      "image": "1adfc11be64e48c63f617c9a751852dcfaae83d72c4713b0f4d846e11d3c40ef",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "C12880MA spectrometer exposure",
+      "image": "7ba526416da769196d6149abc1aa9cff4ae1e7c784e2a2e38a8d4cc9cb6c5278",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AD7401A density capture",
+      "image": "cc5fbceb7ae98253be3d7282eb37ac22edbd53152f7ced35393427c98d4aa49a",
+      "category": "line-code",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Cen-Tech 1\u00d724 caliper",
+      "image": "528930079e6a1205f337fdeeb4bf914a1e568785e5cd2a5865bb88880563d9bf",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Z80 M1 fetch and refresh",
+      "image": "e761a660a0b3b9ee7cc59590d98e00e1589954ee38b76ad16cbb5f8490eea2c9",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 3,
+      "post_layout": false
+    },
+    {
+      "example": "MC68000 byte read",
+      "image": "3300f78dba892c02267389e2b3a63bd01db1711503a82839b47b3695a1b5fa2b",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 3,
+      "post_layout": false
+    },
+    {
+      "example": "Centronics printer strobe",
+      "image": "ef3d2c83e6a6586cbff77e7b73b73e13778d57df9a1715f8be5fbc8462592090",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SCSI asynchronous DATA IN",
+      "image": "b7a926a860973a698e9f97a61689f25e86d47446ccd65a984d84f21574f31184",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Commodore IEC talker",
+      "image": "cf90c1b4a52c499d664cdd5b31792c61114a5f91af0568d8623bced9e00098b1",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "INMOS transputer link",
+      "image": "8f4d1d7a1af56c9b5b8f11fcbe4255105331ef45e60a982a6a828e76ce44140b",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Mega Drive six-button multiplex",
+      "image": "29f0d17cf0fcdf71bb3906fcfabf7e34469ea35d88027801b4bc4c35ffc37fbd",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Atari ST IKBD relative report",
+      "image": "72113da77676ba1e8455e31791393353e23aff763dca42428917957f8c21dc15",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Microsoft serial mouse",
+      "image": "b8da2560d581c8e4c72a3206d187defce9ecc5fac682a3d79be3280c43c3995e",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TRS-80 Model I cassette",
+      "image": "e5acf600765cff92fbddb10ce79bbcf0eb8d551e1a5ee69d977a08729956a3f4",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Atari 8-bit cassette FSK",
+      "image": "2b9c7236048ab9fc9b2553b39509b216f7b9dce272bcb170bf1484ad64712fed",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Commodore 1541 GCR header",
+      "image": "f578f441197715a86a4bcaf31645d33c9605051d5a673d61450ff49168f6f24f",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HP-IL data byte",
+      "image": "1a5ff57e66baf3e7a224957a4d2e10edead08952c6e8fc7b4634c26842529fbf",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "IBM PCjr keyboard",
+      "image": "d8637d86fffa6a2c77a67f448c70a69850c97483fcd48a92190f99dafcdc2ac1",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "Game Boy Pocket Printer poll",
+      "image": "123b2ea3c3500994d3015d11d46e91a9dde40c507841a9a8487cfac02c895a0f",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "DEC VSXXX prompt reply",
+      "image": "6e7af37b16e0ceb17b7af7543a47773a2a30ec0b366ad30368e9b73fb4f83515",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "Pioneer Level III CAV queries",
+      "image": "bda2db7fe0d212fed3aaecfcdb9305703f40352a9ff553d57e36a62f97c203a3",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": true
+    },
+    {
+      "example": "JAMMA JVS switch poll",
+      "image": "52e1fd5c3112de402b529189d0664c9deaeee694a68ac86a1e6c68ad4f74daca",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 5,
+      "post_layout": true
+    },
+    {
+      "example": "Fast Link Pulse base page",
+      "image": "91e1d941131694dcf2c200bdbe8d08123f8b3421070df39ff4fb69a444efa509",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SMBus alert response and follow-up",
+      "image": "d731c5ca8a0cfcbd3cd5a2e56f1331b98c69f972a6cf66684a314220ad5f52fd",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "USB PD GoodCRC BMC packet",
+      "image": "a6d37e1ccdae8e1180186d3dbb00a24ea1eca0e25c6e9f91f20d47c5c486e9ce",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Bell 202 caller ID type",
+      "image": "70004d0fb3f98f7f4d035d153830f6e9c39513014de566f87b636283f42635d5",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IO-Link COM2 device",
+      "image": "f1e1f0019ee2cc4bdf08dabf0d36aae7fcb327f97ef7b5fb5196be6e675e5267",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LANC field command",
+      "image": "1e64a80183c321e602fbd26437d46f925a02b55465fd9e285230478abbf5c345",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "BACnet MS/TP poll reply",
+      "image": "bb84d3a941b278e13e92ed2b9215c41c3637bacb3fc141d78192051920d352f3",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IEEE 802.5 priority token",
+      "image": "11565fbb33e34c8d626a250d0f224d4288bdc619e8c601e265dfee3e6bad2499",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "I3C ENTDAA address slot",
+      "image": "0087823bdd3837c21b1f1f102f43a651e5e39a3a92d7056bcfdac41d728da3a2",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MIPI RFFE register write",
+      "image": "71bb235f670b82a6afa53aeafbd30337d8001f3853969fde61e3b671e8e9471a",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MCP3008",
+      "image": "9edf84b672d70058fc25e3a13098b301b37135eba31e09aa7a2b493e74be6e27",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AD9833",
+      "image": "18acb2606aaa5ef8686b5f24912243811f46df19fafba056c2477ae2cb462590",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DS1302",
+      "image": "8020c1190c13bb03e5af904fcd6a55e564252aed784b69f75febc754e6b45b3e",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MAX6675",
+      "image": "126a06e15b66bf0806cab2bd2630722a1b50bf138d71b470d55c8027ced01fcd",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Sensirion SHT1x",
+      "image": "abc21838fd98508ae148a7c676dd8e394c2ab68a6895966cd8f1a7bea8019cf8",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Mitutoyo Digimatic d1",
+      "image": "36e8129832f0cc354654811655887bddb44cf971ec2f5f7e70e8b681790fa6d4",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TSL1401CL",
+      "image": "b5fa0e06829fa57be78a750d51ae25205cc40939df5648641e872458c6f66d6a",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "A4988 STEP DIR",
+      "image": "cc7a6fa3d1bca50354532f3f3f63bf2d54fa1346770535ea96d1aa45ba52b182",
+      "category": "control",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Quadrature ABZ",
+      "image": "d8aa106b3ed831140b8c2c48affb2186724930880514d28e6d156b8e4fc70a22",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ADXL202E",
+      "image": "99af23644112ac49098c3b516d82f3e8af3f4b9e521a0f5db437ed46e5f6626b",
+      "category": "control",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "IRIG-B DCLS",
+      "image": "9f8387eff8bdd6f76d55a629a1ab44c04f459bc854e419e231887e2513997039",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "10BASE-T Manchester",
+      "image": "ee1c18e64af9a37584801b229a1ab3533889feddca90c06d4f0658aa6b4e3d67",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "EBU longitudinal timecode",
+      "image": "7baaa62b9af48c57b32c10a3e3d86f78fcbf82873ef92e6992fb77e02125aa7c",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ADAT optical frame",
+      "image": "053eb8087cce3d49df4d64ef563d5bea0e8715ce85528df783a8366da614cee1",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "RDS RadioText",
+      "image": "dd02dfb391025103192e8845c9a6a7fc9d28b3695e8450a28788033e8baa1979",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PCM1602A right-justified stereo",
+      "image": "71416cb00c74b4bf25c7c7f2e0eef5e469a59cf85a2c04ed90c0195c129c0a8d",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ADS1118 conversion and configuration",
+      "image": "cb3cf63e99ae4b54a7631f44a2e06a410c0e65d2007e1e292a856d92829123d9",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HDMI CEC directed query",
+      "image": "ece86ad4954b7c24a0c3263a2c7178c4e94a96c47e7b692df4b4f5fc1d62d11b",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ESC/POS bit-image strip",
+      "image": "cbe7cc49c015367eb10e7d54c2ac5d6c61b12befab55a702aa4ee0bb83946230",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MPEG-2 TS program association",
+      "image": "c24e3ca4ab8a42553b3c0df91ddee6188ac36dac73f6fc0c986f2b8d9792a70d",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "CTA-608 line 21 captions",
+      "image": "9125104f0e1369900b18666fcf7f95daa09fec83ef0c6fd5d89c27ff0a930e7e",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PSI5 synchronous sensor",
+      "image": "0383d477bc52b34f329b1969c7e0cda73f4c68032239419e5e65e40f3e3c92ec",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "E1 bipolar HDB3",
+      "image": "9c7479a3bc0d5acc6c1761b3283d4117945dca324e4d4637e329f00a5291c7cc",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "WS2812B pixel",
+      "image": "937bf86809757ff8aee081ec36d4ff53b2540287e67a975487b3ed015b0cc568",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DShot600 frame",
+      "image": "e3db325e5c8a832bb560ac7cf3239f3487c4414122a8c1aef01c7b13bc5667ea",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SENT fast channel",
+      "image": "2c1fa6f78492e0e4ff8ace8eb718226f87345f4ac616f9f124d8767bb41c4525",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AM2302 humidity and temperature",
+      "image": "db6eb7ccd762f8e24155aa7d18506631cff8c6de89479792e6a5567a8323d97d",
+      "category": "device",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TSic 306 ZACwire",
+      "image": "e71e60bc964ed211af9d880edb6ab03bb2bcf09cb45a53c84ae681f9044bd7ab",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "1-Wire DS18B20 read header",
+      "image": "882a3b9c674448877ced83c7d27379caebe82752063198b0e7125c39ae01a15c",
+      "category": "partial",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HDQ8 read responder",
+      "image": "e6f163cfa1b1168087bc899b05762e072b054981f3b53d3acad47f35a8c12fdb",
+      "category": "named",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HC-SR04 echo",
+      "image": "3d2be2d8c3cd0b78bedd70272df18b9ea577a5834415987cbfdcc85686d3289a",
+      "category": "control",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LMT01 pulse count",
+      "image": "3ca7cdfbb2031c8b8f89d54869018cdb2884c5f29b98130b3080113278c90213",
+      "category": "control",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Hobby servo PWM",
+      "image": "60351f95cadf96a0dd07ea7177dc6a478255ef6ddce6388dc44ec50e53a786a3",
+      "category": "control",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Eight-channel sum PPM",
+      "image": "f437061ed0061a5ec554e704ccd75c15eb5e444d5db311871ba30e23d73ccc28",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AS5600 angle PWM",
+      "image": "a4e1490cab40b24bc34e84900b43ef72f0c5ff40da2290fec2afd5581db1e940",
+      "category": "control",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LaCrosse TX141TH-Bv2",
+      "image": "c9f778b2e1b55eceb6771e806fd0dff494c6c2b6a39d4f266186bc3a7f775064",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Bresser 3CH",
+      "image": "cefee4dadb11dd457cee59164c2ef00af288e594c029ad5c2cc7ca36d1a0123f",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "AcuRite 592TXR",
+      "image": "2757ab82ecf59af67f8b98283c7ffe6a1e28ed45f76b7608f260f97b9316fa80",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Baldr rain gauge",
+      "image": "d1cfdbba91f239bf60bcb638f016b133d544b2423e996c7d2cb2e3ee22d31bd1",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ELV WS7000",
+      "image": "25069b2c321434f7d71ee3c03d5266ebd42f8ff2f088f470429c9ea231b51225",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TFA Drop",
+      "image": "e4dbb1d990b92728083b2efc2a640740000bb66dd87026ad8b10a71903dd3d5e",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Ambient F007TH",
+      "image": "57afb22b85ffcbfbeca562bee1c082518b2cdee22edd253b4a2618b6f37ffb5b",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LaCrosse TX35DTH-IT",
+      "image": "a5944d99768b03d3b8cfde8b11f484d8f49602cc8c1f9c741f0b1592e32659b2",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Fine Offset WH25",
+      "image": "1ef85b510c4889a7ec6a8dbf7917783acb307cae1508aacc625571e595659dc9",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ThermoPro TX7B",
+      "image": "f4f7726756a097bd707095b145120f6e4ff139dc10558322799223af8082eb25",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Inkbird ITH-20R",
+      "image": "f50acee0f45fdb388d862524e1c8a7daf65413bd4ea7c724e97391c2c8207193",
+      "category": "partial",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ZX Spectrum ROM tape",
+      "image": "9048951cdffa43f611e4cdbb0b5fca62fec88f6c9392e23b34ffe4684442194e",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Apple II Monitor cassette",
+      "image": "ed52b8ed3ed2102ded72e875aa5e8685e280bc4372741b7f60b7eeb1b537c537",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Commodore Datasette ROM",
+      "image": "071ec79b75948ff0724df280cb0b30de043e347a98add7c23e3cc1cde181024a",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Kansas City cassette",
+      "image": "59f0ea5cb8c77815e49a0b7944806897ccefc80a720e3bf3e8693b96bd25b269",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Disk II address field",
+      "image": "8821129e7a3a97bcc8803e8c972d5fff0957b1e4248cf1f8bdded572fe7efd52",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Apple Desktop Bus",
+      "image": "efc81eec539fe3d08ec9c05155d39844674705fa1c4e2c7558088f98a30a3ea5",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "GameCube Joybus",
+      "image": "a8b894a757d79b33a01276e75fc29dc8b1223f954d28f638255262a8a1d1edb3",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Atari SIO",
+      "image": "8048a381f9a9ab83d678e0f0eaa98979eb566be4ed17dc6349f7a7d6bf42c23a",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Amiga keyboard",
+      "image": "e32f1a80d541b3e301094cd23c252cea6478b88f62ce7a98271bbbc67d0759b1",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Macintosh M0110",
+      "image": "8b613c5a3467479281d05b0cb3a2b8378407c263d512e50ac51586e86b774ec3",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Game Boy link",
+      "image": "c9f31e1f4ebcc129a10ea22096a863c3d89f7ab12755080c66a56cab133960df",
+      "category": "line-code",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PlayStation digital pad",
+      "image": "1a2a95f23371db4c1b405ed1f6ad223cbff90b49074cbaf3c71ce4dfea24e621",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "MIDI 1.0",
+      "image": "31b14d0177d9e5b8eb21a1993c7a07ed0e7dec6394dc4f05e7a01fab84a31d5d",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LIN 2.x",
+      "image": "f0d5103c6e9acf21ddf9845644a30d590e9fde9402c279a800c5cd1692fa7811",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DMX512-A",
+      "image": "13fc2842a7f673fc2c286c151bb1490cc54d8802f5bf0754ab06af573adfd0f9",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Modbus RTU",
+      "image": "4a63481e3a4773b8b3f441a909b163e06dd298f93796bc6b65994e62e671283d",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DYNAMIXEL 1.0",
+      "image": "89cf1f8459a52bc3f55ae4c1f255b518cdf2e541c511caecaefe7a73e938c8e0",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SBUS",
+      "image": "40d7603b6e71b5d8c252b8a91b17d3f7e307db13e018151f59e7b7aa6a81d09c",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ccTalk",
+      "image": "2d0caf4124821e8367ea556e955cffbe0b5c3ff816f50bbce608bbdc4e61eca4",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Maestro Compact",
+      "image": "08324460fe56e397740aec6c36daab7c4df729575e2b6326b8409e18246e4f06",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "u-blox UBX",
+      "image": "6ff03580a001f980a63f6164ec70cd343e11bfd4e2ebabeadf035aa3bcc86f7d",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "XBee API",
+      "image": "1690bfd45003af9c765e4305ca7601c803d0c07ca09f8137eeb21b170e494927",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "TFmini Plus",
+      "image": "78776c16e0f6202374b1b0ebb031da42e354bbe565fa3423c7379251065e7899",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "NMEA 0183",
+      "image": "2eaec6718be3dfff000952c95efc0ef6d225c07426bd6d79f748b022762beb96",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "I\u00b2S stereo",
+      "image": "6d364cf0bd0e8a9df4c8358d76efe49fb01997ebf5df89dab20ead7be8369f51",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PDM density window",
+      "image": "3b232fa3ecccb9d361f31a3018f1368ad168a2359903da8992984517e534a24c",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "PS/2 device frame",
+      "image": "8b30ef87f50a901c36c550d2280fb18540740e57dc67eb23719f5e98e496b7cd",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "Clause 22 MDIO write",
+      "image": "4076ea16ff1dc99ee40bccd715da4ef5d1cb636c51041653eda4f136136708cc",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "APA102C pixel chain",
+      "image": "6783edcc3495bcbeb33d10361b36241da694e48a36891bf2d887f50d5f91225a",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SN74HC595 shift and latch",
+      "image": "8604d9e842fb1662f3e09c431d9ee5c5e240500fb8624bcfea0b8fc185455fdc",
+      "category": "line-code",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HX711 conversion readout",
+      "image": "775db223ae4233546768cea966db62018b57b651a586accc725a22e0124167dc",
+      "category": "device",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "SSI absolute position",
+      "image": "da2ec92320ffc31a783e617931024364bf4804efa29ccbde3cb00e5bd50c52ef",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "625-line WSS aspect signalling",
+      "image": "bfeed7962db8a91875ceb7891c2fd7d974303162aec9416a4916ad30556a51b0",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "VPS dedicated data line",
+      "image": "d7533d0aca99e6c3684e9ce86e30a403c957601b8e50be73819d03e1d636e102",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "System B Teletext row",
+      "image": "b66622def2f4d5f5be6454491302f3603dfe27447fa91a70c3aea20e96bd85e1",
+      "category": "named",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "525-line monochrome baseband",
+      "image": "c9832104c6a4f13644809918602b715e9c823c966d1cde671a3fcaf3b3bfc489",
+      "category": "partial",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DisplayPort AUX native request",
+      "image": "0368ced7200bc0ae9dc10d8565d33a79c32037e8984b1248585da01e72bd1d34",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "HUB75 blanked row latch",
+      "image": "57260317bcd0b224aed3e22c797a78e3ef8f6b3184e4d3c4da287fd5cde5263f",
+      "category": "partial",
+      "scripted": true,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "ST7920 serial data",
+      "image": "af94b8d4fc1459522f484b3d8fa2e6901815c668d4ca234d0b30c54089f7c919",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "LC72131 CCB synthesizer",
+      "image": "20205ac12620c89b10552879ccc2eb31fa76db2a5a449ef5fc60b96a9a625522",
+      "category": "device",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "UDA1341 L3 direct controls",
+      "image": "37e4750ac63cfe7630d5adac799b0337c3ffc85353221a46498650abf3484e0e",
+      "category": "device",
+      "scripted": false,
+      "paired": false,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "DoP stereo marker pair",
+      "image": "da6dda829f9da69e2c40fe9c7b01f36b88c67232beb395f6cfeb72b94e272ee4",
+      "category": "named",
+      "scripted": false,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "CXD3021R CD Sub-Q readout",
+      "image": "bd8f48158c00d6af4ce2ae79e1b221c2bcd3ee9307909a1517b47651ec07902a",
+      "category": "device",
+      "scripted": true,
+      "paired": true,
+      "trials": 2,
+      "post_layout": false
+    },
+    {
+      "example": "USB low-speed IN token",
+      "image": "5788de1673a55f35ebb87fc25cab03c81a5845255255fa9f5b4d83d62580daa8",
+      "category": "named",
+      "scripted": false,
+      "paired": false,
+      "trials": 13,
+      "post_layout": false
+    }
+  ]
+}
