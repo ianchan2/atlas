@@ -1,0 +1,12 @@
+B at 197680 UIO4 8N1 53 for 53
+B at 285499 UIO4 8N1 ac for 53
+F timeout at POP 214452 diagnostic 405 -> 005
+B echo 512 bytes from 267313 ACK 283764 diagnostic 001 -> 031
+commit 400 kHz a40136ad/0000 STOP setup 60
+late 400 kHz a4019c4701/00000 STOP setup 1500
+quiet 100 kHz a400/00 Sr a5ad36/001 STOP setup 300
+swap 100 kHz a400/00 Sr a5ad36/001 STOP setup 300
+START 251327 Sr 263051 data and ninth bits 268760 to 279578 STOP 280184 inside swap
+after 400 kHz a401/00 Sr a536ad/001 STOP setup 60
+Equal UO & FE, UIO_OE, UIO_OUT across 32928 ticks, SHA256 ca94ddb41eb603f99c6741f87ed7005a9e525e4487b51a5684fbe331782897a1
+PASS 293882 ticks, four peers x 16 pulses per window

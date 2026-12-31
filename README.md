@@ -20,6 +20,16 @@ python3 -IB examples/extensions/run.py mixed
 
 This checks 360,000 saved clocks. Find `windows` in the output. The lanes that change at the center of each window are `ABCDEF`, `ACDEF` and `BCDEF` in the first three trials.
 
+## Read memory during an update
+
+Write two bytes, then delay STOP on a different write until the target times out. While the host transfers a new UART program to B, ask F to read the page with a repeated START.
+
+```sh
+python3 -IB examples/extensions/run.py live_memory
+```
+
+F returns the old page, `AD 36`. During all 32,928 clocks of the update the other pins, including every bidirectional enable, match a quiet-host run. A, C, D and E each send 16 pulses. B sends `53` before the update and `AC` afterwards for the same request. See [the clock-by-clock comparison](examples/extensions/live_memory/README.md) and [what happens when the host cannot keep up](examples/extensions/recovery/README.md).
+
 ## Change the program
 
 Give lane F a byte. It sends the byte back. What if we replace one instruction while the other lanes are busy?

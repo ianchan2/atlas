@@ -134,6 +134,10 @@ body:not(.in-lab) main{padding-top:12px}
 <p>Run the experiment from the repository root with Python 3.10 or newer. It uses only the standard library.</p>
 <pre>python3 -IB examples/extensions/run.py mixed</pre>
 <p>This checks 360,000 saved clocks. Find <code>windows</code> in the output. The lanes that change at the center of each window are <code>ABCDEF</code>, <code>ACDEF</code> and <code>BCDEF</code> in the first three trials.</p>
+<h2 id="intro--read-memory-during-an-update">Read memory during an update</h2>
+<p>Write two bytes, then delay STOP on a different write until the target times out. While the host transfers a new UART program to B, ask F to read the page with a repeated START.</p>
+<pre>python3 -IB examples/extensions/run.py live_memory</pre>
+<p>F returns the old page, <code>AD 36</code>. During all 32,928 clocks of the update the other pins, including every bidirectional enable, match a quiet-host run. A, C, D and E each send 16 pulses. B sends <code>53</code> before the update and <code>AC</code> afterwards for the same request. See <a href="#source-examplesextensionslivememoryreadmemd">the clock-by-clock comparison</a> and <a href="#source-examplesextensionsrecoveryreadmemd">what happens when the host cannot keep up</a>.</p>
 <h2 id="intro--change-the-program">Change the program</h2>
 <p>Give lane F a byte. It sends the byte back. What if we replace one instruction while the other lanes are busy?</p>
 <pre>python3 -IB replay.py</pre>
@@ -366,6 +370,8 @@ python3 -IB check_io.py spi --kit &quot;$KIT&quot;</pre>
 <tr><td><a href="#source-examplesextensionsps2hostreadmemd">PS/2 keyboard</a></td><td>Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend.</td><td>One command or reply byte per job. The host sequences retries.</td></tr>
 <tr><td><a href="#source-examplesextensionsfskrxreadmemd">Cassette receiver</a></td><td>Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet.</td><td>A one-byte BBC Micro block. Compressed timing and a sliced digital input.</td></tr>
 <tr><td><a href="#source-examplesextensionsarbitrationreadmemd">CAN arbitration</a></td><td>Lose arbitration, listen to the winner and decide whether to drive ACK.</td><td>Base identifiers and a modeled dominant wire.</td></tr>
+<tr><td><a href="#source-examplesextensionslivememoryreadmemd">Replace B during a read</a></td><td>Compare a repeated START read after a failed write, with and without a simultaneous 512-byte replacement.</td><td>F stores a volatile page. A, C, D and E run pulse trains.</td></tr>
+<tr><td><a href="#source-examplesextensionsrecoveryreadmemd">Service and recovery</a></td><td>Force D to stop while linked, then try to detach, clear or discard. With no link, discard and clear can restore service.</td><td>The linked case needs a cold restart.</td></tr>
 <tr><td><a href="#source-examplesextensionseepromreadmemd">I²C page memory</a></td><td>Write past the end of a page and read across the wrap with a repeated START. Delay STOP after ACK and the previous page survives.</td><td>One volatile two-byte page, controller supplies all clocks.</td></tr>
 <tr><td><a href="#source-examplesextensionsusbretryreadmemd">USB lost ACK</a></td><td>Repeat a valid DATA packet. A responds again without delivering the data twice. Corrupt it and the wire stays quiet.</td><td>One low-speed OUT byte, fixed endpoint, two host slots per success.</td></tr>
 <tr><td><a href="#source-examplesextensionsi2ctargetreadmemd">I²C target</a></td><td>Read the new register value after STOP. Interrupt the write and the old value survives.</td><td>One addressed byte, nominal 100 and 400 kHz.</td></tr>
@@ -1040,19 +1046,19 @@ live_tag = crc_hqx(bank, 0xFFFF) ^ (0x5AB0 + lane)  # 512 bytes, lane 0–5</pre
 <p>These eight core tests account for 5,155,951 clock samples. The five <a href="#peripherals">serial port tests</a> bring the total to 6,243,803 samples across 13 tests. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.</p>
 <h2 id="verification--after-the-hardware-freeze">After the hardware freeze</h2>
 <p>The <a href="#protocols">additional programs</a> run against the same wrapper. The first ten paired simulations contribute another 5,885,254 clocks per model. For each one the replay regenerates the complete host stimulus, checks the RTL and gate capture hashes and runs the pin decoder. The <a href="#challenge">temperature sensor</a> also includes predictions made before the first run.</p>
-<p>The <a href="#source-examplesextensionseepromreadmemd">I²C page</a> adds 405,729 clocks and the <a href="#source-examplesextensionsusbretryreadmemd">USB retry test</a> adds 406,417. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.</p>
+<p>The <a href="#source-examplesextensionseepromreadmemd">I²C page</a> adds 405,729 clocks and the <a href="#source-examplesextensionsusbretryreadmemd">USB retry test</a> adds 406,417. The <a href="#source-examplesextensionslivememoryreadmemd">concurrent read</a> adds 293,882 and <a href="#source-examplesextensionsrecoveryreadmemd">fault recovery</a> adds 438,868. Each count includes reset and loading. The runner checks the complete trace digest separately from the protocol decision. An ACK delayed by a single clock may still land inside the allowed window.</p>
 <p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout. It checks the file inventory, local references and the saved experiments. The checks do not require a PDK. For one new simulation see <a href="#source-examplesextensionsreadmemd">the runner</a>. For the whole set see below.</p>
 <h2 id="verification--count-each-capture-once">Count each capture once</h2>
 <div class="table"><table class=""><thead><tr><th>Workload</th><th>Paired clock samples</th><th>How to repeat it</th></tr></thead><tbody>
 <tr><td>13 core and port tests</td><td>6,243,803</td><td><code>ci/pins.py</code></td></tr>
 <tr><td>Cold reload</td><td>593,676</td><td><code>ci/pins.py</code></td></tr>
-<tr><td>12 additional programs</td><td>6,697,400</td><td><code>ci/pins.py</code></td></tr>
+<tr><td>14 additional programs</td><td>7,430,150</td><td><code>ci/pins.py</code></td></tr>
 <tr><td>Original catalogue</td><td>38,397,748</td><td><code>simulate.py catalogue</code></td></tr>
 <tr><td>Supplement</td><td>6,001,515</td><td><code>simulate.py packets</code></td></tr>
-<tr><td>Total</td><td><strong>57,934,142</strong></td><td>One count per matched pair</td></tr>
+<tr><td>Total</td><td><strong>58,666,892</strong></td><td>One count per matched pair</td></tr>
 </tbody></table></div>
 <p>The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.</p>
-<p>The offline workflow checks stored observations and file digests. Of these clocks, 53,104,157 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the <a href="#source-cipinspy">pin runner</a> rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use <code>--list</code> to see the 26 cases without running them.</p>
+<p>The offline workflow checks stored observations and file digests. Of these clocks, 53,836,907 have saved pin streams. For seven of the core tests we ship inputs and digests instead. It does not recompile the hardware. With the kit below, the <a href="#source-cipinspy">pin runner</a> rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use <code>--list</code> to see the 28 cases without running them.</p>
 <h2 id="verification--a-limit-worth-reproducing">A limit worth reproducing</h2>
 <p>The <a href="#source-examplesreceiverasm">Manchester receiver</a> assumes a 24-clock symbol. It samples the first half 18 clocks after the last centre and waits for the next centre transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.</p>
 <p>Run <code>python3 -IB test/phase.py</code> to reproduce the <a href="#source-testphasepy">timing sweep</a>. The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. Resynchronizing at the center decoded all 51,200 cases. Sampling at a fixed cadence after the same initial sync gave 16,576 payload errors. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte <code>07</code> decoded as <code>06</code> with no fault. Check frame integrity separately.</p>
@@ -2003,6 +2009,114 @@ new ResizeObserver(resize).observe($(&#x27;figure&#x27;));
 .rig pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </article>
+<article class="srcpage" id="source-examplesextensionslivememoryreadmemd"><h1>examples/extensions/live_memory/README.md</h1><p>Use Back to return to the guide.</p><pre># Read the page while B changes programs
+
+Can a host replace one lane without moving the ACK on another lane by even one clock? This example repeats the same external I²C read twice. The first time B is paused and the host is quiet. The second time the host transfers a new program to B. Four other lanes pulse throughout the read.
+
+Run from the project root with the [extension runner](../README.md). A fresh RTL run uses the kit described there.
+
+    python3 -IB examples/extensions/run.py live_memory --model rtl --kit &quot;$KIT&quot; --out fresh-live
+
+For a separate review, use `python3 -IB examples/extensions/live_memory/case.py check fresh-live/input fresh-live/rtl/out.hex`. The full schedule takes **293,882 clocks** at 60 MHz, including one cold boot.
+
+## What to look for
+
+1. **Commit.** The external controller sends `A4 01 36 AD` at nominal 400 kHz. The two-byte page wraps at pointer 1, leaving `AD 36` in address order. B transmits `53` on UIO4 in response to host byte `53`.
+2. **Fail after five ACKs.** The controller sends `A4 01 9C 47 01`, then holds SDA low for 1,500 clocks after SCL rises for STOP. Publishing this write would leave `47 01`. The host drains four successes and a timeout record, checks F diagnostic `405`, issues [services 10 and 9](../../../docs/host.md#services-and-faults) and requires `005`.
+3. **Read twice.** At nominal 100 kHz each transfer must decode as `S A4 00 Sr A5 AD 36 P`. F acknowledges the three header bytes, then the controller ACKs `AD` and NACKs `36`. B stays paused in both trials. A, C, D and E each run sixteen open-drain pulses on UIO0, UIO6, UIO2 and UIO1 respectively. Each train begins during setup, with 1,040 clocks low and 1,040 released per period.
+4. **Use the replacement.** The host checks all 512 echo bytes, the close ACK and B diagnostic `031` (new image and backup) before resuming B. The same host byte now produces `AC` both on UIO4 and in the result queue. A final 400 kHz read from pointer 1 returns `36 AD`.
+
+All ticks below are zero-based. The two 32,928-clock windows begin at 216191 and 250847.
+
+| Tick in the second trial | Event |
+|---:|---|
+| 250857 | First sample of the 8,226-bit replacement |
+| 251327 | START |
+| 263051 | Repeated START |
+| 267313 | First echo bit |
+| 268760–279578 | Both data bytes and their ninth bits, ending at the falling edge after NACK |
+| 280184 | STOP |
+| 283764 | Host samples the close ACK |
+
+## How the check works
+
+[The case](case.py) assembles the unchanged [F program](../eeprom/F.asm) and uses its sibling [controller](../eeprom/case.py). Each exchange starts with the same five queued F jobs. The controller supplies the address, pointer and write data. For reads it releases SDA for each data bit. The only image difference is the XOR operand in [B](B.asm), changed from `00` to `FF`. B sends 8N1, least significant bit first, at 60 clocks per bit.
+
+[The wire decoder](../eeprom/monitor.py) reconstructs ownership, START, repeated START, data, ACKs and STOP from external drives on UIO3/5 and the captured output enables. Only its local view of host UI0–2 is set to idle during the swap. The original schedule and UO0 replies go through the [host checker](../../../fixture.py).
+
+The matched trials require identical external inputs except UI0–2 and identical outputs except UO0 on **every clock**. The printed SHA-256 covers UO masked by FE, all UIO enables and all UIO data, in that order. A negative control delays the first target ACK by one tick in a copy of the swap capture. It still passes the wire decoder with identical bytes and ACK bits. The exact comparison must reject it at the changed tick.
+
+This is [volatile EEPROM emulation](../eeprom/README.md) with scripted peers and ideal pull-ups. Reset erases the page. The result covers the scheduled digital timings and one B replacement.
+</pre></article>
+<article class="srcpage" id="source-examplesextensionsrecoveryreadmemd"><h1>examples/extensions/recovery/README.md</h1><p>Use Back to return to the guide.</p><pre># When can a stopped lane recover?
+
+A single low sample on UI6 can stop a two-lane pipeline. Reading the error empties the result queue, but D stays stopped. The first six frames test whether the host can detach the route, clear the fault or discard queued work. A second cold boot tests the same controls under conditions that admit them.
+
+The tables below give the expected pin observations. A successful `check` requires them all. The experiment uses the unchanged 6AD8 wrapper, [host protocol](../../../docs/host.md) and [lane firmware](boot.asm). All ticks are zero-based at the 90 MHz digital test setting.
+
+## Run from the repository root
+
+Generate the inputs with Python 3.10 or newer. Choose a new directory.
+
+    python3 -IB examples/extensions/recovery/case.py make recovery-input
+
+For fresh RTL and gate captures, use [the extension runner](../README.md) with the IHP libraries and Icarus tools. The runner generates its own inputs and checks both captures.
+
+    python3 -IB examples/extensions/run.py recovery --model both \
+        --kit &quot;$PDK_ROOT/ihp-sg13cmos5l/libs.ref&quot; --bin &quot;$ICARUS_BIN&quot; --out fresh-recovery
+
+To check a single trace separately, supply its input directory and output file.
+
+    python3 -IB examples/extensions/recovery/case.py check fresh-recovery/input fresh-recovery/gate/out.hex
+
+With a saved capture bundle installed, `python3 -IB examples/extensions/run.py recovery` replays it using the standard library.
+
+## One routed fault
+
+C executes only `HALT`. Its successful zero flows into D, which executes `TEST UI6 HIGH 1` then `HALT` on success. UI6 is forced low on ticks 197285–197299, then returns high. The fault occurs before any backlog or independent work can affect route admission.
+
+| Close tick | DIN | DOUT | ACK | Host action |
+|---:|---:|---:|---:|---|
+| 197193 | `19405` | `0000` | 1 | Route C to D |
+| 197289 | `14201` | `4800` | 1 | Push zero to C, granted |
+| 197385 | `1A001` | `2604` | 1 | Pop D, valid error byte 02 |
+| 197481 | `1940F` | `4604` | 0 | Detach D refused |
+| 197577 | `19C13` | `4604` | 0 | Clear D refused |
+| 197673 | `19C15` | `4604` | 0 | Discard on D refused |
+
+DIN and DOUT are hexadecimal wire words. DOUT includes phase and parity. The three `4604` replies repeat the cached value `0604` with unchanged phase. Only the first POP delivers an error. D&#x27;s next POP has ACK high with no valid byte. Its diagnostic value remains `0803`, fault 2 on lane 3.
+
+The [queue](../../../src/queue.v) excludes stopped lanes from “drained”. The [wrapper](../../../src/project.v) requires a drained path to change routes and an unlinked lane to admit service 9 or 10. Pausing and resuming are acknowledged, while stepping the stopped lane and switching either linked page fail. E still drives UO5 low twice and returns `5A` while D remains stopped.
+
+**Stop ingress when a route stalls.** To expose the cost of continuing, the experiment deliberately submits disposable work. C grants 16 more writes, filling eight RX and eight TX slots. The 17th receives ACK with bit 11 clear at tick 200745. C&#x27;s POP port is reserved and D returns no more data. In a live system, account for accepted work and external effects before resetting. The reset here intentionally abandons all 16 synthetic jobs and clears the whole device.
+
+## Three controls
+
+1. **Reset and reload.** The host verifies the same complete boot image again. D reports `0003`. C&#x27;s empty POP is now admitted. With UI6 high, the reconnected path delivers zero and detaches successfully.
+2. **Unlinked D.** Pause D, queue two jobs and step the first on low UI6. After the error POP, clear fails because one input remains. Service 10 discards that input, leaving fault 2 visible. Service 9 then clears it. Resume, verify an empty result queue and run a fresh successful job.
+3. **Expected rejection.** D page 1 uses `TAKE` and a branch. A low sample returns ordinary byte `02` with queue value `0C04`. Compare the error value `0604` above. The next high sample returns `00` on the same route without any recovery command. This approach is appropriate when the caller can handle rejection as data.
+
+## When the host cannot drain results
+
+Ticks **401800–434727** form one 32,928-clock F replacement. The 8,226 bits take four clocks each, with six setup, four trailing and fourteen CS-high clocks. No queue POP fits inside the transfer. The checker requires the exact 512-byte echo, ACK, image and backup value `0035`, then `0015` after retirement. Sending `96` to F returns `96` before the update and `69` after [the new program](new-F.asm) runs.
+
+A and B run identical instruction words. UI3 and UI5 fall together 20 times, starting at tick 402100 and repeating every 1,601 ticks. Each job drives a nine-clock low pulse, on UO1 or UO4. Only B has a local sink.
+
+| Observation | A, host drains results | B, local sink |
+|---|---:|---:|
+| Pulses during replacement | 8 | 20 |
+| Diagnostic after replacement | `0380` | `00C1` |
+| Pending / overrun | yes / yes | no / no |
+| Pulses after replacement | 9 | 0 |
+
+A retains eight completed results, eight queued inputs and the oldest pending event. After stopping both sources, early release of A fails. Seventeen POPs must yield the first 17 capture times in order, modulo 256. The remaining three scheduled bytes are `69 AA EB`. An extra POP is empty. A&#x27;s overrun stays set until service release. B discards successful results locally, so the independent evidence for B is the complete pulse train, the diagnostic and the empty queue after release.
+
+## What the checker covers
+
+[case.py](case.py) regenerates the exact image, replacement bank, schedule and stimulus. [observe.py](observe.py) checks all 438,868 records in UO, UIO enable, UIO data order. It predicts serial replies including bit holds, ACK, phase, cache and both boot echoes. It derives event bytes from the input edges and boot epoch. All other pins must match on every clock, including disabled UIO data. Sixteen altered traces challenge the comparison, including parity-preserving status changes, reversed control ACKs, an invalid echo, a missing pulse and an early restart.
+
+This is a fixed synchronous digital workload. The 17 retained events depend on the job width, idle starting state, service policy and spacing here. No board timing or general lossless rate is inferred.
+</pre></article>
 <article class="srcpage" id="source-examplesextensionsmixedfastasm"><h1>examples/extensions/mixed/fast.asm</h1><p>Use Back to return to the guide.</p><pre># B replacement: double the bit rate and return CRC-8 instead.
 # Framing and the host&#x27;s one-byte result contract stay the same.
 .lane B

@@ -1,0 +1,18 @@
+{
+  "case": "recovery",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 438868,
+  "inputs": {
+    "F.bin": "d3227d03bc7ead5ceb42cc0280ed10e579336874b54b43a1228c1fadc620af9c",
+    "calls.json": "d5c7229b69c77542111fcacc16f18b1545560b08fcf5173e43eec7ca46619766",
+    "image.bin": "18c675cd0f7a370e6f3f1cb25b40c09f8abc5ddde505375d975fdce9eda36cc5",
+    "stim.txt": "2fbf1867c13b248f1392b8cedbfd17aaf42a0414c8f2af1f4d1784a5e09c522e"
+  },
+  "capture": {
+    "rtl": "d1de139902c467eb455c5245f7434e4c32c2adce11b9e94dd8272d395c692516",
+    "gate": "d1de139902c467eb455c5245f7434e4c32c2adce11b9e94dd8272d395c692516"
+  },
+  "decision": "edd00710748cb6937c87f9f7d9c2430a9275c4f0dba2a79bff33ac5c4c10edf4"
+}

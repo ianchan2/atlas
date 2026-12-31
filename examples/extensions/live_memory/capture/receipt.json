@@ -1,0 +1,19 @@
+{
+  "case": "live_memory",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 293882,
+  "inputs": {
+    "B.bin": "7701e4ff73128fa3020e1acc8576cf233c443620292ee75310ea1cc13b92c755",
+    "boot.asm": "dcdfbd4326b29c58a56b13cfd8b7d13dcc90f89ef02da1cea90cd3912328a4e5",
+    "calls.json": "b1634780531a584d870cc1da005f63dfc54f9f0175e829c56edd6601a535c7e4",
+    "image.bin": "283fa9395e3804fea44e733b6685756585ab8d73ebb6c6bbb008335d651829cf",
+    "stim.txt": "9f60f22eaceebd2327610591834c22eeca456693c065f04273234248be1a05ef"
+  },
+  "capture": {
+    "rtl": "371157a0c8741c5cc8f072d73b23be785afb829bbf2eabd9457ad9a5bf38b2ca",
+    "gate": "371157a0c8741c5cc8f072d73b23be785afb829bbf2eabd9457ad9a5bf38b2ca"
+  },
+  "decision": "33c9b011575609067bfb42b85408de7b7a8868c9948ecdc13d17623f4970e828"
+}
