@@ -48,6 +48,7 @@ pre.diff{background:#f2f5f5;padding:10px 0}
 .diff .add{color:#05604e;background:#def0e8}
 .figure{margin:23px 0 18px;display:block;width:100%;background:#f6f9f8;border:1px solid var(--line);overflow-x:auto}
 .figure img{display:block;width:100%;min-width:590px}
+.widths img{min-width:0}
 .table{overflow:auto;margin:1em 0;border-bottom:1px solid var(--line);background:white}
 table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45}
 td,th{padding:.62rem .72rem;vertical-align:top;text-align:left;border-top:1px solid var(--line);min-width:7ch}

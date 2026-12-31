@@ -32,6 +32,12 @@ def link(t):
     assert p.is_relative_to(root) and p.is_file(),str(p)
     if p==root/'Atlas.html' and sub:
         return '<a href="#'+esc(sub)+'">'+inline(label)+'</a>'
+    if t.startswith('!') and p.name == 'simultaneous.svg':
+        def data(blob):
+            return 'data:image/svg+xml;base64,' + base64.b64encode(blob).decode()
+        narrow=data(timing_figure(records,compact=True).encode())
+        return (f'<picture class="figure widths"><source media="(max-width:680px)" srcset="{narrow}">'
+                f'<img alt="{esc(label)}" src="{data(p.read_bytes())}"></picture>')
     if t.startswith('!'):
         return '<span class="figure"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
@@ -90,6 +96,8 @@ def render(text,i):
         else:add('<p>'+inline(a)+'</p>')
     return '\n'.join(result)
 nav=''.join('<b>'+title+'</b>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in rows) for title,rows in tree)
+recordings=capture()
+records=json.loads(recordings)
 arts=[]
 for page,i in ids.items():
     if i in ('signals','interactive'):
@@ -119,8 +127,7 @@ class Links(HTMLParser):
         if 'id' in d:self.ids.append(d['id'])
         if d.get('href','').startswith('#'):self.anchors.add(d['href'][1:])
 s=s.replace('LAB_SCRIPT',(here/'lab.js').read_text().replace('ACTUAL_CUTS',architecture()))
-recordings=capture()
-if timing_figure(json.loads(recordings))!=(root/'docs/simultaneous.svg').read_text():
+if timing_figure(records)!=(root/'docs/simultaneous.svg').read_text():
     raise ValueError('rebuild docs/simultaneous.svg with guide/figure.py')
 s=s.replace('SIGNAL_SCRIPT',(here/'signals.js').read_text().replace('PIN_RUNS',recordings))
 q=Links();q.feed(s);q.close()
