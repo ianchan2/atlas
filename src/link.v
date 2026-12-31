@@ -31,6 +31,7 @@ module proto_link #(
     output wire        cfg_write,
     output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
+    output wire [5:0]  xfer_q, run_q, step_q, stop_q,
     output wire [7:0]  data
 );
     localparam [15:0] PROFILE = 16'h6ad7;
@@ -143,6 +144,36 @@ module proto_link #(
     assign push = frame_ok && shift[14] && frozen[11];
     assign pop = frame_ok && shift[13] && frozen[10];
     assign data = shift[8:1];
+
+    // Only a live FRAME reaching PENDING can affect queued work. Record
+    // static intent on the final rising edge. The effective edge is still
+    // the clean close, never the last bit. Ownership, pause, route faults
+    // and active sources are checked then. Reset dominates queue launch.
+    reg [5:0] pending_lane;
+    reg transfer_op, pause_op, step_op, stop_op;
+    always @(posedge clk) begin
+        if (clear) begin
+            pending_lane <= 0;
+            transfer_op <= 0;
+            pause_op <= 0;
+            step_op <= 0;
+            stop_op <= 0;
+        end else if (!prev_cs && !cs_n && state == FRAME && rise && last_bit) begin
+            pending_lane <= din && !(^incoming) ? (6'b1 << lane) : 6'b0;
+            transfer_op <= |incoming[14:13] && incoming[12:10] == 0;
+            pause_op <= incoming[14:10] == 5'b00110 && incoming[8:1] < 2;
+            step_op <= incoming[14:10] == 5'b00110 && incoming[8:1] == 2;
+            stop_op <= incoming[14:10] == 5'b00111 && incoming[8:1] == 8;
+        end
+    end
+    wire queue_close = !prev_cs && cs_n && !prev_stb && !stb && state == PENDING && live;
+    wire [5:0] local_q = pending_lane & {6{queue_close}} & {4'hf, ~armed_a, ~armed_a};
+    assign xfer_q = local_q & {6{transfer_op}} &
+                    ({6{!shift[14]}} | host_tx) &
+                    ({6{!shift[13]}} | host_rx | (route_fault & {6{confirmed_fault}}));
+    assign run_q = local_q & {6{pause_op}};
+    assign step_q = local_q & {6{step_op}};
+    assign stop_q = local_q & {6{stop_op}};
 
     // Each successful replacement pins the former active half until
     // explicit retirement or rollback. Both leave execution paused.

@@ -36,6 +36,7 @@ module tt_um_ianchan2_proto (
     end
 
     wire live, reply, we, commit, push, pop;
+    wire [5:0] xfer_q, run_q, step_q, stop_q;
     wire [5:0] permit;
     wire cfg_write;
     wire [8:0] cfg_value;
@@ -136,6 +137,7 @@ module tt_um_ianchan2_proto (
         .c_switch(c_switch),
         .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
         .permit(permit & safe_config & ~owned), .cfg_write(cfg_write), .cfg_value(cfg_value),
+        .xfer_q(xfer_q), .run_q(run_q), .step_q(step_q), .stop_q(stop_q),
         .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
         .pop(pop), .data(data)
     );
@@ -365,14 +367,18 @@ module tt_um_ianchan2_proto (
             end
         end
 
+        // Other ACKs address a non-lane or require stopped/empty TX.
+        // A step still wins over the inhibit, exactly as in the original.
+        wire queue_step = step_q[i] && paused[i] && !owned[i] && launchable[i];
+        wire inhibit = xfer_q[i] || run_q[i] || queue_step || (stop_q[i] && active_source);
         proto_queue fifo (
             .purgeable(purgeable), .purge(purge), .recover(recover), .recoverable(recoverable),
             .permit(permit[i]), .drained(drained[i]), .paused(paused[i]),
-            .step(selected && run_write && data == 2), .room(room[i]),
+            .step(queue_step), .room(room[i]),
             .available(available[i]), .failed_head(failed_head[i]),
             .launchable(launchable[i]), .forward_data(forward_data[i]),
             .clk(clk), .clear(park || listen || receive_b), .count(count),
-            .commit(commit && selected), .push((push && selected) || stream_push[i] || event_admit[i]),
+            .commit(inhibit), .push((push && selected) || stream_push[i] || event_admit[i]),
             .pop((pop && selected) || stream_pop[i] || (sink_on[i] && available[i])),
             .data(routed_in[i] ? routed_data[i] : source_on[i] ? event_byte : data), .snapshot(status[i]),
             .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),

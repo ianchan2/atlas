@@ -1,6 +1,6 @@
-# 6AD7 R4 · Add a spare image and per-lane state
+# 6AD7 R4 · Latch queue intent before the close edge
 
-Use 512 words per lane as active and backup halves. Replace one image while peers run, retain eight private bytes and permit rollback. Initial timing control.
+Register the intended lane early. Validate eligibility at the synchronized close edge. This is the selected R4 source and R5 baseline.
 
 ## Recovered checkpoint
 
