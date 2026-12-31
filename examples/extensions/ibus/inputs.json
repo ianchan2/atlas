@@ -1,0 +1,246 @@
+{
+  "core_hz": 60000000,
+  "profile": "A, map 0, count 1, UIO0",
+  "notes": "Decimal octets. start from launch. bit_ticks=[numerator,denominator]. Edge n at start + floor(n * bit_ticks + 0.5). low_stop_byte null or zero-based. At end release high. Replay every case isolated and paired.",
+  "cases": [
+    {
+      "id": "discover",
+      "sample": 86,
+      "start": 200,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        129,
+        122,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "type",
+      "sample": 86,
+      "start": 388,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        145,
+        106,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "sample",
+      "sample": 86,
+      "start": 959,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "next",
+      "sample": 87,
+      "start": 161,
+      "bit_ticks": [
+        516,
+        1
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "warm",
+      "sample": 255,
+      "start": 1199,
+      "bit_ticks": [
+        526,
+        1
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "cool",
+      "sample": 0,
+      "start": 311,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "wrong-address",
+      "sample": 86,
+      "start": 742,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        162,
+        89,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "bad-sum-low",
+      "sample": 86,
+      "start": 959,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        161,
+        91,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "bad-sum-high",
+      "sample": 86,
+      "start": 388,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        145,
+        106,
+        254
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "unknown",
+      "sample": 86,
+      "start": 200,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        177,
+        74,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "wrong-size",
+      "sample": 86,
+      "start": 818,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        5,
+        129,
+        121,
+        255
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "stop-mid",
+      "sample": 86,
+      "start": 388,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        145,
+        106,
+        255
+      ],
+      "low_stop_byte": 1
+    },
+    {
+      "id": "stop-final",
+      "sample": 86,
+      "start": 959,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": 3
+    },
+    {
+      "id": "cut",
+      "sample": 86,
+      "start": 200,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        129,
+        122
+      ],
+      "low_stop_byte": null
+    },
+    {
+      "id": "repeat",
+      "sample": 109,
+      "start": 476,
+      "bit_ticks": [
+        3125,
+        6
+      ],
+      "rx": [
+        4,
+        161,
+        90,
+        255
+      ],
+      "low_stop_byte": null
+    }
+  ]
+}

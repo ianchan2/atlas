@@ -1,0 +1,18 @@
+{
+  "case": "ethernet10",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 473268,
+  "inputs": {
+    "boot.asm": "505823a598750420bb5eff87855950c486fd085ec8cc0f88b2e5595878199d40",
+    "calls.json": "bec91cf8e1cc36f789e3488fc7d21311e96a56fd57109cd6e67ec8d3ef821f46",
+    "image.bin": "e156d7b8123ce6de9c280b4216c601a883a58b5e75fb63dcd6af862e836dae41",
+    "stim.txt": "81d3e0c05b5c9ab4ad422ee30b930bdde079f41d18271b12ceb0f7ee6526cd5a"
+  },
+  "capture": {
+    "rtl": "bd1869ee034e4fe337d675df868b7aeb767d12148ef7ec66a2ad13d2d5759b3e",
+    "gate": "bd1869ee034e4fe337d675df868b7aeb767d12148ef7ec66a2ad13d2d5759b3e"
+  },
+  "decision": "422aa43c07e20c91ab83c36e586e6f55f5ed5e8f54adbc3f5dd5bb817ee0bdaa"
+}

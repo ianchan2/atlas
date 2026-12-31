@@ -1,0 +1,15 @@
+clock_kHz command wire_bytes ACK_bits measured_period_ticks target_changes_after_fall
+100 R a500 [0, 1] [600, 600] [4, 5]
+100 W a436 [0, 0] [600, 600] [4, 6]
+400 R a536 [0, 1] [150, 150] [4, 6]
+400 other a6 [1] [150, 150] []
+400 W a4a5 [0, 0] [150, 152] [4, 6]
+100 R a5a5 [0, 1] [600, 602] [4, 9]
+cut a413 [0, 0] stalled STOP, timeout checked on POP
+400 R a5a5 [0, 1] [150, 152] [4, 9]
+100 W a400 [0, 0] [600, 602] [4, 6]
+400 R a500 [0, 1] [150, 152] [4, 5]
+400 W a4ff [0, 0] [150, 152] [4, 6]
+100 R a5ff [0, 1] [600, 602] [4, 9]
+400 R a5ff [0, 1] [150, 152] [4, 9]
+PASS 294488 ticks 46 words, stale write rejected, seven ACK mutations rejected

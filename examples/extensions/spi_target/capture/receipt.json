@@ -1,0 +1,18 @@
+{
+  "case": "spi_target",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 231846,
+  "inputs": {
+    "boot.asm": "b7e7b6002aad78dc9e93a004d7253fa80846f75575b0cbe9943767fe302b7956",
+    "calls.json": "439ae9629f9ea311c928f6c74fb53004b4a6587b62951e556b2d44be9f1fd3ee",
+    "image.bin": "47321cfbfee922ea5e855fe2bf15170be717368dc5c9b62ade19ce52f6150900",
+    "stim.txt": "01e4db9675feeac6b71870782f52b1bcbbb2617df3fc01ac8819e07998074e65"
+  },
+  "capture": {
+    "rtl": "605f7848664a239aea9371708508de4bb6c493ffdcb152f3b48de646284bd8be",
+    "gate": "605f7848664a239aea9371708508de4bb6c493ffdcb152f3b48de646284bd8be"
+  },
+  "decision": "7e7c101c4fda35ad3553f04127732cbc8ee032d02fa70e8c1c2bace2ad86bdb0"
+}

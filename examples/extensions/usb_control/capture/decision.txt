@@ -1,0 +1,12 @@
+trial,setup,first_reply,handshake,data_start,descriptor,status_reply,handshake,result
+read,197254,205534,ACK,209076,1201000200000008,220941,ACK,complete
+token-bit,222456,,,,,,,CRC5
+request-bit,247882,,,,,,,CRC16
+other-length,273256,,,,,,,request
+other-IN,298668,306950,ACK,,,,,address
+bad-ACK,324028,332333,ACK,335900,1201000200000008,,,PID
+no-ACK,349426,357754,ACK,361254,1201000200000008,,,absent
+status-crc,374862,383213,ACK,386736,1201000200000008,,,CRC16
+short-eop,400336,408620,ACK,412166,1201000200000008,,,EOP
+read-again,425698,434005,ACK,437574,1201000200000008,449430,ACK,complete
+PASS USB EP0 GET_DESCRIPTOR, 2 complete, 8 negative, 450798 clocks, two altered responses rejected

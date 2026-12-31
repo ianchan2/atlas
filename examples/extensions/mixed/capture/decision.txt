@@ -1,0 +1,190 @@
+{
+  "clocks": 360000,
+  "mhz": 90,
+  "mask_order": "UO & FE, UIO_OE, UIO_OUT",
+  "windows": {
+    "control": {
+      "tick": 214342,
+      "lanes": "ABCDEF",
+      "before": "f2c800",
+      "after": "509808",
+      "spi": "7600/FF45",
+      "uart": "69/96 at 180 clocks/bit",
+      "scl": 214342,
+      "mdc": 214342,
+      "decoded": {
+        "i2c": "A4/39",
+        "quadrature": "A5",
+        "manchester": "43",
+        "mdio": "BEEF"
+      },
+      "resolved_360_each_side": {
+        "A UO1 MISO": {
+          "initial": 1,
+          "flips": [
+            0,
+            170,
+            350
+          ]
+        },
+        "B UIO4 TX": {
+          "initial": 1,
+          "flips": [
+            0,
+            360
+          ]
+        },
+        "C UIO6 SCL": {
+          "initial": 1,
+          "flips": [
+            -225,
+            0,
+            225
+          ]
+        },
+        "D UO7 DIR": {
+          "initial": 1,
+          "flips": [
+            0
+          ]
+        },
+        "E UO5 Manchester": {
+          "initial": 0,
+          "flips": [
+            -180,
+            0,
+            180,
+            360
+          ]
+        },
+        "F UIO3 MDC": {
+          "initial": 1,
+          "flips": [
+            -315,
+            -270,
+            -225,
+            -180,
+            -135,
+            -90,
+            -45,
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315,
+            360
+          ]
+        }
+      }
+    },
+    "bad_stop": {
+      "tick": 237686,
+      "lanes": "ACDEF",
+      "before": "f2c800",
+      "after": "508808",
+      "spi": "7600/FF45",
+      "uart": "bad stop, silent",
+      "scl": 237686,
+      "mdc": 237686
+    },
+    "one_bit": {
+      "tick": 261606,
+      "lanes": "BCDEF",
+      "before": "f2c800",
+      "after": "529808",
+      "spi": "5600/FFA5",
+      "uart": "69/96 at 180 clocks/bit",
+      "scl": 261606,
+      "mdc": 261606
+    },
+    "quiet": {
+      "tick": 285238,
+      "lanes": "ACDEF",
+      "before": "f2c800",
+      "after": "508808",
+      "spi": "7600/FF45",
+      "uart": null,
+      "scl": 285238,
+      "mdc": 285238
+    },
+    "swap": {
+      "tick": 319414,
+      "lanes": "ACDEF",
+      "before": "f2c800",
+      "after": "508808",
+      "spi": "7600/FF45",
+      "uart": null,
+      "scl": 319414,
+      "mdc": 319414
+    },
+    "fast": {
+      "tick": 353878,
+      "lanes": "ABCDEF",
+      "before": "f2c800",
+      "after": "509808",
+      "spi": "7600/FF45",
+      "uart": "69/18 at 90 clocks/bit",
+      "scl": 353878,
+      "mdc": 353878
+    }
+  },
+  "isolation": [
+    {
+      "pair": [
+        "control",
+        "bad_stop"
+      ],
+      "starts": [
+        197108,
+        220452
+      ],
+      "ticks": 22672,
+      "mask": "eeefef",
+      "bytes": 68016,
+      "sha256": "9ffa6c281a4dde616b0713cde89f99d5ed80c5c6be591ba70d021f0ba057b2b0"
+    },
+    {
+      "pair": [
+        "control",
+        "one_bit"
+      ],
+      "starts": [
+        197108,
+        244372
+      ],
+      "ticks": 22672,
+      "mask": "f0fefe",
+      "bytes": 68016,
+      "sha256": "ed466cebcb542c73ce310f69b53b1670af4c8f0a199de042a972d6c6c5a2726a"
+    },
+    {
+      "pair": [
+        "quiet",
+        "swap"
+      ],
+      "starts": [
+        268004,
+        302180
+      ],
+      "ticks": 33600,
+      "mask": "feffff",
+      "bytes": 100800,
+      "sha256": "d1c0bf40c2d9f26391753e268aaa9d24b2e7967f0713203c096c7d3cd2b82044"
+    }
+  ],
+  "responses": 40,
+  "fault_pop": 243305,
+  "swap_first_echo": 319318,
+  "swap_ack": 335769,
+  "rejected_glitch_ticks": {
+    "A": 214417,
+    "B": 237686,
+    "C": 213892,
+    "D": 237687,
+    "E": 353882,
+    "F": 319414
+  }
+}

@@ -1,0 +1,19 @@
+case,out_start,data_start,eop_to_J,diagnosis,data_stuffs,fault,ack_start,byte,phase
+plain,197360,199580,202100,ok,0,0,202280,5A,0
+stale,204127,206407,208927,toggle,0,2,,,
+alternate,210977,213197,215837,ok,2,0,216017,FF,1
+other-endpoint,217910,220190,222830,endpoint,,2,,,
+token-check,224847,227067,229707,crc5,,2,,,
+sync,231747,234027,236667,sync,,2,,,
+pid,238730,240950,243590,pid,,2,,,
+illegal-state,245597,247877,250517,se1,,2,,,
+stuff,252547,254767,257407,stuff,,2,,,
+data-check,259460,261740,264380,crc16,,4,,,
+flipped-data,266456,268676,271316,crc16,,4,,,
+short,273336,275616,277716,length,,2,,,
+eop,279759,281979,284559,eop,,2,,,
+stuff-last,286625,288905,291545,ok,2,0,291725,FC,0
+another,293555,295775,298295,ok,0,0,298475,A7,1
+cross-pid,300328,302608,305248,ok,2,0,305428,FF,0
+zero,307304,309524,312104,ok,1,0,312284,00,1
+PASS USB low-speed OUT, 6 ACK, 11 rejected, 313868 ticks, two damaged traces rejected

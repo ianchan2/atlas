@@ -1,0 +1,23 @@
+index,kind,peer,rx_start,rx_ticks,tx_start,gap_ticks,reply_fcs_wire,shifted_edges,center_id,phase5_id
+0,valid,2,198187,5184,204292,921,11f2e86d,0,2,2
+1,fcs-bit0,2,211370,5184,None,None,,0,0,0
+2,valid,37,224553,5184,230690,953,8ef55400,0,37,37
+3,fcs-bit31,37,237736,5184,None,None,,0,0,0
+4,fcs-bit11,37,250738,5184,None,None,,0,0,0
+5,fcs-bit19,37,263921,5184,None,None,,0,0,0
+6,changed-id,37,277104,5184,None,None,,0,0,0
+7,runt,37,290287,5112,None,None,,0,0,0
+8,extra,37,303289,5256,None,None,,0,0,0
+9,off-target,37,316472,5184,None,None,,0,0,0
+10,sender-mismatch,37,329655,5184,None,None,,0,0,0
+11,bad-sfd,37,342838,5184,None,None,,0,0,0
+12,valid,170,355840,5184,361993,969,9201fa81,0,170,170
+13,bad-preamble,170,369023,5184,None,None,,0,0,0
+14,bad-pad,170,382206,5184,None,None,,0,0,0
+15,reserved,255,395389,5184,None,None,,0,0,0
+16,valid,254,408391,5184,414592,1017,73fb4b1a,0,254,254
+17,dither-bad-fcs,89,421574,5184,None,None,,102,0,0
+18,early-3,89,434757,5184,440910,969,07c2a0e6,1,89,89
+19,early-4,89,447940,5184,None,None,,1,89,0
+20,dither,89,460942,5184,467095,969,07c2a0e6,100,89,89
+PASS 473268 ticks, 21 requests, 6 replies, reply mutation rejected

@@ -1,0 +1,19 @@
+{
+  "case": "ibus",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 2176920,
+  "inputs": {
+    "boot.asm": "6766afd21bab905b0a3e96ef9aa77aa33797b55a3d8387aa869142e5a2f66aaf",
+    "calls.json": "52cbbaf2bc04a050a40a4924671234bc3b35d19379c013ced7de8e8feb67e7d0",
+    "expected.json": "48fb51779391a87881084dfda62aac955e3a780d60586daf7962a5609290ef83",
+    "image.bin": "c0936fe774179f71b924bc7908605db55a524352aad3e3a6226f5274ddfae85a",
+    "stim.txt": "392a6eb699104eb941d86d94dfa55ba141ac4d5a9a76d8758d11ae303148fdb7"
+  },
+  "capture": {
+    "rtl": "f042eccd77146c7460002397176d6cace0d66aa658fe3c3d4d3a64a5ed5396ee",
+    "gate": "f042eccd77146c7460002397176d6cace0d66aa658fe3c3d4d3a64a5ed5396ee"
+  },
+  "decision": "dd1aa8d0ba691c49748ea330eff7ac7c1f9bed0b75821f557f186ebee95b5cd6"
+}

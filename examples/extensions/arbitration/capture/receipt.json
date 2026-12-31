@@ -1,0 +1,18 @@
+{
+  "case": "arbitration",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 262838,
+  "inputs": {
+    "boot.asm": "89069704c2afa4341e32bde3be57d670d18868b6a1aef76c67b4b6087178c1da",
+    "calls.json": "cd49efe13a2194cc7dadf1023d7cea492e69bdcffd60230ab45838e8d0723537",
+    "image.bin": "299156712eb1e26a2cc2f14c4542f3293466accc1404bd73ae3b7da1dd871756",
+    "stim.txt": "d56f5949a47d3c999f20e3fcdbc9766e3f01bb77548ecfb95fc9327ea434c00b"
+  },
+  "capture": {
+    "rtl": "bde4f5b7d5d99c4a99a7f40028f8419ebd8878afaad834d8c982f5515c860b61",
+    "gate": "bde4f5b7d5d99c4a99a7f40028f8419ebd8878afaad834d8c982f5515c860b61"
+  },
+  "decision": "5c3406da5a64609b3cc503b57ca133f0965580345e86e04cce99cd2c8bfea149"
+}

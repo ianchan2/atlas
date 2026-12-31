@@ -1,0 +1,62 @@
+# A one-byte I2C target register at 0x52. Queue one job before START.
+.lane F 1
+.pin SCL UIO3
+.pin SDA UIO5
+TEST SCL HIGH 1
+WAIT SDA LOW 16
+TEST SCL HIGH 1
+address:
+CAP SCL HIGH SDA EDGE 16
+LOOP 8 address
+X_RX
+XORI 0xa4
+JXZ write
+XORI 1
+JXZ read
+LDX 0
+RX_X
+HALT
+
+write:
+CALL ack
+PIN SDA HIGH 1
+receive:
+CAP SCL HIGH SDA EDGE 16
+LOOP 8 receive
+CALL ack
+PIN SDA HIGH 1
+CALL stop
+X_RX
+PSTORE 0
+
+read:
+# Hold the ACK until SEND determines the first data level.
+CALL ack
+PLOAD 0
+RX_X
+TX_X
+transmit:
+SEND SDA MSB 1
+WAIT SCL HIGH 16
+WAIT SCL LOW 16
+LOOP 8 transmit
+PIN SDA HIGH 1
+WAIT SCL HIGH 16
+TEST SDA HIGH 1
+WAIT SCL LOW 16
+CALL stop
+HALT
+
+ack:
+WAIT SCL LOW 16
+PIN SDA LOW 1
+WAIT SCL HIGH 16
+WAIT SCL LOW 16
+RET
+
+stop:
+WAIT SCL HIGH 16
+TEST SDA LOW 1
+WAIT SDA HIGH 16
+TEST SCL HIGH 1
+RET

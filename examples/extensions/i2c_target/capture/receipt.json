@@ -1,0 +1,18 @@
+{
+  "case": "i2c_target",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 294488,
+  "inputs": {
+    "boot.asm": "1d658fbdd2367e6526423804ef5a879dade9c44063b4c53ce8847cab96a07b0a",
+    "calls.json": "c54fbd09eb506d508b9fa2270855ccbc3b8c29492fd656443b35567ec0045a2d",
+    "image.bin": "5d56d6d08782cdd4e8b091ba666b9eb68c0fc62e0843c41ab0e991b72c4e8746",
+    "stim.txt": "6e8c2c74324854c394ae3bd45a02e7a519acebb7828fe4468d27f46ba265fdb5"
+  },
+  "capture": {
+    "rtl": "a1e47ba07c8fdd74eb2002dc032b104a05bb8d450b9b966d82bba6ee8bda0cf4",
+    "gate": "a1e47ba07c8fdd74eb2002dc032b104a05bb8d450b9b966d82bba6ee8bda0cf4"
+  },
+  "decision": "2dcdc2e58990b1c29100f335e71cc19e1c476a6b77ddf8ff3d220c5c2559cf5c"
+}
