@@ -3,27 +3,27 @@
 module proto_link (
     input  wire        clk, clear, stb, din, cs_n,
     output reg         dout, live,
-    output reg  [11:0] counts,
+    output reg  [15:0] counts,
     output wire [7:0]  addr,
     output wire        we,
     output wire [15:0] wdata,
     input  wire [15:0] rdata,
     output reg  [1:0]  lane,
     input  wire [11:0] snapshot,
-    input  wire [2:0]  permit,
+    input  wire [3:0]  permit,
     output wire        cfg_write,
     output wire [8:0]  cfg_value,
     output wire        commit, push, pop,
     output wire [7:0]  data
 );
-    localparam [15:0] PROFILE = 16'ha636, GO_WORD = 16'h5ad0;
+    localparam [15:0] PROFILE = 16'hff04, GO_WORD = 16'h5ad0;
     localparam [2:0] IDLE = 0, LOAD = 1, VERIFY = 2, GO = 3, FRAME = 4, PENDING = 5;
 
     reg [2:0] state;
     reg prev_cs, prev_stb;
     reg [15:0] shift;
     reg [3:0] bit_index;
-    reg [7:0] word_index;
+    reg [8:0] word_index;
     reg [5:0] age;
     reg mismatch;
     reg phase, sample_due;
@@ -34,11 +34,11 @@ module proto_link (
     wire last_bit = bit_index == 15;
     wire expired = !live && age == 63; // tick 64 wins even over a rise or close
 
-    // FE and FF are header slots. Increment wraps into bank A, then B and C.
-    wire header = word_index[7:6] == 2'b11;
-    wire [15:0] stored = !header ? rdata : (word_index[0] ? {counts,4'b0} : PROFILE);
+    // 1FE and 1FF precede all 256 store words 000..0FF.
+    wire header = word_index[8];
+    wire [15:0] stored = !header ? rdata : (word_index[0] ? counts : PROFILE);
     wire [3:0] position = 4'd15 - bit_index;
-    assign addr = header ? 8'b0 : word_index;
+    assign addr = header ? 8'b0 : word_index[7:0];
     assign wdata = {shift[14:0],din};
     assign we = !clear && state == LOAD && !cs_n && rise && !expired && !header && last_bit;
 
@@ -49,7 +49,7 @@ module proto_link (
         end
     endfunction
     wire counts_ok = valid_count(wdata[15:12]) && valid_count(wdata[11:8]) &&
-                     valid_count(wdata[7:4]) && wdata[3:0] == 0;
+                     valid_count(wdata[7:4]) && valid_count(wdata[3:0]);
     wire boot_ok = clean_close && !live && state == PENDING && !expired && !mismatch;
 
     // Capture at rise 3 + 1. On rise 4 the preceding PUSH and current POP
@@ -100,7 +100,7 @@ module proto_link (
                 end else begin
                     state <= live ? FRAME : LOAD;
                     bit_index <= 0;
-                    word_index <= 8'hfe;
+                    word_index <= 9'h1fe;
                     age <= 0;
                     mismatch <= 0;
                 end
@@ -136,10 +136,10 @@ module proto_link (
                                 if (state == LOAD && header) begin
                                     if (!word_index[0]) begin
                                         if (wdata != PROFILE) state <= IDLE;
-                                    end else if (counts_ok) counts <= wdata[15:4];
+                                    end else if (counts_ok) counts <= wdata;
                                     else state <= IDLE;
-                                end else if (word_index == 191) begin
-                                    word_index <= 8'hfe;
+                                end else if (word_index == 9'd255) begin
+                                    word_index <= 9'h1fe;
                                     state <= state == LOAD ? VERIFY : GO;
                                 end
                             end
@@ -150,8 +150,7 @@ module proto_link (
                         FRAME: begin
                             case (bit_index)
                                 0, 1: dout <= 0;
-                                2: if (shift[1:0] == 3) state <= IDLE;
-                                   else begin
+                                2: begin
                                        lane <= shift[1:0];
                                        sample_due <= 1;
                                        dout <= phase;

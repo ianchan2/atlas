@@ -1,0 +1,6 @@
+Atlas started from the Tiny Tapeout IHP Verilog template at
+3b87b05b738e62103995470f655c4d218d6407fb under Apache-2.0.
+The original template test carries Copyright 2024 Tiny Tapeout.
+The protocol engine and its tests replace the example design and tests.
+This historical selection omits the original automation, physical
+database, tool environments and third-party model libraries.

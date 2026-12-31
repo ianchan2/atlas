@@ -17,14 +17,16 @@ def parity(word, bit):
 
 
 def image(banks, count):
-    assert len(banks) == 3 and 1 <= count <= 8
-    words = [0xA636, count << 12 | 0x110]
+    if len(banks) == 3:
+        banks = (*banks, (0,))
+    assert len(banks) == 4 and 1 <= count <= 8
+    words = [0xFF04, count << 12 | 0x111]
     for bank in banks:
         assert 1 <= len(bank) <= 64
         words.extend(bank)
         words.extend([0xffff] * (64 - len(bank)))
     stream = "".join(f"{w:016b}" for w in words)
-    assert len(stream) == 3104
+    assert len(stream) == 4128
     return stream
 
 
@@ -39,7 +41,7 @@ class Pins:
     async def reset(self, *, disable=False):
         self.now = self.phase = self.saved = self.last_oe = 0
         self.events = defaultdict(list)
-        self.level = {"ui": 0, "uo": 0x52, "oe": 0, "peer": 0}
+        self.level = {"ui": 0, "uo": 0xD2, "oe": 0, "peer": 0}
         self.driven = None
         self.dut.ena.value = int(not disable)
         self.dut.rst_n.value = int(disable)
@@ -114,7 +116,7 @@ class Pins:
             raise AssertionError(f"readback mismatch at bit {i} of {len(expected)}")
         guard, ack = await self.shift(f"{0x5ad0:016b}")
         assert guard == "0" * 16 and ack == int(not corrupt), (guard, ack)
-        assert self.now - origin == 62280
+        assert self.now - origin == 82760
         self.now = self.phase = self.saved = 0
 
     async def frame(self, lane=0, *, push=None, pop=False, expect=READY, flip=0):
