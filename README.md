@@ -1,6 +1,6 @@
-# 6AD6 R1 · Expand each lane to 256 words and add byte routes
+# 6AD6 R2 · Guard the host POP and page controls
 
-Four entry pages, routed queue transfers, codec operations and triggered trace. First physical attempt encountered routing congestion.
+Correct stale POP handling, lane C orientation, page changes during execution and listener stop.
 
 ## Recovered checkpoint
 

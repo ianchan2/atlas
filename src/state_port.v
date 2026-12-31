@@ -18,7 +18,7 @@ module state_port(
     wire dispatch_end = word_a[15:2] == 14'h3148;
     wire room = !tail_valid || launch_b;
     wire accept = done_a && dispatch_end && room;
-    assign launch_b = !clear && full && allow_b && !busy_b;
+    assign launch_b = !clear && full && allow_b && !busy_b && !failed;
 
     assign slot_value = word_a[5] ? {3'b0,tail_valid,failed,rejected,busy_b,full} : slots[addr];
     always @(posedge clk) begin

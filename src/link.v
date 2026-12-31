@@ -14,7 +14,7 @@ module proto_link #(
     input  wire [11:0] snapshot,
     output reg         sample_due,
     input  wire [LANES-1:0] permit,
-    input  wire [5:0]  host_tx, host_rx, switch_ok,
+    input  wire [5:0]  host_tx, host_rx, route_fault, switch_ok,
     input  wire        route_ok, run_ok,
     input  wire [11:0] observed,
     output wire        page_write, route_write, run_write, trace_sel, trace_pc,
@@ -104,7 +104,8 @@ module proto_link #(
     wire local_ctl = ext && lane_valid && !(armed_a && lane < 2);
     wire [7:0] page_allow = {2'b0, switch_ok};
     wire [7:0] tx_allow = {2'b0, host_tx};
-    wire [7:0] rx_allow = {2'b0, host_rx};
+    wire confirmed_fault = frozen[10] && frozen[9];
+    wire [7:0] rx_allow = {2'b0, host_rx | (route_fault & {6{confirmed_fault}})};
     assign page_write = local_ctl && shift[11:10] == 0 && (shift[8:3] == 0) && page_allow[lane];
     assign route_write = local_ctl && shift[11:10] == 1 && (shift[8:4] == 0) && route_ok;
     assign run_write = local_ctl && shift[11:10] == 2 && run_ok;

@@ -82,19 +82,19 @@ module proto_queue (
         end else assume(!busy);
         if (!clear) begin
             assume(count >= 1 && count <= 8);
-            if (push) assume(commit && tx_used < 8);
-            if (pop) assume(commit && rx_used != 0);
+            if (push) assume(tx_used < 8);
+            if (pop) assume(rx_used != 0);
             if (stage) assume(busy && !done && !failed && {1'b0,staged}+1 < count);
             if (done) assume(busy && !failed && {1'b0,staged}+1 == count);
             if (failed) assume(busy);
         end
         if (history) begin
             if (step) assume(paused && commit);
-        if (permit) assert(!start && !stopped && !busy && !clear && tx_used == 0);
+            if (permit) assert(!start && !stopped && !busy && !clear && tx_used == 0);
             assert(tx_used <= 8 && rx_used <= 8);
             assert(tx_wr == tx_rd + tx_used[2:0]);
             assert(rx_wr == rx_rd + rx_used[2:0]);
-            assert(!start || (!commit && !busy && !stopped && tx_used >= count && space >= count));
+            assert(!start || ((!commit || step) && !busy && !stopped && tx_used >= count && space >= count));
             if ($past(clear)) assert(!stopped && staged == 0 && tx_used == 0 && rx_used == 0);
             if (busy) begin
                 assert(!stopped && {1'b0,staged} < count);
@@ -104,6 +104,9 @@ module proto_queue (
             if ($past(stage && !clear)) assert(rx_used == $past(rx_used) - $past(pop));
             cover(busy && staged == 2 && failed && !clear && push);
             cover(rx_used == 8 && tx_used != 0);
+            cover(step && start);
+            cover(push && !commit && pop);
+            assert(!paused || !start || step);
         end
     end
 `endif

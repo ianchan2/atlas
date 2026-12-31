@@ -74,7 +74,10 @@ module tt_um_ianchan2_proto (
     wire [5:0] active;
     wire page_write, route_write, run_write, trace_sel, trace_pc;
     wire [5:0] host_tx = ~routed_in;
-    wire [5:0] host_rx = ~routed_out | failed_head;
+    wire [5:0] host_rx = ~routed_out;
+    wire [5:0] linked = routed_in | routed_out;
+    wire path_idle = &(drained | ~linked);
+    wire [5:0] safe_page = drained & (~linked | {6{path_idle}});
     reg [5:0] paused;
     reg [1:0] page [0:5];
     reg [5:0] route [0:5];
@@ -88,7 +91,8 @@ module tt_um_ianchan2_proto (
     wire arm_a;
     reg armed_a;
     wire no_ab = !(|((paused | routed_in | routed_out) & 6'b11));
-    wire route_ok = (&drained) && (data[2:0] == 7 ||
+    wire route_idle = (&drained[5:2]) && (armed_a || (&drained[1:0]));
+    wire route_ok = route_idle && (data[2:0] == 7 ||
         (data[2:0] < 6 && data[2:0] != lane && !reserved[data[2:0]] &&
          (!armed_a || data[2:0] >= 2)));
     wire can_arm_a = no_ab && permit[1] && !status[1][10] && counts[19:16] == 1 &&
@@ -108,7 +112,7 @@ module tt_um_ianchan2_proto (
     proto_link #(.LANES(6)) link (
         .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
         .diag_op(diag_op), .observed(observed),
-        .host_tx(host_tx), .host_rx(host_rx), .switch_ok(drained),
+        .host_tx(host_tx), .host_rx(host_rx), .route_fault(failed_head), .switch_ok(safe_page),
         .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
         .route_write(route_write), .run_write(run_write),
         .trace_sel(trace_sel), .trace_pc(trace_pc),
@@ -144,7 +148,7 @@ module tt_um_ianchan2_proto (
     wire [3:0] drive [0:5];
     wire [3:0] enable [0:5];
     wire park = clear || !live;
-    assign c_idle = permit[2] && !status[2][10] && counts[15:12] == 1 &&
+    assign c_idle = safe_page[2] && counts[15:12] == 1 &&
                     enable[2] == 0 && dedicated[2][0];
     always @(posedge clk) begin
         if (park) begin
@@ -153,7 +157,7 @@ module tt_um_ianchan2_proto (
             c_flipped <= 0;
             c_fixed <= 0;
         end else begin
-            if (c_switch || (push && lane == 3'd2)) c_fixed <= 1;
+            if (c_switch || stream_push[2] || (push && lane == 3'd2)) c_fixed <= 1;
             if (c_switch) begin
                 c_selected <= 1;
                 c_uart <= data[0];
