@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -122,6 +123,28 @@ def absolute_state(state,work):
 def identity(state):
     return digest(json.dumps(state,sort_keys=True,allow_nan=False).encode())
 
+# Hash the same relative states with only the 14 elapsed seconds set to
+# JSON null in a comparison copy. Keep actual durations in every handoff.
+SECONDS={'dpl__legalize__runtime'} | {'global_route__fastroute__'+s+'_s' for s in (
+    'run','initial_rsmt','route_l','congestion_rsmt','new_route_l','spiral','route_z',
+    'monotonic','overflow_iterations','finalization','snapshot_batch_route',
+    'snapshot_batch_apply','snapshot_batch_sync')}
+FRESH={
+    'state46':'113bcaab4644141a20db39986ac174801829273aec49caa7954b5dedac3b92c5',
+    'state47':'93ca760535495ee5f2669e826b6e11695d60931c3d7827c57b203a207a6d67d3',
+    'state_resume':'d7647cd7bba61422ba17afb04dde8fe3922b672e8b9a424f875ad999938c3819',
+    'state60':'d24641e0bd1921258673daa917fd9c783179fd8be35163c1fa5f26c187552939',
+}
+
+def matches(state,fp,key):
+    if not fp.get('fresh'):return identity(state)==fp[key]
+    metrics=state['metrics'].copy()
+    for name in SECONDS:
+        v=metrics.get(name)
+        require(type(v) in (int,float) and 0<=v<math.inf,'invalid duration '+name)
+        metrics[name]=None
+    return identity(dict(state,metrics=metrics))==FRESH[key]
+
 def check_views(base,views):
     for k,h in views.items():
         require(view_id(checked(base,k))==h,'view mismatch '+k)
@@ -130,9 +153,9 @@ def source_inputs(source,fp,plan):
     verify(source,{'inputs.json':plan['input_id'],**plan['inputs']})
     initial=relative_state(checked(source,INIT))
     step_in=relative_state(checked(source,STEP47+'/state_in.json'))
-    require(initial==step_in and identity(initial)==fp['state46'],'incoming state mismatch')
+    require(initial==step_in and matches(initial,fp,'state46'),'incoming state mismatch')
     out=relative_state(checked(source,STEP47+'/state_out.json'))
-    require(identity(out)==fp['state47'],'step 47 state mismatch')
+    require(matches(out,fp,'state47'),'step 47 state mismatch')
     check_views(source,fp['before'])
     require(sha(source/out['odb'])==plan['eco']['original_odb'],'routed ODB')
     require(sha(source/initial['sdc'])==plan['eco']['original_sdc'],'SDC')
@@ -249,11 +272,11 @@ def finish(source,work,root,fp,plan,write):
     layout_and_nets(source,work,fp)
     state=dict(initial)
     for k,suffix in SUFFIX.items():state[k]='changed/'+TOP+suffix
-    require(identity(state)==fp['state_resume'],'unapproved state edit')
+    require(matches(state,fp,'state_resume'),'unapproved state edit')
     payload=encode(absolute_state(state,work))
     args=arguments(root)
     resume=encode(dict(repair_sites=19,retained_cells=34476,views=plan['eco']['changed'],
-                       initial=digest(payload),normalized_state=fp['state_resume'],args=digest(args)))
+                       initial=digest(payload),normalized_state=identity(state),args=digest(args)))
     if write:
         require(not any((work/k).exists() for k in [INIT,'args','resume.json']),'refusing existing resume files')
         require((work/INIT).parent.resolve()==(work/INIT).parent,'linked state destination')
@@ -267,7 +290,7 @@ def finish(source,work,root,fp,plan,write):
         require(read(checked(work,STEP47+'/state_in.json'))==absolute_state(state,work),
                 'resumed from a different state')
         final=relative_state(checked(work,LAST))
-        require(identity(final)==fp['state60'],'step 60 state drift')
+        require(matches(final,fp,'state60'),'step 60 state drift')
         require(read(work/LAST)==absolute_state(final,work),'step 60 foreign paths')
         check_views(work,fp['after'])
     print('Verified 34,476 prior placements and 19 insertions. Logical and powered netlists restore exactly.')
@@ -281,6 +304,7 @@ def main():
     p.add_argument('work',type=Path,help='separate edit directory, new for prepare')
     p.add_argument('pdk_root',type=Path,help='directory containing ihp-sg13cmos5l')
     p.add_argument('--packet',type=Path,default=PACKET)
+    p.add_argument('--fresh',action='store_true',help='compare design states independent of 14 runtime measurements')
     a=p.parse_args()
     source=safe(a.source.resolve(strict=True))
     work=safe(a.work.parent.resolve(strict=True)/a.work.name)
@@ -288,6 +312,7 @@ def main():
     root=safe(a.pdk_root.resolve(strict=True))
     packet=a.packet.resolve(strict=True)
     fp,plan=bind(packet)
+    fp['fresh']=a.fresh
     if a.action=='prepare':prepare(source,work,root,packet,fp,plan)
     else:finish(source,work,root,fp,plan,a.action=='resume')
 

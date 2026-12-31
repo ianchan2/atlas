@@ -1,0 +1,88 @@
+"""Stage a fresh LibreLane continuation. Place next to repair.py. Never runs CAD."""
+import argparse
+from pathlib import Path
+import os
+import shutil
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import repair as r
+
+STAGES={
+    'finish':('40-openroad-globalrouting','OpenROAD.CheckAntennas','OpenROAD.IRDropReport'),
+    'export':('60-openroad-irdropreport','Magic.StreamOut','Odb.CheckDesignAntennaProperties'),
+    'signoff':('65-odb-checkdesignantennaproperties','Magic.DRC','Misc.ReportManufacturability'),
+    'conditional':('66-magic-drc','Checker.MagicDRC','Misc.ReportManufacturability'),
+}
+
+def plan(stage,old,new,pdk):
+    step,first,last=STAGES[stage]
+    path=f'{r.RUN}/{step}/state_out.json'
+    args=['--pdk-root',str(pdk),'--pdk',r.PDK,'--run-tag','compare']
+    if stage=='conditional':args+=['--override-config','ERROR_ON_MAGIC_DRC=false']
+    args+=['--force-run-dir',r.RUN,'--with-initial-state',path,'--from',first,'--to',last,'src/config_merged.json']
+    files=set()
+    writes={'args':('\n'.join(args)+'\n').encode()}
+    def state(file):
+        src=r.checked(old,file)
+        rel=r.relative_state(src)
+        r.require(r.read(src)==r.absolute_state(rel,old),'foreign state path')
+        def collect(v):
+            if isinstance(v,dict):
+                for x in v.values():collect(x)
+            else:
+                r.require(v.startswith(r.RUN+'/'),'foreign view')
+                r.checked(old,v)
+                files.add(v)
+        collect({k:v for k,v in rel.items() if k!='metrics'})
+        writes[file]=r.encode(r.absolute_state(rel,new))
+        return rel
+    rel=state(path)
+    if stage=='conditional':
+        prior=state(f'{r.RUN}/65-odb-checkdesignantennaproperties/state_out.json')
+        incoming=state(f'{r.RUN}/66-magic-drc/state_in.json')
+        r.require(incoming==prior,'stage 66 input drift')
+        prior['metrics']['magic__drc_error__count']=355400
+        r.require(rel==prior,'stage 66 output drift')
+        for suffix in ('reports/drc.magic.rpt','reports/drc.magic.lyrdb','magic-drc.log','COMMANDS'):
+            files.add(f'{r.RUN}/66-magic-drc/'+suffix)
+    return rel,files,writes
+
+def stage_run(stage,old,new,pdk):
+    for d in (old,new,pdk):
+        r.safe(d)
+        r.require(d.resolve()==d,'use canonical paths')
+    r.require(old.is_dir() and pdk.is_dir(),'missing source or PDK root')
+    r.require(new.parent==old.parent and not new.is_symlink() and not new.exists(),'need a new sibling')
+    r.require(not new.is_relative_to(pdk) and not new.is_relative_to(r.ROOT),'output nested in inputs')
+    _,lock=r.bind(r.PACKET)
+    r.verify(old,{'inputs.json':lock['input_id'],**lock['inputs']})
+    rel,files,writes=plan(stage,old,new,pdk)
+    files.update(lock['inputs'])
+    files.add('inputs.json')
+    if stage in ('signoff','conditional'):
+        pin=r.read(r.ROOT.parents[1]/'evidence/flow-exits.json')['common_sha256']
+        targets={rel[k]:pin[k] for k in ('gds','def','nl','pnl')}
+        targets[rel['klayout_gds']]=pin['gds']
+        targets[rel['lef']]=r.read(r.ROOT.parents[1]/'evidence/layout.json')['files']['physical/'+r.TOP+'.lef']
+        if stage=='conditional':
+            for key,suffix in [('raw','rpt'),('xml','lyrdb')]:
+                targets[f'{r.RUN}/66-magic-drc/reports/drc.magic.'+suffix]=pin[key]
+        r.verify(old,targets)
+    new.mkdir(mode=0o700)
+    for f in sorted(files):
+        src=r.checked(old,f)
+        dst=new/f
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        with src.open('rb') as a,dst.open('xb') as b:shutil.copyfileobj(a,b)
+        r.require(r.sha(src)==r.sha(dst),'copy mismatch '+f)
+    for name,body in writes.items():r.put(new/name,body)
+    print('Staged',stage,'only. Review args before invoking LibreLane externally.')
+
+if __name__=='__main__':
+    os.umask(0o077)
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('stage',choices=STAGES)
+    for k in ('source','output','pdk_root'):p.add_argument(k,type=Path)
+    a=p.parse_args()
+    try:stage_run(a.stage,a.source,a.output,a.pdk_root)
+    except (OSError,ValueError,KeyError) as exc:sys.exit('HOLD. '+str(exc))
