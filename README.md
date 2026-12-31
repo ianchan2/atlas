@@ -1,6 +1,6 @@
-# FF04 · Connect the fourth lane and its UART output
+# FF04 · Move each loader read address next to its bank
 
-Extend the host count and bank selection to four lanes. D takes UO7. Keep the engine, queue and instruction checks unchanged.
+Register four local six-bit rows to shorten the path from the serial loader. The six-lane local rows later reuse this approach.
 
 ## Recovered checkpoint
 
