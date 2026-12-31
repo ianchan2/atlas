@@ -20,7 +20,9 @@ I led the development of Atlas from the initial architecture through physical im
 
 The first routed design missed setup by 151 ps on one path and failed hold on thirteen inputs. The two problems called for opposite changes. The late path needed less delay, while the inputs needed more. The [repair](physical.md#a-route-that-missed-timing) added 19 cells and left 34,476 existing placements unchanged. After routing and extraction, the worst setup and hold margins at 90 MHz were 240 ps and 34 ps respectively.
 
-I used Codex extensively to explore alternatives and write substantial parts of the RTL, firmware and toolchain. I also used it for physical design scripts, tests, formal checks, trace analysis and documentation. I kept implementation and checking separate wherever possible. The checkers themselves needed testing. For example, [flipping a leading zero](verification.md#after-the-hardware-freeze) in a saved host reply revealed that the USB checker ignored the first three bits.
+When comparing designs, I first worked out how to tell them apart at the pins. I used Codex to implement alternatives in RTL and firmware, then checked the simulation traces against what I expected to see. I also used it to develop the toolchain, write physical design scripts, tests and formal checks, and help analyze and document the results.
+
+I kept implementation and verification separate wherever possible. One way to check a passing test is to give it a result you know is wrong. The USB test still passed after [flipping a leading zero](verification.md#after-the-hardware-freeze) in a saved host reply. The checker read only the last 15 bits of the 18-bit frame. It now checks all three prefix bits as well.
 
 ## Protocol trials
 
