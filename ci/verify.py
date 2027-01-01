@@ -172,6 +172,7 @@ def main():
             run('timed/extend.py', 'both', '--saved')
             run('timed/test_extend.py')
             run('timed/turns.py')
+            run('timed/enum_bus.py')
             run('test/formal/run.py', '--check')
             run('test/mutation/run.py', '--check')
             run('test/headers.py')

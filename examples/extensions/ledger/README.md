@@ -1,6 +1,16 @@
 # Did a rejected message change anything?
 
-At tick **480,346**, A starts returning `DC 1A`. The requester discards this reply and resends the request at 33 clocks per bit instead of 31. At **485,026** A sends the same bytes. Flip one bit of the request CRC and A leaves its pin released. In [Interactive → Protocols](../../../Atlas.html#signals), choose **Ledger** and compare OE0 with the two neighbors at **489,598**.
+Lane A keeps a rolling receipt. Each new request advances it. If a reply is lost, a valid retry must return the same receipt. A damaged request must leave the receipt unchanged and the wire silent.
+
+In [Interactive → Protocols](../../../Atlas.html#signals), compare the three **Ledger** captures. At tick **480,346**, A starts returning `DC 1A`. The requester discards the reply and retries at 33 clocks per bit instead of 31. At **485,026** A sends the same bytes. Flip one bit of the request CRC and A leaves its pin released at **489,598**. How can we tell whether it also kept the receipt?
+
+From the project root, replay the saved trace with Python 3.10 or later.
+
+```sh
+python3 -IB examples/extensions/run.py ledger
+```
+
+Look for `ledger saved 1450500`. Rows `a`, `b` and `c` show the three requests above.
 
 ## What was blind
 
@@ -22,6 +32,14 @@ Run `python3 -IB examples/extensions/ledger/test_monitor.py` to inject wrong rep
 
 A missing first store could also escape. The identical retry would compute the right response again and restore the lost write. In a fifth cold session the requester changes the payload and CRC immediately after each of six new requests while keeping the sequence bit. For `a` followed directly by `d`, the correct replies are both `DC 1A`. Losing the first store would produce `DB 0F` on the second reply. Run `python3 -IB examples/extensions/ledger/probes.py examples/extensions/ledger/vectors.json` to see the six predictions.
 
-From the checkout root run `python3 -IB examples/extensions/run.py ledger` to recheck the saved evidence. For [fresh RTL and functional gates](../README.md), use the same command with `--model both --kit "$PDK_ROOT/ihp-sg13cmos5l/libs.ref" --out fresh-ledger`. Both traces cover 1,450,500 clocks, including all five boots. The 360 extra programmer predictions are software only.
+## Fresh simulations
+
+Set `KIT` and create a temporary directory as in the [simulation setup](../README.md#fresh-simulations). Run this command in the same shell.
+
+```sh
+python3 -IB examples/extensions/run.py ledger --model both --kit "$KIT" --out "$work/ledger"
+```
+
+The RTL and functional gate traces each cover 1,450,500 clocks, including all five boots. The 360 extra programmer predictions are software only.
 
 This is a stop-and-wait exercise with a one-bit sequence and a seven-bit digest. Neither uniquely identifies an old request. The reply precedes the final store. Power loss or deselection can interrupt it and erase state. Missing bytes can time out. The model assumes ideal pull-ups, complete requests and digital 90 MHz sampling. Rate changes are between requests.

@@ -44,7 +44,9 @@ These eight core tests account for 5,155,951 clock samples. The five [serial por
 
 ## After the hardware freeze
 
-The [20 additional experiments](protocols.md) use the same wrapper and routed netlist. The retry ledger, Ethernet clock recovery, USB endpoint zero, the FSI tag relay and the competing deadlines test account for 3,202,740 clocks per model. Each replay regenerates the host inputs, checks both capture hashes and decodes the pins.
+The [22 additional experiments](protocols.md) use the same wrapper and routed netlist. The retry ledger, Ethernet clock recovery, USB endpoint zero, the FSI tag relay and the competing deadlines test account for 3,202,740 clocks per model. Each replay regenerates the host inputs, checks both capture hashes and decodes the pins.
+
+Two more experiments cover 2,779,237 clocks. In [Curtain Call](../examples/extensions/curtain/README.md), a one-clock change in an interrupted reply exposed a gap in the first checker. During [USB enumeration](../examples/extensions/usb_enum/README.md), the original wrong-address polls could all pass with a six-bit comparison. The revised peer tries every one-bit change with a correct token CRC. It also swaps the active sink on a recorded low bit. The wire stays low but the driver check fails.
 
 For the [iBus and FSI trials](method.md#protocol-trials), the firmware and timing predictions were recorded before simulation. The iBus test withheld the polls. The FSI test supplied the requests in advance, so it also checks whether changing the incoming tag changes the outgoing data at the predicted time.
 
@@ -70,6 +72,8 @@ We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change
 
 Run `python3 -IB timed/extend.py both --saved` for the switch and recovery, and `python3 -IB timed/pairs.py` for the earlier mixed experiment. These checks inspect recorded transitions and regenerate expected samples. The model uses typical interconnect and cell delays. Inertial filtering can suppress narrow pulses. Use [static timing](physical.md) for setup and hold.
 
+The [first USB enumeration](../timed/README.md#usb-enumeration) adds 774,440 clocks of typical delay simulation. Run `python3 -IB timed/enum_bus.py` to check whether the data sink or the transmit enable changed first at each reply.
+
 Run `python3 -IB timed/turns.py` to check [bus turnaround](../timed/README.md#bus-turnaround). It must reproduce two overlapping low drives under the original CAN ownership rule. A separate shared-wire run rejects an illegal drive even when the bus level never changes. USB retries pass with brief intermediate line states. These checks add no clocks to the paired totals below.
 
 ## Count each capture once
@@ -78,16 +82,16 @@ Run `python3 -IB timed/turns.py` to check [bus turnaround](../timed/README.md#bu
 |---|---:|---|
 | 13 core and port tests | 6,243,803 | `ci/pins.py` |
 | Cold reload | 593,676 | `ci/pins.py` |
-| 20 additional programs | 11,201,434 | `ci/pins.py` |
+| 22 additional programs | 13,980,671 | `ci/pins.py` |
 | Original catalogue | 38,397,748 | `simulate.py catalogue` |
 | Supplement | 6,001,515 | `simulate.py packets` |
 | Set 3 | 7,301,036 | `simulate.py collection` |
 | Set 4 | 4,594,523 | `simulate.py set4` |
-| Total | **74,333,735** | One count per matched pair |
+| Total | **77,112,972** | One count per matched pair |
 
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
-The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 69,503,750 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 34 cases without running them.
+The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 72,282,987 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 36 cases without running them.
 
 ## A limit worth reproducing
 

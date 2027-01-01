@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 445" width="920" height="445" role="img" aria-labelledby="t d">
 <title id="t">Atlas program banks and trace store</title><desc id="d">Memory placement after detailed routing, with local occupancy of standard cell sites.</desc>
-<style>text{font-family:Helvetica,Arial,sans-serif;font-weight:500;fill:#163145}.tag{font-size:13px;letter-spacing:1px;font-weight:bold}.bank{font-size:24px;font-weight:bold;text-anchor:middle;fill:white}.label{font-size:13.5px;text-anchor:middle;fill:#e4f3fe}</style>
+<style>text{font-family:Helvetica,Arial,sans-serif;font-weight:500;fill:#163145}.tag{font-size:13px;letter-spacing:1px;font-weight:bold}.bank{font-size:24px;font-weight:bold;text-anchor:middle;fill:white}.label{font-size:13.5px;text-anchor:middle;fill:#e4f3fe}
+.compact{display:none}
+@media (max-width:589px){
+  .tag,.label,.detail{display:none}
+  .map{transform:scale(.96);transform-origin:center}
+  .compact{display:inline;font-size:34px}
+  .bank{font-size:52px;transform:translateY(20px)}
+}
+</style>
 <rect width="920" height="445" rx="4" fill="#f9fbfc"/>
+<g class="map">
 <text x="20" y="24" class="tag">ATLAS   /   PROGRAM AND TRACE MEMORIES</text><text x="900" y="24" class="tag" text-anchor="end">1,718 × 703 μm CORE</text>
 <rect x="20.00" y="344.61" width="51.76" height="51.44" fill="#bddde1" stroke="white" stroke-width="1"><title>31.4% of standard cell sites occupied</title></rect>
 <rect x="71.76" y="344.61" width="51.76" height="51.44" fill="#b1d7db" stroke="white" stroke-width="1"><title>35.5% of standard cell sites occupied</title></rect>
@@ -137,7 +146,7 @@
 <rect x="434.68" y="49.50" width="121.27" height="32.96" fill="#543f71" stroke="white" stroke-width="1"><title>64 × 16 shared trace memory</title></rect>
 <text class="label" x="495.31" y="70.98">Trace  64 × 16</text>
 <rect x="20.00" y="36.00" width="880.00" height="360.05" fill="none" stroke="#7d90a1" stroke-width="1"><title></title></rect>
-<text x="20" y="423" font-size="15">Local standard cell occupancy</text>
+<text class="detail" x="20" y="423" font-size="15">Local standard cell occupancy</text>
 <rect x="340.00" y="411.00" width="4.10" height="13.00" fill="#eff5f9" ><title></title></rect>
 <rect x="344.00" y="411.00" width="4.10" height="13.00" fill="#ecf4f8" ><title></title></rect>
 <rect x="348.00" y="411.00" width="4.10" height="13.00" fill="#e9f2f6" ><title></title></rect>
@@ -194,5 +203,17 @@
 <rect x="552.00" y="411.00" width="4.10" height="13.00" fill="#4fa7ac" ><title></title></rect>
 <rect x="556.00" y="411.00" width="4.10" height="13.00" fill="#4ca5aa" ><title></title></rect>
 <rect x="586.00" y="411.00" width="22.00" height="13.00" fill="#e49b5c" ><title></title></rect>
-<text x="330" text-anchor="end" y="423" font-size="14">low</text><text x="615" y="423" font-size="14">70% or more</text>
-<text x="900" text-anchor="end" y="423" font-size="14">Peak 78.6%</text></svg>
+<g class="detail"><text x="330" text-anchor="end" y="423" font-size="14">low</text><text x="615" y="423" font-size="14">70% or more</text>
+<text x="900" text-anchor="end" y="423" font-size="14">Peak 78.6%</text></g>
+<g class="compact">
+<text x="20" y="29">512 × 16 banks</text>
+<text x="495.31" y="29" text-anchor="middle">64 × 16</text>
+<text x="900" y="29" text-anchor="end">Core 1,718 × 703 μm</text>
+<text x="495.31" y="76.5" text-anchor="middle" font-size="31" style="fill:white">Trace</text>
+<text x="20" y="430">Occupancy</text>
+<text x="330" y="430" text-anchor="end">low</text>
+<text x="615" y="430">≥70%</text>
+<text x="900" y="430" text-anchor="end">Peak 78.6%</text>
+</g>
+</g>
+</svg>

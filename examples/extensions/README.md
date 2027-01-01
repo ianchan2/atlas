@@ -19,9 +19,9 @@ python3 -IB examples/extensions/ibus/case.py check "$work/ibus/input" "$work/ibu
 
 Use a fresh output directory outside the checkout for each run. The inventory check rejects extra files. The runner saves the stimuli, compiler logs, pin captures, decoded results and receipt. The last command above checks the new gate capture separately. Use `--model rtl` to run RTL alone and read the trace from `rtl/out.hex`.
 
-The receipt includes the SHA-256 digest of the netlist and a digest for each complete trace. The checker verifies both valid replies and cases where the device must remain silent. The simulations use zero-delay digital models. They cannot establish board frequency, external timing margins or PHY conformance.
+The [USB enumeration bench](usb_enum/pins.sv) adds digital jumpers between pins. Other cases use the original wrapper bench. The receipt includes the SHA-256 digest of the netlist and a digest for each complete trace. The checker verifies both valid replies and cases where the device must remain silent. The simulations use zero-delay digital models. They cannot establish board frequency, external timing margins or PHY conformance.
 
-The [experiment index](../../docs/protocols.md) lists all 20 programs. Check the entire set with `python3 -IB ci/verify.py --replay` in a clean checkout. The runner checks ordinary host reply prefixes on UO0 as well as clocks, capture digests and case decisions.
+The [experiment index](../../docs/protocols.md) lists all 22 programs. Check the entire set with `python3 -IB ci/verify.py --replay` in a clean checkout. The runner checks ordinary host reply prefixes on UO0 as well as clocks, capture digests and case decisions.
 
 ## Original eight programs
 

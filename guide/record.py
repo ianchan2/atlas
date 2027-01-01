@@ -17,7 +17,7 @@ def segments():
     eth = ['PAD4 RX_DV', 'UI5 RXD', 'UO3 TX_EN', 'UO2 TXD']
     for center, title, detail in [
         (214342, 'Six edges', 'The peers start at different times. All six lanes change a pin on the marked clock.'),
-        (237686, 'A bad stop bit', 'B refuses the damaged request. The UART line stays high. Five other transitions still land on the reference clock.'),
+        (237686, 'A bad stop bit', 'B detected a bad stop bit earlier. The expected UART reply is absent here. Five other transitions still land on the reference clock.'),
         (261606, 'Change one bit', 'The SPI command changes from 76 to 56 hex. The reply now starts with a one. The other five pins still change at the marker.'),
         (319414, 'Replace B', 'The five active lanes change pins on the same tick as bit 24 of the memory echo. B stays paused.'),
     ]:
@@ -67,6 +67,22 @@ def segments():
     ]:
         yield 'usb_retry', title, detail, focus - 2820, focus + 1572, focus, usb + ['UO0 host']
 
+    cue = ['UI3 select', 'UI4 clock', 'UO1 reply', 'UI5 grant', 'OE4 busy', 'UO4 UART']
+    yield 'curtain', 'Withdraw permission', (
+        'B starts 92 hex ten clocks after grant. Dropping permission 300 clocks into the byte does not interrupt it or its inverse.'
+    ), 201100, 206130, 201530, cue
+    yield 'curtain', 'Cut the reply', (
+        'Bit 18 is low. The console deselects after bit 20. The incomplete acceptance never reaches the sign.'
+    ), 202120, 202510, 202315, cue
+    for t, title, desc in [
+        (584052, 'Already configured', 'The status ACK never reached the device. Endpoint 1 starts sending DATA0 with byte 2A. The host acknowledges it later.'),
+        (629332, 'Lost report ACK', 'Replaying control status did not reset the interrupt toggle. DATA1 carries byte 35. The ACK goes missing.'),
+        (651972, 'Same report again', 'After missing and damaged acknowledgments the same DATA1 returns. This time the host sends ACK.'),
+        (742532, 'One address bit', 'A valid CRC does not help the wrong address. Bit 6 changed. UO6 stays high at the expected reply time.'),
+        (753852, 'Retry DATA0', 'After a short handshake ending and seven wrong addresses, retry byte 2A. UO6 enables low. OE5 sinks D− and OE7 requests SE0.'),
+    ]:
+        yield 'usb_enum', title, desc, t-1600, t+2760, t, [
+            'UI3 RX D−', 'UI4 RX D+', 'UO4 grant', 'UO6 enable', 'OE5 sink', 'OE7 SE0']
     ledger = ['UI3 trigger', 'UI4 request', 'OE0 A reply', 'PAD0 return', 'OE4 B byte', 'OE2 D pulse']
     for focus, title, detail in [
         (480346, 'Discarded reply', 'The requester ignores DC 1A. At the marker A begins its reply with a low start bit. B and D are already driving their own pads.'),
@@ -207,6 +223,25 @@ def capture():
                 else:
                     first, cells = i2c_cells(observed, 3)
                     assert first == focus-start and cells == [(0xad, 0), (0x36, 0), (0xad, 1)]
+            if name == 'curtain':
+                at = focus - start
+                if focus == 201530:
+                    assert observed['UI5'] == [0, at-310, at]
+                    assert observed['OE4'] == [0, at-306, at+4500]
+                else:
+                    assert observed['UO1'] == [1, at-11, at+21, at+53, at+82]
+                    assert observed['UI3'] == [0, at+80, at+167]
+            if name == 'usb_enum':
+                at = focus - start
+                if focus == 742532:
+                    assert observed['UO6'] == [1] and observed['OE5'] == observed['OE7'] == [0]
+                else:
+                    assert observed['UO6'] == [1, at, at+1720]
+                    assert observed['OE7'] == [0, at+1600, at+1680]
+                    if focus == 629332:
+                        first_report = observed['OE5']
+                    if focus == 651972:
+                        assert observed['OE5'] == first_report
             if name == 'ledger':
                 at = focus - start
                 assert observed['OE4'][:2] == [0, at-15]

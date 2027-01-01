@@ -1,0 +1,17 @@
+{
+  "case": "curtain",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "clocks": 259181,
+  "inputs": {
+    "calls.json": "95036357d915c48255b5cf9ad2be6faab2a801ba7ebb420517303dfdd386bb93",
+    "image.bin": "95c785c4d7a1884c83abf4fd2e31179f3bfc9f74ead88ad72e4cd677fc7aca71",
+    "stim.txt": "5dfb3391987749dfca03c9ae8583a0924d24372e9aa64cf1547b7d4da51bb4e7"
+  },
+  "capture": {
+    "rtl": "77d50c4880bc38a3d6a76fb4ad8ad62ce64c14d4a9509ed08460b5a29829e14b",
+    "gate": "77d50c4880bc38a3d6a76fb4ad8ad62ce64c14d4a9509ed08460b5a29829e14b"
+  },
+  "decision": "1246dbc8dadad1ed270635f1feb06625ab4a45d62f5500e9203e2be856016683"
+}

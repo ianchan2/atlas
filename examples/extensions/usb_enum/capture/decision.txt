@@ -1,0 +1,8 @@
+73 at 0 polls 51 silent 17 failed handshakes 8
+descriptor lengths 8 18 9 25 reports 2a 35 2a 35
+mutations rejected sink, extra drive, extra drive, extra drive, extra drive, drive gap, drive gap, drive gap, wrong packet, wrong packet, wrong packet, stuff, CRC16, cadence, DM during SE0, drive gap
+54 at 774440 polls 51 silent 17 failed handshakes 8
+descriptor lengths 8 18 9 25 reports 2a 35 2a 35
+mutations rejected sink, extra drive, extra drive, extra drive, extra drive, drive gap, drive gap, drive gap, wrong packet, wrong packet, wrong packet, stuff, CRC16, cadence, DM during SE0, drive gap
+81 at 1548880 13 keep-alives, recovery 122873, EP1 interval 600000, reports 2a 35
+Three boots, receipts and faults checked

@@ -1,0 +1,3 @@
+259181 ticks 17 cuts 92/f7>ac 37/85>ac d6/2c>e2 5b/06>e1 d6/2d>e1 d6/2c>ac 5b/86>e2 5b/86>ac 5b/86>ac 00/00>ac ff/f3>ac
+sign hex@tick(lead,trail) 92@201230(6,0) 37@207246(6,0) d6@212059(6,0) 5b@223067(6,0) 5b@227880(6,0) 00@242838(6,0) ff@247651(6,0)
+11 pin mutations rejected

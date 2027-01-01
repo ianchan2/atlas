@@ -1,0 +1,17 @@
+{
+  "case": "usb_enum",
+  "freeze": "2e2ed01b07036b7ecd09a5cddeb319ee74e146c7",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "harness": "9f4e7b49f0e9771a00a2f3c664e38f4febd668f585cff637cc740215d03ff20c",
+  "clocks": 2520056,
+  "inputs": {
+    "calls.json": "69f39d853fda8f6aa17204644d440b00764cd264c6c2cbc8c71ac9e5cb8f911a",
+    "image.bin": "25dbda3b9ec9f1071f8b0721de35c8d6e76bbf7a260a53631e6570dffd993fbb",
+    "stim.txt": "790220e922f7bb5328cf8a2f99efe2101348237c6c5d36046bdbabd385d421e3"
+  },
+  "capture": {
+    "rtl": "2e913809828ea29caa894f109debf641cb6a3494ddaf544bca85c46acf3b50a6",
+    "gate": "2e913809828ea29caa894f109debf641cb6a3494ddaf544bca85c46acf3b50a6"
+  },
+  "decision": "c9ef8699b6a2101e64eac81a6a838bf380d33eebe19bc4db1ff25324df5ecccc"
+}

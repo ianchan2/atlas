@@ -51,17 +51,23 @@ def signals():
                 yield name + str(bit)
 
 
-def project(vector, sample):
+def project(vector, sample, jumpers=False):
     ui, external = (vector >> 8) & 255, vector & 255
     uo, oe, drive = sample >> 16, (sample >> 8) & 255, sample & 255
+    if jumpers:
+        # Mirror usb_enum/pins.sv at the sample time, including the shared D− sinks.
+        ui = ui & 63 | (192 if uo & 2 else 0)
+        external = external & 0xf6 | (uo & 2) << 2 | (uo >> 4 & 1)
     pads = external & (~oe | drive)
+    if jumpers and pads & 0x24 != 0x24:
+        pads &= ~0x24
     yield (vector >> 17) & 1
     yield (vector >> 16) & 1
     for byte in (ui, external, uo, oe, drive, pads):
         yield from ((byte >> bit) & 1 for bit in range(8))
 
 
-def save(out, stim, pins, first, limit):
+def save(out, stim, pins, first, limit, jumpers=False):
     if first < 0 or first >= limit or limit * 7 > len(pins):
         raise ValueError("select a nonempty interval within the capture")
     names = list(signals())
@@ -92,7 +98,7 @@ def save(out, stim, pins, first, limit):
             if tick == first:
                 start = elapsed
             sample = int(pins[7*tick:7*tick+6], 16)
-            values = list(project(vector, sample))
+            values = list(project(vector, sample, jumpers))
             if values != last:
                 print("#" + str(elapsed - start), file=out)
                 for key, old, new in zip(symbols, last, values):
@@ -110,14 +116,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choices = ["peers"] + sorted(d.parent.name for d in EXT.glob("*/case.py"))
     parser.add_argument("case", choices=choices)
-    parser.add_argument("output", type=Path, help="new VCD file")
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("output", nargs="?", type=Path, help="new VCD file")
+    destination.add_argument("--temp", action="store_true", help="export to a fresh temporary directory")
     parser.add_argument("--start", type=int, default=0, help="first sample, inclusive")
     parser.add_argument("--stop", type=int, help="last sample, exclusive")
     a = parser.parse_args()
     stim, pins = load(a.case)
     end = len(pins) // 7 if a.stop is None else a.stop
     vcd = io.StringIO()
-    save(vcd, stim, pins, a.start, end)
+    save(vcd, stim, pins, a.start, end, a.case == "usb_enum")
+    if a.temp:
+        parent = Path(tempfile.gettempdir()).resolve()
+        if parent.is_relative_to(ROOT):
+            parser.error("choose a temporary directory outside the checkout")
+        folder = Path(tempfile.mkdtemp(prefix="atlas-", dir=parent))
+        a.output = folder / f"{a.case}-{a.start}.vcd"
     with a.output.open("x", encoding="ascii") as file:
         file.write(vcd.getvalue())
     print(f"{a.case} samples [{a.start}, {end}) in {a.output}")

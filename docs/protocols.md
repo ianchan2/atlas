@@ -9,6 +9,8 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
 | [Change protocols](../examples/extensions/switch/README.md) | Damage a replacement, try the original UART, install a Joybus ID responder and roll back to UART without rebooting. | Same pad, fixed map and scripted peers. ID only. |
+| [USB enumeration](../examples/extensions/usb_enum/README.md) | Assign either of two addresses, read the descriptors, configure and recover an interrupt report after losing its ACK. Reject a change to any one address bit. | Scheduled low-speed digital peer, fixed request subset and reports. |
+| [Curtain Call](../examples/extensions/curtain/README.md) | Withhold permission from a sign. Cut a reply mid-byte, fill the queue and damage a cue. Only complete accepted cues reach the sign. | Original two-link exercise with a two-entry queue and one cue in flight. |
 | [Blind retry ledger](../examples/extensions/ledger/README.md) | Discard the first reply. Retry more slowly, then corrupt the checksum. Two neighboring services keep their own timing. | Custom digital exercise with 1–4 payload bytes. |
 | [Ethernet clock recovery](../examples/extensions/ether_sync/README.md) | Reverse drift halfway through a request. Recover the frame and return the right address. Flip one FCS bit to suppress the reply. | Sliced Manchester with carrier, serial data out, restricted ARP. |
 | [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Omit the first status ACK and damage the second. Only the third attempt gets a valid ACK and changes the address. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
@@ -64,6 +66,7 @@ These are elapsed times for the automated programming sessions described in [Dev
 | [iBus sensor](challenge.md) | Withheld | 111 words | 133 s active |
 | [FSI relay](../examples/extensions/fsi/README.md) | Supplied in order | 47 words | 89 s |
 | [Retry ledger](../examples/extensions/ledger/README.md) | Supplied in order | 103 words | 109 s |
+| [Curtain Call](../examples/extensions/curtain/README.md) | Withheld | A 37 words, B 17 words | Not measured |
 
 The [iBus log](../examples/extensions/ibus/effort.md) records 287 seconds including a 154-second pause. The [trial chronology](../examples/extensions/ibus/README.md) uses local timestamps. The [FSI log](../examples/extensions/fsi/answer/effort.md) records the assembly and prediction steps. These times measure the automated sessions only.
 

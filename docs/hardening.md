@@ -38,11 +38,13 @@ The release keeps the original export. [Magic, abstract LVS and the stock preche
 
 The [layout workflow](../.github/workflows/gds.yml) packages the checked-in GDS, LEF and gate netlist through Tiny Tapeout’s pinned `custom_gds` action. It runs the stock precheck, compares the three downloaded hashes, checks the recorded commit and requires all ten cases. This tests the export. It skips synthesis and routing.
 
-The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench. The custom export is a technical choice. A precheck result alone does not establish competition eligibility.
+The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench.
 
 The [saved replay workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. The layout and saved replay workflows take an explicit revision. Neither submits a design.
 
 ## Hosted rebuild result
+
+For later revisions, open the [rebuild runs on main](https://github.com/ianchan2/jane-street-asic/actions/workflows/atlas-rebuild.yml?query=branch%3Amain). Check the commit and all three job results for the revision you are reviewing. The measurements below belong to `f019a125`.
 
 All three jobs in [run 53062527473](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473) passed for [commit f019a125](https://github.com/ianchan2/jane-street-asic/commit/f019a1251a24068ae9058c37324567c0ce9a3913). The [receipt](../evidence/hosted.json) records that revision’s measurements and SHA-256 digests.
 
@@ -50,7 +52,7 @@ The [ARM64 route](https://github.com/ianchan2/jane-street-asic/actions/runs/5306
 
 All [six 90 MHz reports](physical.md#at-90-mhz) matched their recorded hashes. Minimum setup and hold slack were +0.240179 ns and +0.033536 ns. Both rails connected after stripe extension. With assumed sources, worst nominal drops were 575 µV on VPWR and 396 µV on VGND.
 
-**Magic DRC still failed.** The stock run exited 2. Two independent checks placed all 355,400 raw markers strictly inside seven SRAMs, the exception described in the [competition FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/#faq). The conditional continuation exited 0 and retained the failure. Netgen matched DEF/LEF extraction against powered Verilog using SRAM stubs. This comparison does not cover the transistors inside the memories.
+**Magic DRC still failed.** The stock run exited 2. Two independent checks placed all 355,400 raw markers strictly inside seven SRAMs, the exception described in the [SRAM guidance](https://blog.janestreet.com/protocol-emulator-asic-competition/#faq). The conditional continuation exited 0 and retained the failure. Netgen matched DEF/LEF extraction against powered Verilog using SRAM stubs. This comparison does not cover the transistors inside the memories.
 
 The [Tiny Tapeout precheck](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012819) passed all ten tests on the new package. The [zero-delay gate replay](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012796) matched 622,838 pin samples and both decoded results. The [routed turnaround tests](../timed/README.md#bus-turnaround) are separate local experiments.
 

@@ -15,7 +15,7 @@
 <div class="tools"><span id="ruler"></span><span id="timescale"></span></div>
 <p id="probe-value"></p>
 <p class="explained">Each tick is one core clock. UI and EXT are peer inputs. UO is a dedicated output. OE is a bidirectional driver enable, and PAD is the resolved level with ideal pull-ups. The upper level means one.</p>
-<p class="explained">The captures come from the digital wrapper. RTL and functional gate pin records agree. For an independent view, open a terminal in the repository and export the selected interval.</p>
+<p class="explained">The captures come from the digital wrapper. RTL and functional gate pin records agree. For an independent view, run this command from the repository. It saves the selected interval in a new temporary folder and prints the VCD path.</p>
 <pre id="export"></pre>
 </section>
 <style>

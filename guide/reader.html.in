@@ -13,11 +13,11 @@ body{margin:0;font:16px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe U
 a{color:#075f88;text-decoration-thickness:1px;text-underline-offset:.18em}a:hover{color:var(--sea)}
 :focus-visible{outline:3px solid #cd6c39;outline-offset:3px}
 .shell{display:grid;grid-template-columns:224px minmax(0,1fr);max-width:1220px;margin:auto}
-nav{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);padding:32px 20px 26px 16px}
+nav{position:sticky;top:0;height:calc(100vh - 64px);overflow:auto;border-right:1px solid var(--line);padding:32px 20px 26px 16px}
 nav a{display:block;padding:6px 12px;margin:0 0 2px;text-decoration:none;font-size:14px;color:#2c485e;border-left:3px solid transparent}
 nav a[aria-current]{background:#e0efe9;color:#00574c;border-color:#007666;font-weight:600}
 nav b,.small,button{font:600 .73rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.095em}
-nav b{display:block;color:#466276;margin:25px 0 6px 15px}
+nav b{display:block;color:#466276;margin:17px 0 4px 15px}
 nav .logo{font:normal 2rem/1 Georgia,serif;letter-spacing:-.03em;margin-bottom:10px}
 main{padding:32px clamp(25px,4vw,66px) 64px;min-width:0}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -71,6 +71,7 @@ input[type=search]{width:100%;font:inherit;border:1px solid #839da9;border-radiu
  main,body:has(#trace.current) main{padding:12px 4vw 48px}
  nav{display:none;position:static;width:100%;height:auto;background:#f1f5f3;padding:15px;columns:2}
  nav.open{display:block}
+ nav>div{break-inside:avoid}
  nav b{margin:10px 0 5px 14px}
  nav a{font-size:14px;break-inside:avoid}
  nav .logo{display:none}
@@ -116,13 +117,13 @@ body:not(.in-lab) main{padding-top:12px}
 <body>
 <div class="mast"><div class="inner">
 <a class="brand" href="#intro">Atlas<span>6AD8</span></a>
-<div class="tabs"><a id="doc-link" href="#intro">Guide</a><a id="lab-link" href="#interactive">Interactive</a></div>
+<div class="tabs"><a id="doc-link" href="#intro">Guide</a><a id="lab-link" href="#signals">Interactive</a></div>
 <span class="tag">Six programmable I/O lanes</span>
 </div></div>
 <div class="shell">
 <nav id="toc" aria-label="Sections">NAV_HTML</nav>
 <main>
-<div class="subtabs" id="views" aria-label="Interactive views"><a href="#interactive">Architecture</a><a href="#signals">Protocols</a><a href="#trace">Timing</a><a href="#placement">Layout</a><a href="#catalogue">Examples</a></div>
+<div class="subtabs" id="views" aria-label="Interactive views"><a href="#signals">Protocols</a><a href="#interactive">Architecture</a><a href="#placement">Layout</a><a href="#trace">Timing</a><a href="#catalogue">Examples</a></div>
 <header><button id="menu" aria-controls="toc" aria-expanded="false">Sections</button><span class="small">FIELD GUIDE</span><span class="small">STAGE_LABEL</span></header>
 <noscript>The local reader needs JavaScript to turn pages. The Markdown files contain the same text.</noscript>
 ARTICLE_HTML
@@ -148,6 +149,12 @@ function show(){
   a.href=nav[n]?nav[n].hash:'#intro'
  }
  menu(false);
+ const toc=$('toc'), active=nav[i];
+ if(active && toc.clientHeight){
+  const top=active.offsetTop, bottom=top+active.offsetHeight;
+  if(top<toc.scrollTop || bottom>toc.scrollTop+toc.clientHeight)
+   toc.scrollTop=top-toc.clientHeight/2;
+ }
  if(pane===target) scrollTo(0,0);else target.scrollIntoView({block:'start'});
  document.title='Atlas · '+(nav[i]?.textContent||pane.querySelector('h1')?.textContent||$('views').querySelector('[aria-current]')?.textContent||'Guide');
  if(lab) requestAnimationFrame(()=>{for(const f of pane.querySelectorAll('iframe'))f.contentWindow.dispatchEvent(new Event('resize'))})

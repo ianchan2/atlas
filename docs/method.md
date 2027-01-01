@@ -28,7 +28,7 @@ I kept implementation and verification separate wherever possible. The checkers 
 
 For each trial, one AI session chose the task and another wrote the firmware and predicted its timing. The second session had the specification, programming guide and tools. It had no access to the RTL, checker or simulation results. The program and predictions were fixed before the first simulation.
 
-The [iBus sensor](challenge.md) had to handle polls withheld during programming. The [FSI relay](../examples/extensions/fsi/README.md) had a different constraint. The requests were known in advance, but changing the four-bit tag had to change the reply without moving its first clock edge. See the [trial records](protocols.md#programming-trial-records) for the inputs and session times.
+The [iBus polls](challenge.md) and [Curtain Call cues](../examples/extensions/curtain/README.md) were withheld during programming. For the [FSI relay](../examples/extensions/fsi/README.md) and the [retry ledger](../examples/extensions/ledger/README.md), the programmer saw the original requests in advance. Changing the FSI tag had to change the reply without moving its first clock edge. In a later test, the ledger had to return the same receipt for a retry with a different payload and the same sequence bit. See the [trial records](protocols.md#programming-trial-records) for the inputs and session times.
 
 ## Reproduction
 

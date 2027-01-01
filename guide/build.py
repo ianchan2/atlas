@@ -8,10 +8,17 @@ from data import architecture
 from record import capture
 from figure import render as timing_figure
 here=Path(__file__).resolve().parent
-tree=[('Start here',[('intro','The experiment'),('experiment','Six at once'),('challenge','A new protocol'),('guide','How it works')]),
-    ('Firmware',[('first-program','First program'),('peripherals','Serial ports'),('protocols','More protocols'),('usb','A USB token'),('catalogue','Examples')]),
-    ('Reference',[('lanes','Programming'),('isa','Instruction set'),('host','Driving the chip')]),
-    ('Evidence',[('verification','Verification'),('inspection','View the traces'),('physical','Physical design'),('hardening','Layout inputs'),('history','Design history'),('method','Development'),('credits','Credits')])]
+tree=[
+    ('Overview', [('intro','Atlas')]),
+    ('Capabilities', [('experiment','Six at once'),('challenge','A new protocol')]),
+    ('Architecture', [('guide','How a lane works')]),
+    ('Design process', [('history','Design history'),('method','Design decisions'),('physical','Physical design')]),
+    ('Verification', [('verification','Checking the pins'),('inspection','View the traces')]),
+    ('Programming', [('first-program','First program'),('peripherals','Serial ports'),('usb','A USB token'),
+                     ('protocols','Protocol experiments'),('catalogue','Examples')]),
+    ('Reference', [('lanes','Pin map and assembly'),('isa','Instruction set'),('host','Host interface'),
+                   ('hardening','Layout inputs'),('credits','Credits')]),
+]
 def file(i):
     if i == 'first-program': return root/'docs/pulse.md'
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')
@@ -50,7 +57,7 @@ def link(t):
         return (f'<picture class="figure widths"><source media="(max-width:680px)" srcset="{narrow}">'
                 f'<img alt="{esc(label)}" src="{data(p.read_bytes())}"></picture>')
     if t.startswith('!'):
-        figure_class='figure widths' if p.name=='live.svg' else 'figure'
+        figure_class='figure widths' if p.name in ('live.svg','die.svg') else 'figure'
         return '<span class="'+figure_class+'"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
     elif p.stat().st_size>=550000:
@@ -117,7 +124,7 @@ def render(text,i):
                 a+=' '+rows.pop(0)
             add('<p>'+inline(a)+'</p>')
     return '\n'.join(result)
-nav=''.join('<b>'+title+'</b>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in rows) for title,rows in tree)
+nav=''.join('<div><b>'+title+'</b>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in rows)+'</div>' for title,rows in tree)
 recordings=capture()
 records=json.loads(recordings)
 arts=[]

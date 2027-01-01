@@ -61,6 +61,14 @@ The runner stores output event rows with tick increments and the shared wire as 
 
 For a fresh run add `--fresh CASE --kit "$KIT" --bin "$BIN" --out NEW` with a separate directory each time. Use `usb_ep0` or `shared` for a passing run. The `exclusive` and `diagnostic` commands must exit 1 with `dual drive at 3407733333` and `deferred ownership failures 2` respectively. Look for `VERIFIED EXPECTED FAILURE` on the last line. The checker requires the exact log, timestamps and trace digests. A different fatal or an unexpected success exits 2.
 
+## USB enumeration
+
+The [first boot](../examples/extensions/usb_enum/README.md) uses feedback wires between lanes. On each reply C enables the transmitter while D or F pulls D− low. Which arrives first?
+
+We ran the full 774,440 clocks for address 73 with typical delays, including reset, boot and all 51 transactions. At all 34 packet starts the D− sink led enable by 112–211 ps. The [record](capture/enum.json) accounts for 14,486 output bit changes from tick 11 onward. Every falling sample matched. The late samples also matched the predicted reset clear 2,433 ps after the fall at tick 774,427.
+
+The external jumpers are ideal. This small lead at the wrapper does not establish a margin at a physical driver. The two other boots have functional gate results only.
+
 ## Replay
 
 From the project root, use Python 3.10 or later. These checks use only the standard library.
@@ -72,11 +80,16 @@ python3 -IB timed/extend.py both --saved
 python3 -IB timed/test_extend.py
 python3 -IB timed/test_edges.py
 python3 -IB timed/terminal.py
+python3 -IB timed/enum_bus.py
+python3 -IB timed/turns.py
 ```
+
+The last command prints `CAN exclusive FAIL reproduced` between the USB and shared CAN passes. Seeing the [two drivers overlap](#bus-turnaround) is part of the test.
 
 For a fresh run point `KIT` to the matching IHP `libs.ref` directory and `BIN` to Icarus Verilog and vvp. Use a new output directory. The tested Icarus build reports 14.0 (devel) s20260301-1737-g2ddf78877-dirty. With two jobs the programs run in separate processes from a single compilation. For less memory use `--jobs 1`.
 
 ```sh
+python3 -IB timed/enum_bus.py --kit "$KIT" --bin "$BIN" --out /tmp/atlas-enum
 python3 -IB timed/run.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-delay --jobs 2
 python3 -IB timed/check.py --run /tmp/atlas-delay
 python3 -IB timed/extend.py both --kit "$KIT" --bin "$BIN" --out /tmp/atlas-next --jobs 2

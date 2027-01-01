@@ -43,7 +43,7 @@ Each pair below is the least setup and hold slack in nanoseconds. The first budg
 
 The temperatures in the table describe the standard cells. In the fast corner, both SRAM timing libraries use −55 °C. The [library selection](../hardening/portability/flow-eco1/src/config_merged.json) records the mixed corner.
 
-The [timing record](../evidence/layout.json) ties 34,585 extracted nets and 102,091 connections to this layout. The six checks have zero slew, fanout and capacitance violations. They cover the block. An external clock, chip multiplexer, pads, board and peripheral all have their own requirements. The [competition FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/) discusses a 60 MHz board clock. Programs for another clock need a suitable source or timing changes.
+The [timing record](../evidence/layout.json) ties 34,585 extracted nets and 102,091 connections to this layout. The six checks have zero slew, fanout and capacitance violations. They cover the block. An external clock, chip multiplexer, pads, board and peripheral all have their own requirements. The [board guidance](https://blog.janestreet.com/protocol-emulator-asic-competition/) discusses a 60 MHz clock. Programs for another clock need a suitable source or timing changes.
 
 ## Checking the memories
 
@@ -53,7 +53,7 @@ The Metal4 supply extensions follow [Ken Pettit's SRAM walkthrough](https://kdp1
 
 Magic reported **355,400 markers**. Two independent checks placed every raw marker inside one of the seven SRAMs, at least 40 nm from its edge. The [XML report omitted 138 contact markers](../evidence/markers.json), so the containment check uses the raw report. Run `python3 -IB evidence/check_markers.py` to reconstruct it, verify its digest and repeat the check against the recorded placements.
 
-Magic DRC was the only deferred error when [LibreLane exited 2](../evidence/flow-exits.json) after stages 66–76. Under the [competition’s SRAM exception](https://blog.janestreet.com/protocol-emulator-asic-competition/), we reused stage 66 and repeated stages 67–76 with only `ERROR_ON_MAGIC_DRC=false` changed. LibreLane exited 0 and still reported **DRC failed**.
+Magic DRC was the only deferred error when [LibreLane exited 2](../evidence/flow-exits.json) after stages 66–76. Following the [SRAM guidance](https://blog.janestreet.com/protocol-emulator-asic-competition/#faq), we reused stage 66 and repeated stages 67–76 with only `ERROR_ON_MAGIC_DRC=false` changed. LibreLane exited 0 and still reported **DRC failed**.
 
 ### Connectivity and precheck
 

@@ -30,13 +30,13 @@ function exercise(page) {
   const get = id => controls.get(id);
   runInNewContext(scripts[0][1], {document:{getElementById:get}, Option, ResizeObserver});
   const menu = get('case'), cursor = get('cursor'), svg = get('instrument');
-  assert.ok(new Set(menu.children.map(item => item.text)).size === 37, 'missing capture choices');
+  assert.ok(new Set(menu.children.map(item => item.text)).size === 44, 'missing capture choices');
   const usb = new Map([
     ['USB OUT · First delivery', [202280, 1]],
     ['USB OUT · Retry after lost ACK', [209203, 1]],
     ['USB OUT · Damaged retry', [216089, 0]],
   ]);
-  let previous, pins, checks = 0;
+  let previous, pins, checks = 0, first;
   for (const {text, value} of menu.children) {
     assert.doesNotMatch(text, /undefined/);
     menu.value = value;
@@ -44,7 +44,8 @@ function exercise(page) {
     const t = +cursor.value;
     const cmd = get('export').textContent;
     const [, name] = cmd.match(/^python3 -IB wave\.py (\w+) /);
-    assert.equal(cmd, `python3 -IB wave.py ${name} ${name}-${cursor.min}.vcd --start ${cursor.min} --stop ${+cursor.max + 1}`);
+    assert.equal(cmd, `python3 -IB wave.py ${name} --temp --start ${cursor.min} --stop ${+cursor.max + 1}`);
+    first ??= cmd;
     if (name !== previous) {
       pins = gunzipSync(readFileSync(`examples/extensions/${name}/capture/pins.hex.gz`));
       previous = name;
@@ -96,9 +97,32 @@ function exercise(page) {
   }
   assert.equal(usb.size, 0);
   console.log(`Protocols: ${menu.children.length} views, ${checks} UO/OE comparisons. USB delivery, retry and damaged retry checked.`);
+  return first;
 }
 
-exercise(page);
+// A second copy of the same command must produce a new file outside the checkout.
+const {execFileSync} = require('node:child_process');
+const {mkdtempSync, rmSync} = require('node:fs');
+const {join, dirname, resolve} = require('node:path');
+const temp = mkdtempSync(join(require('node:os').tmpdir(), 'atlas-export-'));
+try {
+  const [python, ...args] = exercise(page).split(' ');
+  const generate = () => execFileSync(python, args, {
+    encoding:'utf8', env:{...process.env, TMPDIR:temp}
+  }).trim().split(') in ')[1];
+  const a = generate(), b = generate();
+  const base = require('node:fs').realpathSync(temp);
+  assert.notEqual(dirname(a), dirname(b));
+  for (const path of [a, b]) {
+    assert.equal(dirname(dirname(path)), base);
+    assert.ok(!path.startsWith(resolve('.') + '/'));
+  }
+  assert.match(readFileSync(a,'ascii'), /\$enddefinitions/);
+  assert.deepEqual(readFileSync(a), readFileSync(b));
+  console.log('Repeated temporary VCD export matched in two fresh directories.');
+} finally {
+  rmSync(temp, {recursive:true, force:true});
+}
 // A one-sample error at the boundary must be visible against the packed capture.
 const shifted = page.replace("if(k<=t)v^=1;", "if(k<t)v^=1;");
 assert.notEqual(shifted, page);

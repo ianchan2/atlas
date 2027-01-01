@@ -28,7 +28,7 @@ test "$#" = 0
 TT_SUPPORT="$GITHUB_WORKSPACE/support"
 test "$(git -C "$TT_SUPPORT" rev-parse HEAD)" = "$(pin tt_support)"
 IMAGE=ghcr.io/librelane/librelane@sha256:$(pin linux_arm64_digest)
-echo "Push $GITHUB_SHA, support $(pin tt_support), PDK $PDK_VERSION, $IMAGE"
+echo "Reviewed main $GITHUB_SHA, support $(pin tt_support), PDK $PDK_VERSION, $IMAGE"
 echo "Cores $(nproc)"
 free -h
 df -h "$PWD" "$RUNNER_TEMP"

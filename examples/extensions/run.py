@@ -25,7 +25,7 @@ def headers(stim,view):
             t=c['first']+4*i
             if int(stream[7*t:7*t+6],16)&(1<<16):
                 raise ValueError(f'nonzero host prefix at tick {t}')
-def simulate(name,d,kit,binary,stim):
+def simulate(name,d,kit,binary,stim,bench=ROOT/'test/pins.sv'):
     k=d/name;k.mkdir()
     shutil.copyfile(stim,k/'stim.txt')
     mem=[kit/n for n in PROFILE['models'] if 'sg13cmos5l_sram/' in n]
@@ -36,7 +36,7 @@ def simulate(name,d,kit,binary,stim):
     else:
         (k/'opts').write_text('+timescale+1ns/1ps\n')
         argv.extend(['-DGL_TEST','-DSIM','-f','opts',*mem,*other,ROOT/'physical/gates.v'])
-    argv.append(ROOT/'test/pins.sv')
+    argv.append(bench)
     env=dict(os.environ,TMPDIR=str(k))
     if (binary.parent/'lib').exists():env['OSS_CAD_HOME']=str(binary.parent)
     for step,cmd in [('compile',argv),('run',[binary/'vvp','-N','./sim'])]:
@@ -47,6 +47,7 @@ def simulate(name,d,kit,binary,stim):
 def run(a,out):
     verify(ROOT,PROFILE['files'])
     folder=HERE/a.case
+    bench=folder/'pins.sv' if a.case=='usb_enum' else ROOT/'test/pins.sv'
     stim=out/'input'
     invoke(folder,'make',stim)
     data=stim/'stim.txt'
@@ -54,7 +55,7 @@ def run(a,out):
     inputs={f.name:sha(f) for f in sorted(stim.iterdir()) if f.is_file()}
     if 'calls.json' in inputs:assert json.loads((stim/'calls.json').read_bytes())['clocks']==ticks
     record=dict(case=a.case,freeze=PROFILE['freeze'],netlist=PROFILE['files']['physical/gates.v'],
-                harness=sha(ROOT/'test/pins.sv'),clocks=ticks,inputs=inputs,capture={})
+                harness=sha(bench),clocks=ticks,inputs=inputs,capture={})
     if a.model=='saved':
         bundle=folder/'capture'
         expected=json.loads((bundle/'receipt.json').read_bytes())
@@ -69,7 +70,7 @@ def run(a,out):
         binary=a.bin.resolve(strict=True) if a.bin else Path(shutil.which('iverilog')).parent
         modes=['rtl','gate'] if a.model=='both' else [a.model]
     for name in modes:
-        if a.model!='saved':view=simulate(name,out,kit,binary,data)
+        if a.model!='saved':view=simulate(name,out,kit,binary,data,bench)
         assert view.stat().st_size==ticks*7
         digest=sha(view)
         record['capture'][name]=digest

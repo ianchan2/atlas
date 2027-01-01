@@ -4,7 +4,7 @@
  let row, span, low, high, left, width;
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const colors=['#225c8e','#007466','#ac4e26','#70448c','#9c325b','#65711f'];
- const labels={ledger:'Ledger',switch:'B pad',arbitration:'CAN',usb_control:'USB',i2c_target:'I²C',ps2_host:'PS/2',fsk_rx:'FSK',mixed:'Six lanes',ibus:'iBus',spi_target:'SPI',usb_ls:'USB',ethernet10:'Ethernet',eeprom:'EEPROM',usb_retry:'USB OUT',recovery:'Recovery',live_memory:'Live I²C'};
+ const labels={curtain:'Sign',usb_enum:'USB IN',ledger:'Ledger',switch:'B pad',arbitration:'CAN',usb_control:'USB',i2c_target:'I²C',ps2_host:'PS/2',fsk_rx:'FSK',mixed:'Six lanes',ibus:'iBus',spi_target:'SPI',usb_ls:'USB',ethernet10:'Ethernet',eeprom:'EEPROM',usb_retry:'USB OUT',recovery:'Recovery',live_memory:'Live I²C'};
  function draw(){
   if(!row||svg.clientWidth<110)return;
   const t=+slider.value, w=svg.clientWidth, keys=Object.keys(row.wave), h=52+keys.length*51;
@@ -46,7 +46,7 @@
   id("ruler").textContent='Tick '+sep(t)+'   Δ '+(t>row.cursor?'+':'')+sep(t-row.cursor);
   id('left-clock').disabled=t<=row.start; id('right-clock').disabled=t>=row.end-1;
   id("narrow").disabled=span<=16;id("widen").disabled=span>=row.end-row.start;
-  id('export').textContent='python3 -IB wave.py '+row.name+' '+row.name+'-'+low+'.vcd --start '+low+' --stop '+high
+  id('export').textContent='python3 -IB wave.py '+row.name+' --temp --start '+low+' --stop '+high
  }
  function choose(){
   row=data[+sel.value];span=row.end-row.start;
