@@ -143,6 +143,10 @@ def main():
     need((ROOT/'LICENSE').read_text().strip() in guide, 'missing guide license')
     count = links(before)
     if opts.manifest:
+        # A workflow or linked source can change without a Markdown edit.
+        # Never seal an old copy of that source into a new release inventory.
+        subprocess.run([sys.executable, '-IB', 'guide/build.py', '--check'],
+                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
         sys.stdout.write(manifest(before))
         return
     need((ROOT / 'SHA256SUMS').read_bytes() == manifest(before).encode(), 'file list or digest mismatch')

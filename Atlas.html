@@ -6281,6 +6281,8 @@ jobs:
         description: Reviewed main commit (full SHA)
         required: true
         type: string
+env:
+  REVIEWED: ${{ inputs.revision }}
 permissions:
   contents: read
 concurrency:
@@ -6304,8 +6306,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify reviewed public main
-        env:
-          REVIEWED: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           test &quot;$GITHUB_REPOSITORY&quot; = ianchan2/atlas
