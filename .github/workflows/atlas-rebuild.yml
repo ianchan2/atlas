@@ -1,4 +1,4 @@
-name: Atlas ARM64 rebuild
+name: Atlas ARM64 simulator trial
 'on':
   push:
     branches: ['ci/atlas-hosted-rebuild']
@@ -13,12 +13,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  route:
+  simulator:
     if: github.repository == 'ianchan2/jane-street-asic' && github.event.repository.private == false && !github.event.deleted
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 340
-    outputs:
-      digests: ${{ steps.pack.outputs.digests }}
+    timeout-minutes: 25
     steps:
       - name: Check out this push
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,96 +33,19 @@ jobs:
       - name: Verify platform, toolchain and source inputs
         working-directory: atlas
         run: bash ci/hosted/preflight.sh
-      - name: Install runner-side functional simulator
+      - name: Check the pinned Linux ARM64 simulator
+        working-directory: atlas
+        run: bash ci/hosted/simulator.sh
+      - name: Observe reset release with the pinned simulator
+        working-directory: atlas
+        run: python3 -IB ci/hosted/gate.py --probe "$PDK_ROOT/$PDK/libs.ref" "$RUNNER_TEMP/probe"
+      - name: Check the full mixed and arbitration captures on the reference gates
+        working-directory: atlas
+        run: python3 -IB ci/hosted/gate.py --reference "$PDK_ROOT/$PDK/libs.ref" "$RUNNER_TEMP/reference"
+      - name: Reproduce the previous tool failure as a separate negative control
+        working-directory: atlas
         run: |
           sudo apt-get -q update
-          sudo apt-get install -y --no-install-recommends iverilog
+          sudo apt-get install -y --no-install-recommends iverilog=12.0-2build2
           dpkg-query -W iverilog
-      - name: Route, repair, extract, match and qualify the Magic exception
-        working-directory: atlas
-        run: bash ci/hosted/rebuild.sh
-      - name: Replay mixed traffic and arbitration on the generated netlist
-        working-directory: atlas
-        run: |
-          set -eo pipefail
-          python3 -IB ci/hosted/gate.py "$FINAL_DIR/nl/tt_um_ianchan2_proto.nl.v" \
-            "$PDK_ROOT/$PDK/libs.ref" "$RUNNER_TEMP/gates" | tee "$RUNNER_TEMP/proof/gates.json"
-      - name: Stage the actual output for Tiny Tapeout checks
-        id: pack
-        working-directory: atlas
-        run: |
-          set -eu
-          digests=$(python3 -IB ci/hosted/package.py "$FINAL_DIR" "$RUNNER_TEMP/pack")
-          echo "digests=$digests" >> "$GITHUB_OUTPUT"
-          D="$RUNNER_TEMP/proof"
-          echo "$digests" | tee "$D/package.json"
-          git show -s --format='%H %T' HEAD > "$D/commit-tree.txt"
-          cp hardening/portability/flow-eco1/lock.json "$D/"
-          cp hardening/repair/reports.sha256 "$D/"
-          sha256sum SHA256SUMS > "$D/release.sha256"
-          dpkg-query -W iverilog > "$D/simulator.txt"
-          git diff --exit-code --quiet
-          (cd "$D"; sha256sum -- * > ../digest; mv ../digest SHA256SUMS)
-      - name: Save compact reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: atlas-evidence
-          path: ${{ runner.temp }}/proof/
-          retention-days: 1
-          if-no-files-found: error
-      - name: Transfer fresh layout, abstract and netlist
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: tt_submission
-          path: ${{ runner.temp }}/pack/
-          retention-days: 1
-          if-no-files-found: error
-
-  precheck:
-    runs-on: ubuntu-26.04
-    needs: route
-    timeout-minutes: 60
-    steps:
-      - uses: TinyTapeout/tt-gds-action/precheck@cb8b42247b1281559588339aa31dc0229e10a273 # ttihp27a
-        with:
-          tools-ref: 18d837117bb87eb958fb0bd8702b498aed1652f7
-      - name: Bind the checked files to this build and verify report contents
-        env:
-          DIGESTS: ${{ needs.route.outputs.digests }}
-        run: |
-          python3 -I - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          root = Path('tt_submission')
-          expected = json.loads(os.environ['DIGESTS'])
-          assert set(expected) == {'gds', 'lef', 'v'}
-          assert json.loads((root / 'commit_id.json').read_bytes())['commit'] == os.environ['GITHUB_SHA']
-          assert json.loads((root / 'pdk.json').read_bytes())['PDK'] == 'ihp-sg13cmos5l'
-          for ext, digest in expected.items():
-              path = root / f'tt_um_ianchan2_proto.{ext}'
-              assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, path
-              print(digest, path)
-          doc = ET.parse('tt/precheck/reports/results.xml')
-          cases = doc.findall('.//testcase')
-          expected_cases = {
-              'KLayout pin label overlapping drawing',
-              'KLayout SG13CMOS5L DRC',
-              'KLayout zero area',
-              'KLayout Checks',
-              'Pin check',
-              'Boundary check',
-              'Layer check',
-              'Cell name check',
-              'Analog pin check',
-              'Verilog syntax check',
-          }
-          assert len(cases) == 10 and {c.attrib['name'] for c in cases} == expected_cases
-          assert not any(doc.findall('.//' + name) for name in ('failure', 'error', 'skipped'))
-          for check in ('pin_label', 'sg13cmos5l', 'zero_area'):
-              report = ET.parse(f'tt/precheck/reports/drc_{check}.xml')
-              assert report.findtext('top-cell') == 'tt_um_ianchan2_proto'
-              assert report.find('items') is not None and not report.findall('.//item')
-          print('All ten TT checks passed on the generated package. Stock Magic DRC still fails.')
-          PY
+          IVL_BIN=/usr/bin python3 -IB ci/hosted/gate.py --negative12 "$PDK_ROOT/$PDK/libs.ref" "$RUNNER_TEMP/negative12"
