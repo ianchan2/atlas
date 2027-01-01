@@ -403,14 +403,14 @@ python3 -IB check_io.py spi --kit &quot;$KIT&quot;</pre>
 <p>Queue <code>A5</code> for CAN identifier <code>403</code>. On a quiet bus the transmitter finishes normally. Now introduce a second transmitter with identifier <code>402</code>. On the last identifier bit, Atlas sends a recessive one but reads a dominant zero. It has lost arbitration.</p>
 <p>Atlas must stop transmitting and receive the rest of the winning frame. If the frame is valid, Atlas must drive one dominant ACK bit. Corrupt the CRC and that bit must disappear.</p>
 <pre>python3 -IB examples/extensions/run.py arbitration</pre>
-<p>Inspect tick <strong>220558</strong> in this case. The winning bit has reached the sampler. Atlas next drives only at ticks <strong>224548–224667</strong>, the ACK slot. The fixture represents an identical shared prefix with one driver. It does not test real transceiver timing or all error states.</p>
+<p>Inspect tick <strong>220558</strong> in this case. The winning bit has reached the sampler. Atlas next drives only at ticks <strong>224548–224667</strong>, the ACK slot. The original fixture gives one driver the common prefix. With <a href="#source-timedreadmemd--bus-turnaround">routed delays</a>, its exclusive-drive check fails at two earlier identifier positions. A second fixture lets both transmitters sink shared zeros from the start. Atlas releases before each loss sample and acknowledges only valid winners. Neither fixture tests transceiver timing or all error states.</p>
 <h2 id="protocols--which-clock-matters">Which clock matters?</h2>
 <p>Choose <strong>Identify</strong> in <a href="#signals">the pin viewer</a>. In this capture, the PS/2 host drives both wires, then lets the keyboard supply the clocks. There are two acknowledgements. The first is a bit on the wires at the end of the command. The second is the byte <code>FA</code>. The keyboard ID should then be <code>AB 83</code>. Three attempts at the last byte have bad parity, a bad start and a bad stop. The host requests a resend each time. The <a href="#source-examplesextensionsps2hostcapturedecisiontxt">pin log</a> shows when it finally accepts <code>83</code>.</p>
 <p>The cassette receiver has no separate clock wire. A zero takes one long cycle and a one takes two short cycles. The core samples a bit in four places. In <strong>Good block</strong>, zoom in on the marker to read <code>96</code>. Only count rising clocks while UO3 is high. The line also rises as the outputs return to idle at the end of the byte. In <strong>Damaged byte</strong>, the CRC check fails and none of the eight output clocks appears.</p>
 <p>At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for this program. The simulation compresses both the input and the program in time. It tests their ratios. The <a href="#source-examplesextensionsfskrxcapturedecisiontxt">boundary cases</a> include an edge delayed by 16 ticks that passes and one delayed by 17 that fails on this input.</p>
 <h2 id="protocols--when-a-fixed-sampler-loses-the-frame">When a fixed sampler loses the frame</h2>
 <p>Compare rows 7 and 8 in the <a href="#source-examplesextensionsethersynccapturedecisiontxt">Ethernet pin log</a>. Both inputs last 5,184 clocks and carry the same address. Their midpoints move in opposite directions by about three bits before the rates reverse. Even choosing the best of nine fixed phases and either polarity gives 247 and 251 wrong bits. B follows transitions. E restores byte order. C and D check and build the restricted ARP reply. A transmits. F keeps pulsing through both requests.</p>
-<p>The <a href="#source-examplesextensionsusbep0capturedecisiontxt">USB status retry</a> tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.</p>
+<p>The <a href="#source-examplesextensionsusbep0capturedecisiontxt">USB status retry</a> tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. The <a href="#source-timedreadmemd--bus-turnaround">delayed replay</a> also checks the driver enable between samples. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.</p>
 <h2 id="protocols--programming-trial-records">Programming trial records</h2>
 <p>These are elapsed times for the automated programming sessions described in <a href="#method--protocol-trials">Development and review</a>. They cover implementation and prediction. Task selection, integration, simulation and review are outside the timed interval.</p>
 <div class="table"><table class=""><thead><tr><th>Task</th><th>Test vectors during programming</th><th>Program</th><th>Session time</th></tr></thead><tbody>
@@ -1181,6 +1181,7 @@ live_tag = crc_hqx(bank, 0xFFFF) ^ (0x5AB0 + lane)  # 512 bytes, lane 0–5</pre
 <h2 id="verification--between-samples">Between samples</h2>
 <p>We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change and a fault recovery test with <a href="#source-timedreadmemd">routed delays</a>. All 1,661,294 falling samples matched the functional captures. Late sampling exposed five reply clears, one at each reset with deselection. Each occurred 2,433 ps after the falling edge. The first two exposed an incorrect assumption in our checker. We predicted the remaining three before starting the new simulations. Rejecting, installing and rolling back B each matched a quiet comparison over 32,928 clocks, including 218 transitions with no change in modeled delay.</p>
 <p>Run <code>python3 -IB timed/extend.py both --saved</code> for the switch and recovery, and <code>python3 -IB timed/pairs.py</code> for the earlier mixed experiment. These checks inspect recorded transitions and regenerate expected samples. The model uses typical interconnect and cell delays. Inertial filtering can suppress narrow pulses. Use <a href="#physical">static timing</a> for setup and hold.</p>
+<p>Run <code>python3 -IB timed/turns.py</code> to check <a href="#source-timedreadmemd--bus-turnaround">bus turnaround</a>. It must reproduce two overlapping low drives under the original CAN ownership rule. A separate shared-wire run rejects an illegal drive even when the bus level never changes. USB retries pass with brief intermediate line states. These checks add no clocks to the paired totals below.</p>
 <h2 id="verification--count-each-capture-once">Count each capture once</h2>
 <div class="table"><table class=""><thead><tr><th>Workload</th><th>Paired clock samples</th><th>How to repeat it</th></tr></thead><tbody>
 <tr><td>13 core and port tests</td><td>6,243,803</td><td><code>ci/pins.py</code></td></tr>
@@ -2286,6 +2287,14 @@ new ResizeObserver(resize).observe($(&#x27;figure&#x27;));
 <p>The raw simulation outputs were retained. The prediction accounts for the input change. In recovery the first clear occurs between the two loads. No other low-phase changes are accepted. The additional check on <a href="#source-timededgespy">all recorded events</a> compares single-bit transitions even when the bus is changing several bits.</p>
 <h3 id="source-timedreadmemd--why-2433-ps">Why 2,433 ps?</h3>
 <p>An <a href="#source-timedterminalpy">independent path sum</a> follows 18 cell arcs and 19 connections from enable to UO0, reading typical falling delays directly from the SDF. With the reply initially high, enable reaches the first AND output in 233 ps. The rest of the path takes 2,200 ps. The reset path totals 2,444 ps. When both controls fall together, the earlier input clears the reply. This case starts with the bidirectional enables already low. It does not characterize independent reset or the release time of a driven bus.</p>
+<h2 id="source-timedreadmemd--bus-turnaround">Bus turnaround</h2>
+<p>Run <code>python3 -IB timed/turns.py</code> to check all three <a href="#source-timedcaptureturnsjson">recorded results</a> at 60 MHz. This offline check succeeds only when it reproduces the failure as well as both digital passes.</p>
+<p><strong>CAN exclusive drive fails.</strong> At 500 kbit/s the <a href="#source-examplesextensionsarbitrationreadmemd">original peer</a> takes over at the first differing identifier bit. At tick 204464 it pulls low while Atlas still sinks the wire. The observer stops at 3,407,733,333 ps. A diagnostic counts both overlaps (10.274 ns at ID10 and 10.273 ns at ID1), then stops fatally. Its first 204,464 falling samples, 204,463 late samples and 1,520 output events match the stopped run.</p>
+<p><strong>CAN shared drive passes.</strong> In a second fixture the peer sends its full frame from SOF. Neither side may drive high. The image and bit boundaries stay fixed. Both transmitters sink 46 shared zeros. All 222 wire changes match the two drivers. All 528 bits agree at exactly 75% of the peer period and at the tick-90 rising edge 8.33 ns later. Atlas releases before sampling each loss and alone acknowledges the three valid winners. Those ACKs extend up to 10.274 ns into the delimiter. Bad CRC, stuffing and delimiter get none.</p>
+<p>The ownership check rejects an inserted full bit and a 1 ns pulse after loss, both hidden under the winner’s low. The pulse also leaves every falling sample unchanged. A false ACK for the bad CRC must fail separately. The shared run and diagnostic have identical Atlas output events over 262,838 clocks. They differ in the peer drive.</p>
+<p><strong>USB control passes.</strong> At 1.5 Mbit/s the <a href="#source-examplesextensionsusbep0readmemd">address change</a> waits for a valid ACK after a missing and then a damaged one. Across 44 transactions the separate TX enable leads each of 25 replies by 12 ps. Of 901 driven reversals, 454 pass through both-low for 62 ps. None pass through both-high. The checker rejects a 10 ps enable gap and a reply to the old address. RX parks at J during TX.</p>
+<p>The runner stores output event rows with tick increments and the shared wire as absolute ps and level. It reuses identical captures. Only fresh runs measure new pins. These are synchronous digital fixtures without transceivers.</p>
+<p>For a fresh run add <code>--fresh CASE --kit &quot;$KIT&quot; --bin &quot;$BIN&quot; --out NEW</code> with a separate directory each time. Use <code>usb_ep0</code> or <code>shared</code> for a passing run. The <code>exclusive</code> and <code>diagnostic</code> commands must exit 1 with <code>dual drive at 3407733333</code> and <code>deferred ownership failures 2</code> respectively. Look for <code>VERIFIED EXPECTED FAILURE</code> on the last line. The checker requires the exact log, timestamps and trace digests. A different fatal or an unexpected success exits 2.</p>
 <h2 id="source-timedreadmemd--replay">Replay</h2>
 <p>From the project root, use Python 3.10 or later. These checks use only the standard library.</p>
 <pre>python3 -IB timed/check.py
@@ -43780,6 +43789,388 @@ if __name__ == &#x27;__main__&#x27;:
         event = data[&#x27;clear_event&#x27;]
         assert event[&#x27;after_fall_ps&#x27;] == delay
         print(name, &#x27;tick&#x27;, event[&#x27;tick&#x27;], &#x27;terminal reply clear after&#x27;, delay, &#x27;ps&#x27;)
+</pre></article>
+<article class="srcpage" id="source-timedcaptureturnsjson"><h1>timed/capture/turns.json</h1><p>Use Back to return.</p><pre>{
+  &quot;model&quot;: {
+    &quot;gate_sha256&quot;: &quot;76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085&quot;,
+    &quot;generator&quot;: {
+      &quot;check.py&quot;: &quot;7e3b2ed57e8917557fc25efdd37aafd31a779cb1f994666c0bae08bf92685ed3&quot;,
+      &quot;delays.py&quot;: &quot;f0cf5b8d5e2e8b0ccd151e54431aba57c225e5b368509035dc2a6d03ff655262&quot;,
+      &quot;edges.py&quot;: &quot;1e1dad570a306dd20840ccc390664afb02c8c8b3d60528d07707ffd0e1e62c8f&quot;,
+      &quot;observe.py&quot;: &quot;9bf95767d021dbaaf81a8092512a60cbfe9b54a709a068a55a8b5c81ea041fe7&quot;,
+      &quot;run.py&quot;: &quot;4808263b1f15fcb91de393989b08c701ce807dcaeaa98f4b07e7b4c4547b9932&quot;
+    },
+    &quot;instrumented_bench_sha256&quot;: &quot;b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99&quot;,
+    &quot;profile_sha256&quot;: &quot;c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f&quot;,
+    &quot;sdf_sha256&quot;: &quot;f11aa94a949769b052926c050058761f3d06d2841011b731724ff705f9a61d54&quot;
+  },
+  &quot;usb_ep0&quot;: {
+    &quot;decision_sha256&quot;: &quot;4d2206a0c996c18a8650ca870d24b14329e78d1d3aaa3745fdf5a90c2f4bc767&quot;,
+    &quot;edge_sha256&quot;: &quot;676c12ce90e73dd8e053dda1cf291cca8d57cf4f3e16a2cfee7bf3bd6eb591b6&quot;,
+    &quot;edges&quot;: {
+      &quot;bit_transitions&quot;: 56630,
+      &quot;changed_ticks&quot;: 55263,
+      &quot;checked_ticks&quot;: 512749,
+      &quot;clear_event&quot;: {
+        &quot;after_fall_ps&quot;: 2433,
+        &quot;rise_ps&quot;: 10766,
+        &quot;tick&quot;: 512747
+      },
+      &quot;distinct_instants&quot;: 56158,
+      &quot;duplicate_records&quot;: 0,
+      &quot;latest_delta_ps&quot;: 2836,
+      &quot;max_vector_skew_ps&quot;: 1097,
+      &quot;mhz&quot;: 60,
+      &quot;min_before_fall_ps&quot;: 5497,
+      &quot;min_hold_ps&quot;: 1739,
+      &quot;multi_bit_ticks&quot;: 1183,
+      &quot;skewed_ticks&quot;: 813,
+      &quot;ticks&quot;: 512760,
+      &quot;transitions_by_pin&quot;: {
+        &quot;uio_oe[0]&quot;: 0,
+        &quot;uio_oe[1]&quot;: 0,
+        &quot;uio_oe[2]&quot;: 0,
+        &quot;uio_oe[3]&quot;: 0,
+        &quot;uio_oe[4]&quot;: 0,
+        &quot;uio_oe[5]&quot;: 0,
+        &quot;uio_oe[6]&quot;: 0,
+        &quot;uio_oe[7]&quot;: 0,
+        &quot;uio_out[0]&quot;: 0,
+        &quot;uio_out[1]&quot;: 0,
+        &quot;uio_out[2]&quot;: 0,
+        &quot;uio_out[3]&quot;: 0,
+        &quot;uio_out[4]&quot;: 0,
+        &quot;uio_out[5]&quot;: 0,
+        &quot;uio_out[6]&quot;: 0,
+        &quot;uio_out[7]&quot;: 0,
+        &quot;uo_out[0]&quot;: 3158,
+        &quot;uo_out[1]&quot;: 958,
+        &quot;uo_out[2]&quot;: 944,
+        &quot;uo_out[3]&quot;: 50,
+        &quot;uo_out[4]&quot;: 51520,
+        &quot;uo_out[5]&quot;: 0,
+        &quot;uo_out[6]&quot;: 0,
+        &quot;uo_out[7]&quot;: 0
+      },
+      &quot;vector_updates&quot;: 56158
+    },
+    &quot;falling_sha256&quot;: &quot;8cf20be7958131eb17409017796065bb5a61bf20cab13e865bac13fbd06295c3&quot;,
+    &quot;late_sha256&quot;: &quot;784fa3a6f200e498f45e4308b847d3776f05f139f84244e6264de199e14dda71&quot;,
+    &quot;name&quot;: &quot;usb_ep0&quot;,
+    &quot;ownership&quot;: &quot;pass&quot;,
+    &quot;probe_sha256&quot;: &quot;d651693a6b643003872d2657d9cd0d1156ec09f99e912619ceeca892ab1db4b4&quot;,
+    &quot;stimulus_sha256&quot;: &quot;5298f68e8087710d426c2c7aa69dc6060660b84aeb79e3e64867a7875c15d378&quot;,
+    &quot;strict_prefix&quot;: null,
+    &quot;timing&quot;: {
+      &quot;max_enable_lead_ps&quot;: 12,
+      &quot;max_pair_skew_ps&quot;: 62,
+      &quot;nominal_bps&quot;: 1500000,
+      &quot;post_ack_address&quot;: 5,
+      &quot;release_to_next_K_min_ps&quot;: 1356516,
+      &quot;replies&quot;: 25,
+      &quot;rx_J_to_enable_ps&quot;: [
+        2010199,
+        2010200
+      ],
+      &quot;status_ack&quot;: [
+        &quot;absent&quot;,
+        &quot;D3&quot;,
+        &quot;D2&quot;
+      ],
+      &quot;sync_DM_bit_ps&quot;: [
+        666653,
+        666680
+      ],
+      &quot;transient_SE0_count_max_ps&quot;: [
+        454,
+        62
+      ],
+      &quot;transient_SE1_count_max_ps&quot;: [
+        0,
+        0
+      ]
+    }
+  },
+  &quot;arbitration&quot;: {
+    &quot;decision_sha256&quot;: &quot;5c3406da5a64609b3cc503b57ca133f0965580345e86e04cce99cd2c8bfea149&quot;,
+    &quot;edge_sha256&quot;: &quot;1e01b526b417714b0fb7c93e52cafca4f62ac0ef2607d211678a5f66c6dfce62&quot;,
+    &quot;edges&quot;: {
+      &quot;bit_transitions&quot;: 1712,
+      &quot;changed_ticks&quot;: 1711,
+      &quot;checked_ticks&quot;: 262827,
+      &quot;clear_event&quot;: {
+        &quot;after_fall_ps&quot;: 2433,
+        &quot;rise_ps&quot;: 10766,
+        &quot;tick&quot;: 262825
+      },
+      &quot;distinct_instants&quot;: 1712,
+      &quot;duplicate_records&quot;: 0,
+      &quot;latest_delta_ps&quot;: 2836,
+      &quot;max_vector_skew_ps&quot;: 0,
+      &quot;mhz&quot;: 60,
+      &quot;min_before_fall_ps&quot;: 5497,
+      &quot;min_hold_ps&quot;: 1940,
+      &quot;multi_bit_ticks&quot;: 0,
+      &quot;skewed_ticks&quot;: 0,
+      &quot;ticks&quot;: 262838,
+      &quot;transitions_by_pin&quot;: {
+        &quot;uio_oe[0]&quot;: 114,
+        &quot;uio_oe[1]&quot;: 0,
+        &quot;uio_oe[2]&quot;: 0,
+        &quot;uio_oe[3]&quot;: 0,
+        &quot;uio_oe[4]&quot;: 0,
+        &quot;uio_oe[5]&quot;: 0,
+        &quot;uio_oe[6]&quot;: 0,
+        &quot;uio_oe[7]&quot;: 0,
+        &quot;uio_out[0]&quot;: 0,
+        &quot;uio_out[1]&quot;: 0,
+        &quot;uio_out[2]&quot;: 0,
+        &quot;uio_out[3]&quot;: 0,
+        &quot;uio_out[4]&quot;: 0,
+        &quot;uio_out[5]&quot;: 0,
+        &quot;uio_out[6]&quot;: 0,
+        &quot;uio_out[7]&quot;: 0,
+        &quot;uo_out[0]&quot;: 1598,
+        &quot;uo_out[1]&quot;: 0,
+        &quot;uo_out[2]&quot;: 0,
+        &quot;uo_out[3]&quot;: 0,
+        &quot;uo_out[4]&quot;: 0,
+        &quot;uo_out[5]&quot;: 0,
+        &quot;uo_out[6]&quot;: 0,
+        &quot;uo_out[7]&quot;: 0
+      },
+      &quot;vector_updates&quot;: 1712
+    },
+    &quot;falling_sha256&quot;: &quot;bde4f5b7d5d99c4a99a7f40028f8419ebd8878afaad834d8c982f5515c860b61&quot;,
+    &quot;late_sha256&quot;: &quot;7e70692ff6228c54f3251dfe1825c3a825a9b15888a8f1ee9a3062beded2dd98&quot;,
+    &quot;name&quot;: &quot;arbitration&quot;,
+    &quot;ownership&quot;: &quot;FAIL&quot;,
+    &quot;probe_sha256&quot;: &quot;a1804ea8be043a5c1124423d59554737e0dc52f77de9c8dd55bc3162ce5beee9&quot;,
+    &quot;stimulus_sha256&quot;: &quot;d56f5949a47d3c999f20e3fcdbc9766e3f01bb77548ecfb95fc9327ea434c00b&quot;,
+    &quot;strict_prefix&quot;: {
+      &quot;edges.txt&quot;: &quot;ec7186904db4adb532b03ce511be1f1c674a8d1f1ab816dbdaa73928ff7227dd&quot;,
+      &quot;late.hex&quot;: &quot;2398dc0dbbe5addac4042d7ad2f967872955fef3db4ac54222c0c54b755c3d89&quot;,
+      &quot;out.hex&quot;: &quot;080893fd39e879c33eb52ca16f524ef99a271b6b616bb8f689e4a8c10eb0154b&quot;
+    },
+    &quot;timing&quot;: {
+      &quot;jobs&quot;: {
+        &quot;control&quot;: {
+          &quot;ack_tick&quot;: 202642,
+          &quot;loss_tick&quot;: null
+        },
+        &quot;crc&quot;: {
+          &quot;ack_tick&quot;: 231650,
+          &quot;loss_tick&quot;: 227690,
+          &quot;release_margin_ps&quot;: 1989726
+        },
+        &quot;delimiter&quot;: {
+          &quot;ack_tick&quot;: 246094,
+          &quot;loss_tick&quot;: 242014,
+          &quot;release_margin_ps&quot;: 1989727
+        },
+        &quot;fresh&quot;: {
+          &quot;ack_tick&quot;: 261258,
+          &quot;loss_tick&quot;: null
+        },
+        &quot;lost0&quot;: {
+          &quot;ack_tick&quot;: 224548,
+          &quot;loss_tick&quot;: 220468,
+          &quot;release_margin_ps&quot;: 1989727,
+          &quot;release_ps&quot;: 3744476940,
+          &quot;sink_ps&quot;: 3742477028,
+          &quot;width_ps&quot;: 1999912
+        },
+        &quot;lost1&quot;: {
+          &quot;ack_tick&quot;: 217326,
+          &quot;loss_tick&quot;: 212886,
+          &quot;release_margin_ps&quot;: -10273,
+          &quot;release_ps&quot;: 3624110273,
+          &quot;sink_ps&quot;: 3622110361,
+          &quot;width_ps&quot;: 1999912
+        },
+        &quot;lost10&quot;: {
+          &quot;ack_tick&quot;: 209864,
+          &quot;loss_tick&quot;: 204464,
+          &quot;release_margin_ps&quot;: -10274,
+          &quot;release_ps&quot;: 3499743607,
+          &quot;sink_ps&quot;: 3497743695,
+          &quot;width_ps&quot;: 1999912
+        },
+        &quot;no-ack&quot;: {
+          &quot;ack_tick&quot;: 253196,
+          &quot;loss_tick&quot;: null
+        },
+        &quot;stuff&quot;: {
+          &quot;ack_tick&quot;: 238872,
+          &quot;loss_tick&quot;: 234792,
+          &quot;release_margin_ps&quot;: 1989727
+        }
+      },
+      &quot;kbit_s&quot;: 500,
+      &quot;min_oe_to_75pct_ps&quot;: 1497972,
+      &quot;oe_edges&quot;: 114,
+      &quot;same_low_overlap_ps&quot;: {
+        &quot;204464&quot;: 10274,
+        &quot;212886&quot;: 10273
+      },
+      &quot;strict_exclusion&quot;: false
+    }
+  },
+  &quot;shared&quot;: {
+    &quot;bits&quot;: 528,
+    &quot;shared_zeros&quot;: 46,
+    &quot;wire_edges&quot;: 222,
+    &quot;overlapping_low_intervals&quot;: 16,
+    &quot;losses&quot;: {
+      &quot;lost10&quot;: {
+        &quot;loss_tick&quot;: 204464,
+        &quot;released_before_sample_ps&quot;: 1498060,
+        &quot;ack_tick&quot;: 209864,
+        &quot;assertion_ps&quot;: 10362,
+        &quot;width_ps&quot;: 1999912,
+        &quot;release_in_delimiter_ps&quot;: 10274
+      },
+      &quot;lost1&quot;: {
+        &quot;loss_tick&quot;: 212886,
+        &quot;released_before_sample_ps&quot;: 1498060,
+        &quot;ack_tick&quot;: 217326,
+        &quot;assertion_ps&quot;: 10361,
+        &quot;width_ps&quot;: 1999912,
+        &quot;release_in_delimiter_ps&quot;: 10273
+      },
+      &quot;lost0&quot;: {
+        &quot;loss_tick&quot;: 220468,
+        &quot;released_before_sample_ps&quot;: 3498060,
+        &quot;ack_tick&quot;: 224548,
+        &quot;assertion_ps&quot;: 10361,
+        &quot;width_ps&quot;: 1999912,
+        &quot;release_in_delimiter_ps&quot;: 10273
+      },
+      &quot;crc&quot;: {
+        &quot;loss_tick&quot;: 227690,
+        &quot;released_before_sample_ps&quot;: 3498060
+      },
+      &quot;stuff&quot;: {
+        &quot;loss_tick&quot;: 234792,
+        &quot;released_before_sample_ps&quot;: 3498060
+      },
+      &quot;delimiter&quot;: {
+        &quot;loss_tick&quot;: 242014,
+        &quot;released_before_sample_ps&quot;: 3498060
+      }
+    },
+    &quot;before_peer_sample_ps&quot;: 1489638,
+    &quot;after_chip_sample_ps&quot;: 491666,
+    &quot;output_transitions&quot;: 1712,
+    &quot;pops&quot;: [
+      0,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      1,
+      0
+    ],
+    &quot;rejections&quot;: {
+      &quot;hidden&quot;: &quot;forbidden sink after arbitration loss&quot;,
+      &quot;edge-only&quot;: &quot;forbidden sink after arbitration loss&quot;,
+      &quot;false-ack&quot;: &quot;false ACK&quot;
+    },
+    &quot;stimulus_sha256&quot;: &quot;14541897bcc7ab7f1df910dbdc8a33f24843f84ee65a3cc280b0a5027881bcbb&quot;,
+    &quot;bus_sha256&quot;: &quot;31ae3eeae5a63298108f4615348eeb66778c2560fca09f2642ab0c91ffad4a6b&quot;,
+    &quot;rising_sha256&quot;: &quot;21944edaf85c9b7aaaa50c0114a24e06cd96691dc2aa3f52ccaea01a67d695af&quot;,
+    &quot;edges_sha256&quot;: &quot;1e01b526b417714b0fb7c93e52cafca4f62ac0ef2607d211678a5f66c6dfce62&quot;
+  },
+  &quot;benches&quot;: {
+    &quot;exclusive&quot;: &quot;b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99&quot;,
+    &quot;diagnostic&quot;: &quot;311b735ba58adbf6c58f165622ce81149fd5920cfced87aa10be0e6ce45dfeae&quot;,
+    &quot;usb_ep0&quot;: &quot;b79567a3714688d635d8c2402b077e01bb0a3f0be357b81c719b72379023fe99&quot;,
+    &quot;shared&quot;: &quot;5effcfbe6c3b5dbe0301bdb1945ef8627c38935a22ed843e43d5b0503f50f1bc&quot;
+  },
+  &quot;logs&quot;: {
+    &quot;exclusive&quot;: &quot;902a592e675af181641f4988c504724389d44c946f34bf9134b97aab30c9a30e&quot;,
+    &quot;diagnostic&quot;: &quot;75cfa11aede035bb4cea91a1db96d24489697d6b13729c8c0c5ec92124740885&quot;,
+    &quot;usb_ep0&quot;: &quot;106d5679ebe299857050790daba75ecfd2ceda6ff41c095517ec0ef93fcc6e7d&quot;,
+    &quot;shared&quot;: &quot;4ebfacbb5249c044b3f94525cc5991798bb9487c398c940b35f21594b84a1d78&quot;
+  },
+  &quot;memory&quot;: {
+    &quot;exclusive&quot;: [
+      &quot;memory 0 tick 98531 delta 3717&quot;,
+      &quot;memory 0 tick 98531 delta 3720&quot;,
+      &quot;memory 0 tick 98531 delta 3731&quot;,
+      &quot;memory 0 tick 98531 delta 3734&quot;,
+      &quot;memory 1 tick 115107 delta 3715&quot;,
+      &quot;memory 1 tick 115107 delta 3723&quot;,
+      &quot;memory 1 tick 115107 delta 3727&quot;,
+      &quot;memory 1 tick 115107 delta 3735&quot;,
+      &quot;memory 2 tick 131491 delta 3701&quot;,
+      &quot;memory 2 tick 131491 delta 3702&quot;,
+      &quot;memory 2 tick 131491 delta 3712&quot;,
+      &quot;memory 2 tick 131491 delta 3716&quot;,
+      &quot;memory 3 tick 147875 delta 3732&quot;,
+      &quot;memory 3 tick 147875 delta 3750&quot;,
+      &quot;memory 3 tick 147875 delta 3752&quot;,
+      &quot;memory 3 tick 147875 delta 3755&quot;,
+      &quot;memory 4 tick 164259 delta 3738&quot;,
+      &quot;memory 4 tick 164259 delta 3739&quot;,
+      &quot;memory 4 tick 164259 delta 3740&quot;,
+      &quot;memory 4 tick 164259 delta 3742&quot;,
+      &quot;memory 5 tick 180643 delta 3712&quot;,
+      &quot;memory 5 tick 180643 delta 3715&quot;,
+      &quot;memory 5 tick 180643 delta 3716&quot;,
+      &quot;memory 5 tick 180643 delta 3717&quot;
+    ],
+    &quot;usb_ep0&quot;: [
+      &quot;memory 0 tick 98531 delta 3706&quot;,
+      &quot;memory 0 tick 98531 delta 3717&quot;,
+      &quot;memory 0 tick 98531 delta 3720&quot;,
+      &quot;memory 0 tick 98531 delta 3731&quot;,
+      &quot;memory 1 tick 115107 delta 3723&quot;,
+      &quot;memory 1 tick 115107 delta 3727&quot;,
+      &quot;memory 1 tick 115107 delta 3735&quot;,
+      &quot;memory 1 tick 115107 delta 3736&quot;,
+      &quot;memory 2 tick 131491 delta 3701&quot;,
+      &quot;memory 2 tick 131491 delta 3702&quot;,
+      &quot;memory 2 tick 131491 delta 3712&quot;,
+      &quot;memory 2 tick 131491 delta 3716&quot;,
+      &quot;memory 3 tick 147875 delta 3732&quot;,
+      &quot;memory 3 tick 147875 delta 3750&quot;,
+      &quot;memory 3 tick 147875 delta 3752&quot;,
+      &quot;memory 3 tick 147875 delta 3755&quot;,
+      &quot;memory 4 tick 164259 delta 3738&quot;,
+      &quot;memory 4 tick 164259 delta 3739&quot;,
+      &quot;memory 4 tick 164259 delta 3740&quot;,
+      &quot;memory 4 tick 164259 delta 3742&quot;,
+      &quot;memory 5 tick 180643 delta 3712&quot;,
+      &quot;memory 5 tick 180643 delta 3715&quot;,
+      &quot;memory 5 tick 180643 delta 3716&quot;,
+      &quot;memory 5 tick 180643 delta 3717&quot;
+    ]
+  },
+  &quot;endings&quot;: {
+    &quot;exclusive&quot;: [
+      &quot;FATAL: test.sv:22: dual drive at 3407733333&quot;,
+      &quot;       Time: 3407733333  Scope: cold&quot;
+    ],
+    &quot;diagnostic&quot;: [
+      &quot;ownership violation tick 204463 time 3407733333 en=01 data=00 outside=fe&quot;,
+      &quot;ownership violation tick 212885 time 3548100000 en=01 data=00 outside=fe&quot;,
+      &quot;Samples 262838&quot;,
+      &quot;FATAL: test.sv:148: deferred ownership failures 2&quot;,
+      &quot;       Time: 4380641633  Scope: cold&quot;
+    ],
+    &quot;usb_ep0&quot;: [
+      &quot;Samples 512760&quot;,
+      &quot;test.sv:144: $finish called at 8546008300 (1ps)&quot;
+    ],
+    &quot;shared&quot;: [
+      &quot;Samples 262838&quot;,
+      &quot;test.sv:151: $finish called at 4380641633 (1ps)&quot;
+    ]
+  }
+}
 </pre></article>
 <article class="srcpage" id="source-timedrunpy"><h1>timed/run.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Run routed propagation experiments on exactly the frozen functional capture inputs.&quot;&quot;&quot;
 from argparse import ArgumentParser

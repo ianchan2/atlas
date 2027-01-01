@@ -39,7 +39,7 @@ Atlas must stop transmitting and receive the rest of the winning frame. If the f
 python3 -IB examples/extensions/run.py arbitration
 ```
 
-Inspect tick **220558** in this case. The winning bit has reached the sampler. Atlas next drives only at ticks **224548–224667**, the ACK slot. The fixture represents an identical shared prefix with one driver. It does not test real transceiver timing or all error states.
+Inspect tick **220558** in this case. The winning bit has reached the sampler. Atlas next drives only at ticks **224548–224667**, the ACK slot. The original fixture gives one driver the common prefix. With [routed delays](../timed/README.md#bus-turnaround), its exclusive-drive check fails at two earlier identifier positions. A second fixture lets both transmitters sink shared zeros from the start. Atlas releases before each loss sample and acknowledges only valid winners. Neither fixture tests transceiver timing or all error states.
 
 ## Which clock matters?
 
@@ -53,7 +53,7 @@ At 128 core ticks per bit, real-time 1,200 baud would need a 153.6 kHz clock for
 
 Compare rows 7 and 8 in the [Ethernet pin log](../examples/extensions/ether_sync/capture/decision.txt). Both inputs last 5,184 clocks and carry the same address. Their midpoints move in opposite directions by about three bits before the rates reverse. Even choosing the best of nine fixed phases and either polarity gives 247 and 251 wrong bits. B follows transitions. E restores byte order. C and D check and build the restricted ARP reply. A transmits. F keeps pulsing through both requests.
 
-The [USB status retry](../examples/extensions/usb_ep0/capture/decision.txt) tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.
+The [USB status retry](../examples/extensions/usb_ep0/capture/decision.txt) tests a different decision. The host repeats one poll. When the address change is pending, the device sends an empty DATA1 packet three times. A missing ACK and then a damaged ACK leave the old address in service. A valid ACK commits the change. The same SETUP to address zero now gets silence. The [delayed replay](../timed/README.md#bus-turnaround) also checks the driver enable between samples. This covers a subset of enumeration and uses fixed line patterns. Neither receiver includes a physical transceiver.
 
 ## Programming trial records
 

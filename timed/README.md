@@ -45,6 +45,22 @@ The raw simulation outputs were retained. The prediction accounts for the input 
 
 An [independent path sum](terminal.py) follows 18 cell arcs and 19 connections from enable to UO0, reading typical falling delays directly from the SDF. With the reply initially high, enable reaches the first AND output in 233 ps. The rest of the path takes 2,200 ps. The reset path totals 2,444 ps. When both controls fall together, the earlier input clears the reply. This case starts with the bidirectional enables already low. It does not characterize independent reset or the release time of a driven bus.
 
+## Bus turnaround
+
+Run `python3 -IB timed/turns.py` to check all three [recorded results](capture/turns.json) at 60 MHz. This offline check succeeds only when it reproduces the failure as well as both digital passes.
+
+**CAN exclusive drive fails.** At 500 kbit/s the [original peer](../examples/extensions/arbitration/README.md) takes over at the first differing identifier bit. At tick 204464 it pulls low while Atlas still sinks the wire. The observer stops at 3,407,733,333 ps. A diagnostic counts both overlaps (10.274 ns at ID10 and 10.273 ns at ID1), then stops fatally. Its first 204,464 falling samples, 204,463 late samples and 1,520 output events match the stopped run.
+
+**CAN shared drive passes.** In a second fixture the peer sends its full frame from SOF. Neither side may drive high. The image and bit boundaries stay fixed. Both transmitters sink 46 shared zeros. All 222 wire changes match the two drivers. All 528 bits agree at exactly 75% of the peer period and at the tick-90 rising edge 8.33 ns later. Atlas releases before sampling each loss and alone acknowledges the three valid winners. Those ACKs extend up to 10.274 ns into the delimiter. Bad CRC, stuffing and delimiter get none.
+
+The ownership check rejects an inserted full bit and a 1 ns pulse after loss, both hidden under the winner’s low. The pulse also leaves every falling sample unchanged. A false ACK for the bad CRC must fail separately. The shared run and diagnostic have identical Atlas output events over 262,838 clocks. They differ in the peer drive.
+
+**USB control passes.** At 1.5 Mbit/s the [address change](../examples/extensions/usb_ep0/README.md) waits for a valid ACK after a missing and then a damaged one. Across 44 transactions the separate TX enable leads each of 25 replies by 12 ps. Of 901 driven reversals, 454 pass through both-low for 62 ps. None pass through both-high. The checker rejects a 10 ps enable gap and a reply to the old address. RX parks at J during TX.
+
+The runner stores output event rows with tick increments and the shared wire as absolute ps and level. It reuses identical captures. Only fresh runs measure new pins. These are synchronous digital fixtures without transceivers.
+
+For a fresh run add `--fresh CASE --kit "$KIT" --bin "$BIN" --out NEW` with a separate directory each time. Use `usb_ep0` or `shared` for a passing run. The `exclusive` and `diagnostic` commands must exit 1 with `dual drive at 3407733333` and `deferred ownership failures 2` respectively. Look for `VERIFIED EXPECTED FAILURE` on the last line. The checker requires the exact log, timestamps and trace digests. A different fatal or an unexpected success exits 2.
+
 ## Replay
 
 From the project root, use Python 3.10 or later. These checks use only the standard library.

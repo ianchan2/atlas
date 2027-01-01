@@ -70,6 +70,8 @@ We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change
 
 Run `python3 -IB timed/extend.py both --saved` for the switch and recovery, and `python3 -IB timed/pairs.py` for the earlier mixed experiment. These checks inspect recorded transitions and regenerate expected samples. The model uses typical interconnect and cell delays. Inertial filtering can suppress narrow pulses. Use [static timing](physical.md) for setup and hold.
 
+Run `python3 -IB timed/turns.py` to check [bus turnaround](../timed/README.md#bus-turnaround). It must reproduce two overlapping low drives under the original CAN ownership rule. A separate shared-wire run rejects an illegal drive even when the bus level never changes. USB retries pass with brief intermediate line states. These checks add no clocks to the paired totals below.
+
 ## Count each capture once
 
 | Workload | Paired clock samples | How to repeat it |
