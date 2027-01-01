@@ -14,7 +14,7 @@ These [six programs](examples/extensions/mixed/six.asm) run SPI, UART, I²C, qua
 
 ### Six at once
 
-In the [90 MHz gate simulation](docs/experiment.md), all six pins [change at tick **214342**](Atlas.html#signals). Repeat the test with a bad stop bit and the UART stays silent. The other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
+In the [90 MHz functional gate simulation](docs/experiment.md), all six output changes fall on [tick **214342**](Atlas.html#signals). Repeat the test with a bad stop bit and the UART stays silent. The other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
 
 ![All six pins change in the first trial. B stays high in the second and A stays high in the third.](docs/simultaneous.svg)
 
@@ -25,6 +25,17 @@ Lane B [switches protocols on the same pin](examples/extensions/switch/README.md
 ### Try a new protocol
 
 The [FlySky iBus temperature sensor](docs/challenge.md) was chosen after the hardware was frozen. The 111-word program and its timing predictions were fixed before the 15 test polls were revealed. In simulation the sensor answered seven and correctly ignored the other eight. When a second lane sent 390 UART frames, every sensor output edge stayed on the same clock.
+
+The [Delta exercise](test/delta/README.md) changes the job on F while five UARTs run. The programmer saw the rules for a contact bank but none of its 20 requests. A 29-word replacement sent nine changes, suppressed four repeats and rejected seven bad strobes. All 19 neighboring output and enable bits matched the control for 311,491 clocks.
+
+Try it from the extracted folder with Python 3.10 or later. The first command checks recordings from one boot with rejection, replacement and rollback. The second checks the contact bank against an idle control and an earlier host read.
+
+```sh
+python3 -IB examples/extensions/run.py switch
+python3 -IB test/delta/case.py
+```
+
+To change the program yourself, [edit the SPI clock and bit order](docs/peripherals.md#edit-an-spi-controller), assemble the image and load it into an RTL simulation with Icarus. Then try the [thermocouple reader](test/max31855/README.md). Changing one instruction can preserve every returned byte while raising a false alarm.
 
 ## Architecture
 
@@ -65,9 +76,11 @@ python3 -IB timed/extend.py switch --saved
 - **Six lanes.** Look for `mixed saved 360000`. Under `windows`, the `lanes` entries for `control`, `bad_stop` and `one_bit` should be `ABCDEF`, `ACDEF` and `BCDEF`.
 - **Protocol switch.** The second command checks 568,544 clocks of functional gate simulation. The third checks [routed delays](timed/README.md#did-the-edges-move) and prints `switch PASS 5576 transitions`. During rejection, installation and rollback, all 218 nonserial transitions in each window match the quiet run to the picosecond.
 
-The [isolation proof](test/isolation/README.md) explains when the other five lanes’ pins must match on every clock. One assumption is that the chip receives the update addressed to B. A [two-bit error](test/isolation/README.md#a-reachable-check) can preserve parity and pause A instead.
+The [isolation proof](test/isolation/README.md) covers each unlinked target on all eight pin maps. It assumes matching peer state, inputs and memory responses. The received address matters. A [two-bit error](test/isolation/README.md#a-reachable-check) can preserve parity and pause A instead.
 
 Run `python3 -IB ci/verify.py --replay` in a clean checkout for the [full replay](docs/verification.md). [Read the pins](docs/inspection.md) or [compare response times](Atlas.html#trace).
+
+For a fresh check of instruction timing, [compare a queued lane with a Python model](test/lockstep/README.md) on every clock. The [verification guide](docs/verification.md#choose-a-check) distinguishes saved observations, new simulations and formal proofs.
 
 The [hosted rebuild of f019a125](docs/hardening.md#hosted-rebuild-result) reproduced the layout from RTL and passed all ten Tiny Tapeout checks. The remaining Magic markers lie inside the SRAMs.
 

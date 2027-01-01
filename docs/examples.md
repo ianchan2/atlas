@@ -22,6 +22,6 @@ In a working copy, use the [USB example](../breadth/cards/usb.py) as a starting 
 - Supply at least two `trials` with different expected messages. Each trial gives the queued bytes in `tx`, the capture length in `ticks` and the decoded bytes in `expected`. Keep the queue width constant. Tick zero is the first instruction issued.
 - Implement `decode(out, clk, aux)` using only the sampled wires. Pick a sample in `damage` to invert. The altered trace must produce a different answer or raise `ValueError`. For USB the decoder checks framing, timing, stuffing and the checksum.
 
-Run `python3 -IB breadth/firmware.py breadth/cards/usb.py` with your file in place of `usb.py`. This checks the decoder against a predicted waveform. To claim a hardware simulation result, run the [RTL and functional gate checks](verification.md#run-the-simulator) and compare the captured pins.
+Run `python3 -IB breadth/firmware.py breadth/cards/usb.py` with your file in place of `usb.py`. This checks the decoder against an archived model. For new programs also use the [guarded lane A predictor](pulse.md#predicting-a-different-program). The archived model can miss a wrong job width, a second CAP input or a jump that leaves and re-enters a loop. To claim a hardware simulation result, run the [RTL and functional gate checks](verification.md#run-the-simulator) and compare the captured pins.
 
 The [original case specification](../breadth/CONTRACT.md) is preserved with the frozen design. Its old checkout path for the assembler now corresponds to `tools/atlas_asm.py` in this repository.

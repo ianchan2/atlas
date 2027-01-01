@@ -1,0 +1,53 @@
+name: Rebuild Atlas pin tests
+'on':
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: atlas-pin-tests
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'ianchan2/atlas' &&
+      github.event.repository.private == false && github.ref == 'refs/heads/main' &&
+      inputs.revision == github.sha
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pins, catalogue, packets, collection, set4, trials]
+    timeout-minutes: 335
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify reviewed public main
+        env:
+          REVIEWED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ianchan2/atlas
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$REVIEWED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test -z "$(git status --porcelain)"
+          python3 -IB ci/verify.py
+      - name: Fetch pinned IHP models
+        run: bash ci/hosted/preflight.sh --gates
+      - name: Check the ARM64 simulator
+        run: bash ci/hosted/simulator.sh
+      - name: Run both models and compare against the archived pins
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          bash ci/hosted/regression.sh "$SUITE" "$PDK_ROOT/$PDK/libs.ref" "$IVL_BIN" "$RUNNER_TEMP/results"
+          test -z "$(git status --porcelain)"

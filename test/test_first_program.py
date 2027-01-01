@@ -1,4 +1,4 @@
-"""Software only. Run from the repository root with python3 -IB test/test_first_program.py."""
+"""Tutorial regressions. Add --rtl to check the branch result at the wrapper."""
 import sys
 import tempfile
 import unittest
@@ -24,7 +24,61 @@ WIDE = dict(wide=True)
 JOB = dict(tx=b"\xaa", rx=b"\xaa", ticks=16)
 
 
+CHECK_RTL = "--rtl" in sys.argv
+if CHECK_RTL:
+    sys.argv.remove("--rtl")
+
+
 class FirstProgram(unittest.TestCase):
+    def test_job_width(self):
+        source = ".lane A 2\nJLAST done\nNEXT\ndone:\nHALT\n" + PULSE[PULSE.index(".lane B"):]
+        mem = asm.assemble(source)
+        for tx, rx in ((1, 1), (2, 1), (3, 3)):
+            with self.assertRaisesRegex(ValueError, "requires 2"):
+                predict(WIDE, dict(tx=bytes(tx), rx=bytes(rx), ticks=8), mem)
+        predict(WIDE, dict(tx=bytes(2), rx=bytes(2), ticks=8), mem)
+
+    def test_exit_and_reenter(self):
+        # The second pass leaves with X = 0. Re-entry runs all three passes.
+        source = """.lane A
+LDX 254
+top:
+ADDI 1
+JXZ escape
+LOOP 3 top
+PIN UO2 HIGH 1
+RX_X
+HALT
+escape:
+JMP top
+""" + PULSE[PULSE.index(".lane B"):]
+        mem = asm.assemble(source)
+        for result in (2, 3):
+            with self.assertRaisesRegex(ValueError, "LOOP re-entry"):
+                predict(WIDE, dict(JOB, rx=bytes([result]), ticks=64), mem)
+        if CHECK_RTL:
+            import shutil
+            sys.path.insert(0, str(ROOT))
+            from examples import pin_lab
+            from fixture import Bench, receive
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                b = Bench(60)
+                b.boot(mem)
+                start = b.cmd(host.transaction("A", tx=0xaa)) + 3
+                b.tick(64)
+                b.cmd(host.transaction("A", pop=True), byte=3)
+                b.tick(12, enable=False, rst_n=False)
+                b.save(folder)
+                trace = pin_lab.simulate(folder, Path(shutil.which("iverilog")).parent, None)
+                receive(folder, trace)
+                samples = trace.read_text().splitlines()[start:start+64]
+                self.assertEqual([i for i, v in enumerate(samples) if int(v, 16) & (4 << 16)],
+                                 [21, 22])
+        # A one-way exit cannot reuse the stale count.
+        safe = asm.assemble(source.replace("JMP top", "RX_X\nHALT"))
+        predict(WIDE, dict(JOB, rx=bytes([0]), ticks=64), safe)
+
     def test_capture_selectors(self):
         # UI3 rises at input index 254. First issue at +2 and UI sync
         # latency of two clocks put the match at START + 258 (0x0102).
@@ -99,7 +153,10 @@ class FirstProgram(unittest.TestCase):
 
     def test_existing_trials(self):
         cards = firmware.programs()
-        cards.extend(firmware.programs(sorted((ROOT / "examples/packets").glob("*.py"))))
+        for group in ("packets", "collection", "set4"):
+            cards.extend(firmware.programs(sorted((ROOT / "examples" / group).glob("*.py"))))
+        self.assertEqual(len(cards), 330)
+        self.assertEqual(sum(len(c["trials"]) for c in cards), 757)
         for card in cards:
             with self.subTest(program=card["name"]):
                 _, image = firmware.image({"A": card})

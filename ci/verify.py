@@ -158,6 +158,7 @@ def main():
             run('examples/extensions/eeprom/sensitivity.py')
             run('test/switch_raw.py')
             run('test/delta/case.py')
+            run('test/max31855/read.py')
             for test in ('sensitivity','word_model','test_decode_b'):
                 run('examples/extensions/switch/'+test+'.py')
             run('test/phase.py')

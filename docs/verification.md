@@ -2,7 +2,19 @@
 
 A pull-up can make a released pin and a pin driven high look identical. To check when another device could take over the bus, I inspected the output enables alongside the decoded bytes.
 
-Each test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes in order. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data.
+Each wrapper pin test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes in order. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data.
+
+## Choose a check
+
+Start at the repository root with Python 3.10 or later. Use a clean checkout or an extracted ZIP. Keep generated files outside it. The [manual workflows](https://github.com/ianchan2/atlas/actions) take the full commit SHA in `revision`. Select the matching main revision and check that each job actually ran.
+
+| Question | Run locally | Hosted check |
+|---|---|---|
+| Do the saved observations still support the examples? | `python3 -IB ci/verify.py --replay` | [Verify Atlas](../.github/workflows/verify.yml) |
+| Can an edited program change the pins? | [Run the SPI exercise](peripherals.md#edit-an-spi-controller) or `python3 -IB test/max31855/read.py --rtl --out /tmp/atlas-sensor` with Icarus and a new path | [Fresh simulations](../.github/workflows/simulate.yml) include the sensor with IHP models |
+| Do the queue and engine agree with an instruction model at every edge? | `python3 -IB test/lockstep/run.py --control` with Icarus | [Fresh simulations](../.github/workflows/simulate.yml), trials job |
+| Can the stated properties be proved again? | [Run the four Yosys commands](#formal-checks-and-deliberate-faults) | [Solve Atlas properties](../.github/workflows/formal.yml) |
+| Does the layout pass Tiny Tapeout? | [Review the physical evidence](hardening.md#hosted-rebuild-result) | [Packaged layout](../.github/workflows/gds.yml) and [rebuild from RTL](../.github/workflows/atlas-rebuild.yml) |
 
 ## A comparison, then a counterexample
 
@@ -77,6 +89,10 @@ python3 -IB test/isolation/run.py --all-lanes
 python3 -IB test/equiv.py
 ```
 
+## Check one engine at every edge
+
+The [cycle comparison](../test/lockstep/README.md) uses a different implementation of the instruction timeline. It examines the issued word, working state, output enables, staged results, faults and published queue head. The default sample includes the long watchdog boundary. The [bench](../test/lockstep/lane.sv) uses one engine, a synchronous instruction store and a queue. It omits the host and the other five lanes. A passing sample leaves untested programs and input histories.
+
 ## Between samples
 
 We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change and a fault recovery test with [routed delays](../timed/README.md). All 1,661,294 falling samples matched the functional captures. Late sampling exposed five reply clears, one at each reset with deselection. Each occurred 2,433 ps after the falling edge. The first two exposed an incorrect assumption in our checker. We predicted the remaining three before starting the new simulations. Rejecting, installing and rolling back B each matched a quiet comparison over 32,928 clocks, including 218 transitions with no change in modeled delay.
@@ -105,6 +121,10 @@ The response on F is already in the core tests. The table omits interpreter swee
 The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 72,282,987 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 36 cases without running them.
 
 A separate [Delta strobe trial](../test/delta/README.md) adds three 311,491-clock pairs outside this table. One replaces F, one leaves it idle during the transfer window and one probes job completion earlier. All use the same 20 requests. Run `python3 -IB test/delta/case.py` for the saved checks.
+
+The [MAX31855 trial](../test/max31855/README.md) adds another 304,896 pairs outside the table. It also checks the returned bytes with a separately maintained device driver. Seven inconsistent test words distinguish the chip’s D16 alert from the driver’s detail-bit checks.
+
+The [fresh simulation workflow](../.github/workflows/simulate.yml) splits the table into five groups. Its sixth job covers Delta, MAX31855, the tutorial regression, directed RTL faults and the cycle comparison. The [script](../ci/hosted/regression.sh) treats trace differences as failures, including cases where the final decoded byte still matches.
 
 ## A limit worth reproducing
 

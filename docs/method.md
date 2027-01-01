@@ -26,7 +26,11 @@ I kept implementation and verification separate wherever possible. The checkers 
 
 ## Protocol trials
 
-For each trial, one AI session chose the task and another wrote the firmware and predicted its timing. The second session had the specification, programming guide and tools. It had no access to the RTL, checker or simulation results. The program and predictions were fixed before the first simulation.
+For the [programming trials](protocols.md#programming-trial-records), one AI session chose the task and another wrote the firmware and predicted its timing. The second session had the specification, programming guide and tools. It had no access to the RTL, checker or simulation results. The program and predictions were fixed before the first simulation.
+
+For the [MAX31855 trial](../test/max31855/README.md), the programmer received the precise pin timing. The challenge was to implement it within the instruction budget. A separate checker predicted the pins without reading the firmware, then fed the returned bytes into an existing sensor driver. The alert and the driver use different fault fields. Seven conflicting words make that distinction visible.
+
+A separate Codex session wrote a [cycle model](../test/lockstep/README.md) for a queued lane. It uses instruction tuples and the documented timing rules. It also checks examples with known results. These sessions can share the same mistaken interpretation, so the checks include changed inputs, deliberately broken logic and observable failures. All of these tests use digital models.
 
 The [iBus polls](challenge.md) and [Curtain Call cues](../examples/extensions/curtain/README.md) were withheld during programming. For the [FSI relay](../examples/extensions/fsi/README.md) and the [retry ledger](../examples/extensions/ledger/README.md), the programmer saw the original requests in advance. Changing the FSI tag had to change the reply without moving its first clock edge. In a later test, the ledger had to return the same receipt for a retry with a different payload and the same sequence bit. See the [trial records](protocols.md#programming-trial-records) for the inputs and session times.
 

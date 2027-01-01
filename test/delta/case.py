@@ -97,7 +97,7 @@ def check(folder,view,live,b,m,early=False):
     assert not any(v&0x28 for v in cap[1:3*(m['c0']-82):3]+cap[3*end+1::3])
     return m
 def deadline(ui,cap,c0):
-    # The probe closes a POP at r+690. Decode its granted byte directly.
+    # POP closes at r+690. The ACK is sampled at r+693. Decode its granted byte directly.
     # At the original drain time the same POP must now find the queue empty.
     for (c,t,w,_,label),row in zip(extract.inputs(c0),predictions(),strict=True):
         i,_,rise,_,expected=row[:5]
@@ -154,7 +154,7 @@ def trial(work,kit,binary):
         if live and not early:
             w=result['observed']
             assert w['jobs']==[row[:5] for row in predicted]
-            print('F:',w['emit'],'replies,',w['repeat'],'repeats,',w['reject'],'rejected widths,',
+            print('F:',w['emit'],'on-wire replies,',w['repeat'],'repeats,',w['reject'],'rejected widths,',
                   w['sink_ticks'],'sink ticks,',len(result['controls']),'faults detected')
             assert len(result['controls'])==6
         views.append(trace)
@@ -163,7 +163,7 @@ def trial(work,kit,binary):
     assert all(not ((x^y)&~0x700) for x,y in zip(a,probe,strict=True))
     x,y=map(lambda p:bytes.fromhex(p.read_text()),(views[0],views[2]))
     for i in range(len(x)):assert not ((x[i]^y[i]) & (0xfe if i%3==0 else 0xff)),i
-    print('20 replies by rise + 693 and 20 empty follow-ups, all 23 nonserial bits unchanged')
+    print('Probe schedule: 20 host results acknowledged by rise + 693 and 20 empty follow-ups, all 23 nonserial bits unchanged')
     assert len(a)==len(b)==311491 and m['end']-m['begin']==32928
     assert all(x==y or m['begin']<=i<m['end'] and not ((x^y)&~0x700)
                for i,(x,y) in enumerate(zip(a,b)))
