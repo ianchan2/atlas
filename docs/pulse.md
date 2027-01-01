@@ -4,7 +4,7 @@ Suppose a camera needs a 100 ns trigger. At 90 MHz that's nine clocks. We'd also
 
 ## A five-word program
 
-Save this as `pulse.asm` in the project root. Use Python 3.10 or later with the standard library. Lane A makes the pulse. Give each other lane a single instruction so we can assemble a complete image.
+Use Python 3.10 or later. Work in a separate copy of the project so the [release inventory](verification.md#after-the-hardware-freeze) stays intact. Save this as `pulse.asm` at the root of that copy. Lane A makes the pulse. The other lanes each need one instruction for a complete image.
 
 ```asm
 .lane A
@@ -61,9 +61,7 @@ Boot bytes and tag 6158 0218
 
 Count the nine ones. Sample 0 is tick 2 after launch. The last samples show the idle pin. Try changing **both** label bytes to `\xa5`. The waveform and boot tag stay the same because the label arrives at run time. Change just `rx` and the model reports a result mismatch.
 
-**Model limits.** This predicts one job from lane A word 0 with one input, UI3 (selector 0). The remaining lanes, host, queues and physical timing are outside this check.
-
-For new programs, use `first_program.predict`. The [original model](../breadth/firmware.py) is frozen with the recorded examples and uses the trigger level as the sampled bit for `CAP`. The guard checks the whole A bank, including unused pages, and accepts `CAP UI3 HIGH UI3 EDGE 16` because both selectors are UI3. It refuses the [edge capture program](lanes.md#capture-a-bit-and-its-arrival-time), which legally samples UI4 on a UI3 edge. That program assembles, but predicting its result requires a second input.
+The model predicts one job on lane A with a single input, UI3. The host, queues and physical timing are outside this check.
 
 ## Change one thing
 
@@ -130,3 +128,9 @@ PY
 ```
 
 Use the actual reply and ACK for each live request. A trusted ACK can advance the phase even when an early POP has no grant. Follow the [session rules](host.md#reading-a-frame) before requesting another POP. Never replay an uncertain transfer.
+
+## Predicting a different program
+
+Use `first_program.predict` for new programs. It checks the entire A bank, including unused pages. The [edge capture example](lanes.md#capture-a-bit-and-its-arrival-time) assembles correctly but samples UI4 on a UI3 edge. The predictor refuses it because the result depends on a second input. It accepts `CAP UI3 HIGH UI3 EDGE 16`, where the trigger and the sample use the same pin.
+
+The [earlier tutorial](first-program.md) remains part of the [programming kit](../examples/extensions/ibus/KIT.sha256) used for the protocol trials. Its [original model](../breadth/firmware.py) uses the trigger level as the sampled bit for `CAP`. For a complete example with its own decoder, see [Develop a firmware example](examples.md).

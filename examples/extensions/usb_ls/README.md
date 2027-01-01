@@ -9,12 +9,12 @@ python3 -IB examples/extensions/run.py usb_ls
 python3 -IB examples/extensions/usb_ls/review.py
 ```
 
-For fresh RTL and functional gate captures, supply the pinned IHP model tree and Icarus binary directory. Use a new output directory.
+For fresh RTL and functional gate captures, supply the [IHP kit and Icarus tools](../README.md#fresh-simulations). Use a new output directory.
 
 ```sh
 python3 -IB examples/extensions/run.py usb_ls --model both \
-  --kit "$IHP_LIBS_REF" --bin "$ICARUS_BIN" --out usb-run
-cmp examples/extensions/usb_ls/boot.asm usb-run/input/boot.asm
+  --kit "$KIT" --out "/tmp/atlas-usb_ls"
+cmp examples/extensions/usb_ls/boot.asm /tmp/atlas-usb_ls/input/boot.asm
 ```
 
 The runner invokes `case.py make NEW_DIR` and `case.py check DIR TRACE`. Each decision row uses zero-based core clocks. The 313,868-clock exercise expects six ACKs carrying out writes of 5A, FF, FC, A7, FF and 00 in hex. Eleven other jobs must stay silent and return one fault each. Cases cover an unexpected endpoint, bad token CRC, SYNC or PID, stale toggle, SE1, a missing stuff transition, changed data or CRC, truncation and short EOP. In FC a required stuff bit follows the final CRC bit. In DATA0 FF stuffing spans the PID and payload.

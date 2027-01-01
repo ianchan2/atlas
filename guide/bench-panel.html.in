@@ -129,7 +129,7 @@ function placeTours(anchor,items){
  anchor.after(panel)
 }
 const usb=['USB · inserted bits','USB low-speed IN token',7,1994,256];
-placeTours(document.querySelector('#catalogue p'),[['1-Wire · compare branches','1-Wire Search ROM pass',0,1704,256],usb,['Sony · decode on B','Sony SIRC',0,0,0]]);
+placeTours(get('catalogue--three-places-to-start'),[['1-Wire · compare branches','1-Wire Search ROM pass',0,1704,256],usb,['Sony · decode on B','Sony SIRC',0,0,0]]);
 placeTours(document.querySelector('#usb pre'),[usb]);
 const set3=document.querySelector('#catalogue--set-3');
 if(set3)placeTours(set3,[['CAN FD · with and without ACK','ISO CAN FD rate-switched base frame',1,912,256],['Elan · choose a key','Elan complemented fields',0,0,0]]);

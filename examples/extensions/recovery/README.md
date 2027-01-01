@@ -8,16 +8,16 @@ The tables below give the expected pin observations. A successful `check` requir
 
 Generate the inputs with Python 3.10 or newer. Choose a new directory.
 
-    python3 -IB examples/extensions/recovery/case.py make recovery-input
+    python3 -IB examples/extensions/recovery/case.py make /tmp/atlas-recovery-input
 
-For fresh RTL and gate captures, use [the extension runner](../README.md) with the IHP libraries and Icarus tools. The runner generates its own inputs and checks both captures.
+For fresh RTL and gate captures, use [the extension runner](../README.md#fresh-simulations) with the IHP libraries and Icarus tools. The runner generates its own inputs and checks both captures.
 
     python3 -IB examples/extensions/run.py recovery --model both \
-        --kit "$PDK_ROOT/ihp-sg13cmos5l/libs.ref" --bin "$ICARUS_BIN" --out fresh-recovery
+        --kit "$KIT" --out "/tmp/atlas-recovery"
 
 To check a single trace separately, supply its input directory and output file.
 
-    python3 -IB examples/extensions/recovery/case.py check fresh-recovery/input fresh-recovery/gate/out.hex
+    python3 -IB examples/extensions/recovery/case.py check /tmp/atlas-recovery/input /tmp/atlas-recovery/gate/out.hex
 
 With a saved capture bundle installed, `python3 -IB examples/extensions/run.py recovery` replays it using the standard library.
 

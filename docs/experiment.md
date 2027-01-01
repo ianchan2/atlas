@@ -1,8 +1,6 @@
 # Six at once
 
-The host starts six jobs in sequence. How can they all change a pin on the same clock?
-
-Each job waits for a different input. By adjusting when those inputs arrive, we can arrange for all six outputs to change at tick **214342**. We then repeat the experiment twice, changing one input at a time.
+The host starts six jobs in sequence. A waits for the SPI controller to select it, B for a UART start bit and D for a quadrature input. C, E and F start with programmed delays. The test bench schedules the inputs so that all six outputs change at tick **214342**. Two more runs change one input at a time, keeping the [six programs](../examples/extensions/mixed/six.asm) fixed.
 
 ![Pin transitions in three trials](simultaneous.svg)
 
@@ -50,4 +48,4 @@ The first version of F waited one clock too long after the MDIO preamble. That s
 python3 -IB examples/extensions/run.py mixed
 ```
 
-The [six programs](../examples/extensions/mixed/six.asm) use scripted digital peers, a dedicated SPI return and ideal pull-ups. The I²C target acknowledges without stretching. The [observer](../examples/extensions/mixed/observe.py) checks all 360,000 clocks and rejects six single-clock mutations. See [how to view the traces](inspection.md).
+The test uses scripted digital peers, a dedicated SPI return and ideal pull-ups. The I²C target acknowledges without stretching. The [observer](../examples/extensions/mixed/observe.py) checks all 360,000 clocks and rejects six single-clock mutations. See [how to view the traces](inspection.md).

@@ -2,11 +2,11 @@
 
 One controller can change both clock polarity and phase while the target keeps the previous register value. For instance, send `02 96`, then `06 01` in mode 0. Switch the controller to mode 1 and send `03 00`. Expect `FF 96` on the return wire.
 
-From the project root, replay the saved pins or request fresh RTL and functional gate simulations. The latter needs the pinned IHP libraries and a new output directory.
+From the project root, replay the saved pins or request fresh RTL and functional gate simulations. For a fresh run, follow the [kit setup](../README.md#fresh-simulations) and choose a new output directory.
 
 ```sh
 python3 -IB examples/extensions/run.py spi_target
-python3 -IB examples/extensions/run.py spi_target --model both --kit "$KIT" --out spi-run
+python3 -IB examples/extensions/run.py spi_target --model both --kit "$KIT" --out "/tmp/atlas-spi_target"
 ```
 
 ## Connect and program

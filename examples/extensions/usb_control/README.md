@@ -16,12 +16,12 @@ The request selects the device descriptor with index zero and wLength 8. The rep
 python3 -IB examples/extensions/run.py usb_control
 ```
 
-To compare new RTL and functional gate traces with the pinned models and tools, use a new output directory.
+To compare new RTL and functional gate traces with the [pinned models and tools](../README.md#fresh-simulations), use a new output directory.
 
 ```sh
 python3 -IB examples/extensions/run.py usb_control --model both \
-  --kit "$IHP_LIBS_REF" --bin "$ICARUS_BIN" --out descriptor-run
-cmp examples/extensions/usb_control/boot.asm descriptor-run/input/boot.asm
+  --kit "$KIT" --out "/tmp/atlas-usb_control"
+cmp examples/extensions/usb_control/boot.asm /tmp/atlas-usb_control/input/boot.asm
 ```
 
 ## Where the decision happens

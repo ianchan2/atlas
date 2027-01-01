@@ -37,11 +37,12 @@ F returns `69` after the change. In [Timing](inspect.html), select C and then **
 
 ## Use a waveform viewer
 
-From the repository root, write a small VCD. Open it in [GTKWave](https://gtkwave.github.io/gtkwave/). The exporter uses Python’s standard library. It refuses to overwrite a file.
+From the repository root, write a small VCD outside the checkout. Open it in [GTKWave](https://gtkwave.github.io/gtkwave/). The exporter uses Python’s standard library. It refuses to overwrite a file.
 
 ```sh
-python3 -IB wave.py peers peers.vcd --start 299408 --stop 299430
-gtkwave peers.vcd
+waves=$(mktemp -d)
+python3 -IB wave.py peers "$waves/peers.vcd" --start 299408 --stop 299430
+gtkwave "$waves/peers.vcd"
 ```
 
 Add `ui7` and `uo6`. The first rises at 77,777 ps and the second falls at 111,111 ps. That is three 90 MHz clock intervals, rounded at the endpoints.
@@ -54,8 +55,8 @@ Add `ui7` and `uo6`. The first rises at 77,777 ps and the second falls at 111,11
 | spi_target | 197210 | 231840 | 57 selections on active-low `ui3`. |
 
 ```sh
-python3 -IB wave.py mixed six.vcd --start 213982 --stop 214703
-python3 -IB wave.py ibus sensor.vcd --start 1319136 --stop 1379900
+python3 -IB wave.py mixed "$waves/six.vcd" --start 213982 --stop 214703
+python3 -IB wave.py ibus "$waves/sensor.vcd" --start 1319136 --stop 1379900
 ```
 
 Time starts at the first sample of each exported interval. The files record pin levels once per clock. A high `external` bit lets the ideal pulled-up line rise. The `drive` bit contributes only while `oe` is asserted. Inspect `pad` for the resulting digital level. These samples cannot show an analog rise or a glitch between clocks.

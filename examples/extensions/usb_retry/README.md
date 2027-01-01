@@ -31,15 +31,15 @@ Use Python 3.10 or newer with assertions enabled. The software review and input 
 
 ```sh
 python3 -IB examples/extensions/usb_retry/review.py
-python3 -IB examples/extensions/usb_retry/case.py make retry-input
+python3 -IB examples/extensions/usb_retry/case.py make /tmp/atlas-retry-input
 ```
 
-For paired RTL and functional gate captures use the model tree and binaries described in the [extension runner guide](../README.md).
+For paired RTL and functional gate captures use the [IHP kit and Icarus tools](../README.md#fresh-simulations).
 
 ```sh
 python3 -IB examples/extensions/run.py usb_retry --model both \
-  --kit "$IHP_LIBS_REF" --bin "$ICARUS_BIN" --out retry-run
-python3 -IB examples/extensions/usb_retry/case.py check retry-run/input retry-run/gate/out.hex
+  --kit "$KIT" --out "/tmp/atlas-usb_retry"
+python3 -IB examples/extensions/usb_retry/case.py check /tmp/atlas-usb_retry/input /tmp/atlas-usb_retry/gate/out.hex
 ```
 
 When the paired capture bundle is present, replay it with `python3 -IB examples/extensions/run.py usb_retry`.

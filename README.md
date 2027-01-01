@@ -1,8 +1,12 @@
 # Atlas
 
-Atlas is a six-lane programmable I/O engine for Tiny Tapeout. Each lane runs a program of up to 256 words. The host can replace one program while the other five keep running.
+Atlas is a programmable I/O engine for Tiny Tapeout. Six lanes share a clock. Each has its own memory and runs a program of up to 256 words. The host can [replace the program on a paused, unlinked lane](docs/host.md#replacing-one-program) while the other five keep running.
 
-Suppose six ports are due to change their outputs on the same clock. If a framing error cancels the UART reply, what happens to the other five?
+Could Atlas emulate a [FlySky iBus temperature sensor](docs/challenge.md)? The task was chosen after the hardware was frozen. The 111-word program answered seven of fifteen previously unseen polls in simulation and correctly ignored the other eight. When a second lane sent 390 UART frames, every sensor output edge stayed on the same clock.
+
+## Six at once
+
+Six ports are due to change their outputs on the same clock. A UART framing error cancels one reply. What happens to the other five?
 
 In the [90 MHz gate simulation](docs/experiment.md), all six pins change at tick **214342**. Repeat the test with a bad stop bit and the UART stays silent. The other five lanes [match the control](docs/experiment.md#take-one-away) for **22,672 clocks**, including their output enables.
 
@@ -20,11 +24,11 @@ In [Interactive → Protocols](Atlas.html#signals), find **Six lanes** in the **
 | A bad stop bit | 237686 | B detects a framing error. PAD4 stays high. |
 | Change one bit | 261606 | B replies normally. A different SPI command changes the first reply bit on A, so UO1 stays high. |
 
-In the [routed delay model](timed/README.md), the six transitions at tick 214342 span 1,161 ps. Static timing analysis gives the 90 MHz result. All measurements here come from digital models. No fabricated chip was tested.
+The [routed delay model](timed/README.md) puts 1,161 ps between the first and last transitions. The [90 MHz timing result](docs/physical.md#at-90-mhz) applies to the block. All results come from digital models. No fabricated chip was tested.
 
 ## Check the result
 
-Run this command from the project root with Python 3.10 or later. It decodes the saved gate capture using only the standard library.
+From the project root, decode the saved gate capture with Python 3.10 or later.
 
 ```sh
 python3 -IB examples/extensions/run.py mixed
@@ -32,13 +36,16 @@ python3 -IB examples/extensions/run.py mixed
 
 Look for `mixed saved 360000`. Under `windows`, the `lanes` entries for `control`, `bad_stop` and `one_bit` should be `ABCDEF`, `ACDEF` and `BCDEF`.
 
-For a test that changes the program itself, run `python3 -IB examples/extensions/run.py switch`. The host first sends a damaged replacement. B continues to answer UART requests. A valid 31-instruction program turns the same pin into a Joybus responder. The host then switches back to UART without rebooting. In the [routed comparison](examples/extensions/switch/README.md), all 218 nonserial transitions match the host-idle run to the picosecond in each of the three cases.
+To [change protocols on the same pin](examples/extensions/switch/README.md), run `python3 -IB examples/extensions/run.py switch`. B rejects a damaged update and continues answering UART requests. A valid 31-word program turns B into a Joybus ID responder. The host then restores UART without rebooting. In the [routed comparison](timed/README.md), all 218 nonserial transitions in each case match the quiet run to the picosecond.
+
+Run `python3 -IB ci/verify.py --replay` in a clean checkout. Use a separate copy for exercises. The inventory check rejects extra files.
 
 ## Further reading
 
-- [Write a first program](docs/pulse.md) or [follow a byte through a lane](docs/guide.md).
+- [Follow a byte through a lane](docs/guide.md) or try [UART, SPI and I²C](docs/peripherals.md).
+- [Write a first program](docs/pulse.md), [assemble it](docs/lanes.md#assembly) or look up an [instruction](docs/isa.md).
 - [Recover a drifting clock](examples/extensions/ether_sync/README.md), [retry a USB transfer](examples/extensions/usb_ep0/README.md) or [relay an FSI tag](examples/extensions/fsi/README.md).
 - [Browse the catalogue](docs/catalogue.md) and [compare protocol exchanges](docs/protocols.md).
-- [Reproduce the checks](docs/verification.md), [inspect the layout](docs/physical.md) or [rebuild it from source](docs/hardening.md).
+- [Check the results](docs/verification.md), [inspect the layout](docs/physical.md) or [rebuild it from source](docs/hardening.md).
 
 [Design history](docs/history.md) · [Development and review](docs/method.md) · [Credits](docs/credits.md) · [Notice](NOTICE) · [License](LICENSE)

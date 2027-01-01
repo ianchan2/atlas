@@ -30,9 +30,9 @@ Drain the results before rearming. Success returns the pointer, three data posit
 
 ## Replay and checks
 
-From the repository root, use the [extension runner](../README.md) with the appropriate model and kit. For example, for a new RTL trace use
+From the repository root, use the [extension runner](../README.md#fresh-simulations) with the appropriate model and kit. For example, for a new RTL trace use
 
-    python3 -IB examples/extensions/run.py eeprom --model rtl --kit "$KIT" --out NEW_DIR
+    python3 -IB examples/extensions/run.py eeprom --model rtl --kit "$KIT" --out "/tmp/atlas-eeprom"
 
 For a separate input and trace review use
 

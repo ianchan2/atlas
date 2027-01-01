@@ -6,11 +6,11 @@ This is a **digital Classical CAN exercise** on one synthetic wire. Keep it in t
 
 ## Reproduce
 
-Run from the package root. The first command checks saved samples. The second generates a fresh comparison with the pinned IHP libraries and a new output directory.
+Run from the package root. The first command checks saved samples. The second compares new RTL and gate captures. Follow the [kit setup](../README.md#fresh-simulations) and choose a fresh output directory.
 
 ```sh
 python3 -IB examples/extensions/run.py arbitration
-python3 -IB examples/extensions/run.py arbitration --model both --kit "$KIT" --out can-run
+python3 -IB examples/extensions/run.py arbitration --model both --kit "$KIT" --out "/tmp/atlas-arbitration"
 ```
 
 One verified cold load serves nine jobs. Each job starts with one host PUSH. A low pulse on UI3 launches the frame. The host link stays idle during the bit stream, then a POP reads one status byte. Changing the peer stimulus changes the lane's decisions without changing the firmware or selecting a different entry page.
