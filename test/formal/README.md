@@ -103,3 +103,5 @@ reachability from power-up. No such boundary is forced in induction.
 The checks are unit safety properties. They leave progress, top-level
 wiring, analog behavior and end-to-end boot to other evidence. See the
 [host contract](../../docs/host.md) and [pin regressions](../../docs/verification.md).
+
+[Execution and queue bounds](limits.md) cover the watchdog, recovery steps and mandatory cold writes.
