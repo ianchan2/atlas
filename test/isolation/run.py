@@ -187,7 +187,7 @@ wire same_dout = l_dout{i} == r_dout{i};
 def yosys(work, label, script, logs):
     dst = logs/(label+'.log')
     with dst.open('xb') as f:
-        rc = sp.run(['yosys','-p',script],cwd=work,stdout=f,stderr=sp.STDOUT,timeout=180).returncode
+        rc = sp.run(['yosys','-p',script],cwd=work,stdout=f,stderr=sp.STDOUT,timeout=1500).returncode
     txt = dst.read_text()
     if rc:
         print(txt[-1600:])
@@ -213,7 +213,7 @@ def run(label, files, logs, target, expanded):
         (w/'pair.sv').write_text(miter(ports,target,peers))
         script = ('read_json step.json; read_verilog -sv pair.sv; hierarchy -check -top pair; '
                   'proc; flatten; opt -full -keepdc; check -assert; ')
-        sat = 'sat -timeout 55 -enable_undef -set-def-inputs '
+        sat = 'sat -timeout 300 -enable_undef -set-def-inputs '
         names = ('ok idle_pre idle_ok env pin_ok step_ok inv_ok pad_ok mem_ok control_ok r_state_q r_state_d '
                  'r_shift_q r_word_index_q r_prev_cs_q r_ui_prev_q r_image_q r_image_d '
                  'r_backup_q r_backup_d r_see_flip r_see_rollback r_dout_d l_uio_oe r_uio_oe '

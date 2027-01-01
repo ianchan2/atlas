@@ -10,6 +10,8 @@ python3 -IB test/isolation/run.py --all-lanes --logs /tmp/atlas-proof
 
 Choose a fresh directory outside the checkout, or omit `--logs`. Omit `--all-lanes` for the original B scope. No PDK is needed.
 
+The hosted ARM64 runner reached the original 55-second solver limit on lane C. Each SAT query now has 300 seconds and each Yosys process has 1,500 seconds for the group of queries. A timeout still fails the run. The assertions, assumptions, cover goals and negative controls are unchanged.
+
 ## Where the guarantee starts
 
 - Match peer and configuration state in a live session, including unused queue storage. Pending peer events need an enabled source. Keep reset inactive and the chip selected. No route may enter or leave the target. The other five lanes can interact. Disable the A/B listener for A or B replacement. For C–F it can remain armed with equal bridge state.

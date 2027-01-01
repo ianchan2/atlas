@@ -2707,6 +2707,7 @@ cmp /tmp/atlas-next/recovery/summary.json timed/capture/recovery.json</pre>
 <p>From the project root with Python 3.10+ and Yosys on PATH (tested with 0.72+120, <code>792a22c39</code>), run</p>
 <pre>python3 -IB test/isolation/run.py --all-lanes --logs /tmp/atlas-proof</pre>
 <p>Choose a fresh directory outside the checkout, or omit <code>--logs</code>. Omit <code>--all-lanes</code> for the original B scope. No PDK is needed.</p>
+<p>The hosted ARM64 runner reached the original 55-second solver limit on lane C. Each SAT query now has 300 seconds and each Yosys process has 1,500 seconds for the group of queries. A timeout still fails the run. The assertions, assumptions, cover goals and negative controls are unchanged.</p>
 <h2 id="source-testisolationreadmemd--where-the-guarantee-starts">Where the guarantee starts</h2>
 <ul>
 <li>Match peer and configuration state in a live session, including unused queue storage. Pending peer events need an enabled source. Keep reset inactive and the chip selected. No route may enter or leave the target. The other five lanes can interact. Disable the A/B listener for A or B replacement. For C–F it can remain armed with equal bridge state.</li>
@@ -47104,7 +47105,7 @@ wire same_dout = l_dout{i} == r_dout{i};
 def yosys(work, label, script, logs):
     dst = logs/(label+&#x27;.log&#x27;)
     with dst.open(&#x27;xb&#x27;) as f:
-        rc = sp.run([&#x27;yosys&#x27;,&#x27;-p&#x27;,script],cwd=work,stdout=f,stderr=sp.STDOUT,timeout=180).returncode
+        rc = sp.run([&#x27;yosys&#x27;,&#x27;-p&#x27;,script],cwd=work,stdout=f,stderr=sp.STDOUT,timeout=1500).returncode
     txt = dst.read_text()
     if rc:
         print(txt[-1600:])
@@ -47130,7 +47131,7 @@ def run(label, files, logs, target, expanded):
         (w/&#x27;pair.sv&#x27;).write_text(miter(ports,target,peers))
         script = (&#x27;read_json step.json; read_verilog -sv pair.sv; hierarchy -check -top pair; &#x27;
                   &#x27;proc; flatten; opt -full -keepdc; check -assert; &#x27;)
-        sat = &#x27;sat -timeout 55 -enable_undef -set-def-inputs &#x27;
+        sat = &#x27;sat -timeout 300 -enable_undef -set-def-inputs &#x27;
         names = (&#x27;ok idle_pre idle_ok env pin_ok step_ok inv_ok pad_ok mem_ok control_ok r_state_q r_state_d &#x27;
                  &#x27;r_shift_q r_word_index_q r_prev_cs_q r_ui_prev_q r_image_q r_image_d &#x27;
                  &#x27;r_backup_q r_backup_d r_see_flip r_see_rollback r_dout_d l_uio_oe r_uio_oe &#x27;
