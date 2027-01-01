@@ -1,28 +1,40 @@
-# Can a B update move another lane’s pins?
+# Can updating one lane move another lane’s pins?
 
-**No, within the contract below.** On each clock the two copies agree on UO1–3, UO5–7 and the seven non-B pads’ data and enables. That covers 20 bits, including data on released pins, across all eight pin maps. B itself can run different code. If B starts idle in both copies with equal pin registers, all 23 bits except the serial reply agree.
+**No, under the conditions below.** The check pairs two copies of the wrapper. Either host may manage one chosen lane while the other five keep working. At each clock, all peers’ dedicated outputs, bidirectional data and output enables must match, even on released pads. The target can run different code. If it starts idle in both copies with equal pin registers, all 23 output bits except the serial reply match.
 
 From the project root with Python 3.10+ and Yosys on PATH (tested with 0.72+120, `792a22c39`), run
 
 ```sh
-python3 -IB test/isolation/run.py --logs /tmp/atlas-proof
+python3 -IB test/isolation/run.py --all-lanes --logs /tmp/atlas-proof
 ```
 
-Choose a fresh directory outside the checkout, or omit `--logs`. No PDK is needed.
+Choose a fresh directory outside the checkout, or omit `--logs`. Omit `--all-lanes` for the original B scope. No PDK is needed.
 
 ## Where the guarantee starts
 
-- Start with equal peer and configuration state in a live session, including unused queue storage. A pending peer event must have an enabled source. Keep reset inactive and the chip selected. Disable the A/B listener. No route may enter or leave B. The other five lanes can interact.
-- Match external inputs and their sampled histories except UI0–2, UI5 and B’s mapped UIO4 or UIO0. Wiring B back into another input can violate this condition.
-- Either host can stay quiet or send the [listed frames](property.svh) for B pause, resume, replacement, rollback, retirement, query or cache read. Restrictions apply to the **received** lane and header on synchronized strobes 4 and 18. Start with a consistent parser as defined by `valid`. Payloads, complements and tags can differ or be wrong.
-- Each peer SRAM starts equal across copies, including pending reads. Assume deterministic identical read and hold behavior. The proof shares an arbitrary read word per peer, checks equal addresses and enables and rules out writes. BIST is tied off. B and trace reads vary independently.
-- For the stronger idle case, B has empty queues, no busy, stop or waiting flag and service mode zero.
+- Match peer and configuration state in a live session, including unused queue storage. Pending peer events need an enabled source. Keep reset inactive and the chip selected. No route may enter or leave the target. The other five lanes can interact. Disable the A/B listener for A or B replacement. For C–F it can remain armed with equal bridge state.
+- Match peer inputs and sampled histories. Serial UI0–2 and the target inputs may differ. Connecting a target output back into a peer input can violate this condition. The [wrapper](../../src/project.v) applies the cold map to pads before sampling and after drive selection. The proof leaves all eight maps free.
 
-## What passed
+| Target | Private UI | Private UO | Private UIO on map 0 | Peer bits checked |
+|---|---|---|---|---:|
+| A | 3–4 | 1–3 | 0 | 18 |
+| B | 5 | 4 | 4 | 20 |
+| C | 7 | 6 | 6–7 | 18 |
+| D | 6 | 7 | 2 | 20 |
+| E | — | 5 | 1 | 20 |
+| F | — | — | 3, 5 | 19 |
 
-[The driver](run.py) checks the RTL hashes, flattens the actual wrapper, then exposes all 3,462 flop bits and seven memory interfaces. It ties 2,642 current state bits across two copies and proves equality of their **next** values. Three SAT checks passed. Pending peer events retain a source. Every allowed edge preserves the relation and agrees on peer pins. Idle B also stays idle with matching pins. Repeating the step gives safety for any length. This assumes a related binary starting state. It does not establish convergence from cold boot, progress, tag arithmetic, macro internals, trace or host equality, or timing between clocks.
+- Either host can stay quiet or send target pause, resume, replacement, rollback, retirement, query or cache read. Start with a consistent parser as defined by [`valid`](property.svh). Restrictions apply to the **received** lane and header on synchronized strobes 4 and 18. Bank data, complements and tags may differ or be wrong.
+- Each peer SRAM starts equal across copies, including pending reads. Assume deterministic identical read and hold behavior. The proof shares an arbitrary read word per peer, checks equal addresses and enables and rules out writes. BIST is tied off. Target and trace reads vary independently.
+- The stronger idle case requires empty target queues, no busy, stop or waiting flag and service mode zero.
 
-The checks also predict B’s final tag decision, inactive half selection, close acknowledgement and bank changes on install, rollback or retirement. Six single-edge witnesses exercise a B write while A drives, good and bad tags, installation while A launches, rollback and mismatch rejection. They illustrate local decisions without proving full histories. Five [RTL edits](mutants.py), each applied to both copies, exposed an extra C bank flip, a rollback targeting A, an A memory write, lost A drive and a missed A launch.
+## What the solver checks
+
+[The driver](run.py) hashes the RTL, flattens the wrapper and exposes all 3,462 flop bits and seven memory interfaces. It ties shared current state across two copies and checks **next** state. Three proofs per target cover pending-event preservation, peer isolation and management, and the idle case. These one-edge implications repeat for any number of clocks from a related binary state. They do not establish convergence from cold boot, progress, CRC accumulation, macro internals, trace or host equality, or timing between clocks.
+
+The checks also predict tag acceptance, inactive half selection, close ACK and bank changes. Each target has eight single-edge witnesses, one per map. They exercise a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the last witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.
+
+Five [RTL edits](mutants.py) applied to both copies during B management must expose an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.
 
 ## A reachable check
 
