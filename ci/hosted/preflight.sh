@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch public, fixed inputs on an ephemeral ARM runner. CAD has no network.
 set -euo pipefail
-test "$GITHUB_REPOSITORY" = ianchan2/jane-street-asic
+test "$GITHUB_REPOSITORY" = ianchan2/atlas
 test "$GITHUB_EVENT_NAME" = workflow_dispatch
 test "$GITHUB_REF" = refs/heads/main
 test "$REVIEWED" = "$GITHUB_SHA"

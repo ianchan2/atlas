@@ -44,17 +44,17 @@ The [saved replay workflow](../.github/workflows/verify.yml) checks a clean chec
 
 ## Hosted rebuild result
 
-For later revisions, open the [rebuild runs on main](https://github.com/ianchan2/jane-street-asic/actions/workflows/atlas-rebuild.yml?query=branch%3Amain). Check the commit and all three job results for the revision you are reviewing. The measurements below belong to `f019a125`.
+For later revisions, open the [rebuild runs on main](https://github.com/ianchan2/atlas/actions/workflows/atlas-rebuild.yml?query=branch%3Amain). Check the commit and all three job results for the revision you are reviewing. The measurements below belong to `f019a125`.
 
-All three jobs in [run 53062527473](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473) passed for [commit f019a125](https://github.com/ianchan2/jane-street-asic/commit/f019a1251a24068ae9058c37324567c0ce9a3913). The [receipt](../evidence/hosted.json) records that revision’s measurements and SHA-256 digests.
+All three jobs in [run 53062527473](https://github.com/ianchan2/atlas/actions/runs/53062527473) passed for [commit f019a125](https://github.com/ianchan2/atlas/commit/f019a1251a24068ae9058c37324567c0ce9a3913). The [receipt](../evidence/hosted.json) records that revision’s measurements and SHA-256 digests.
 
-The [ARM64 route](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164310704553) started from eight RTL files and the pinned Tiny Tapeout inputs. The step 47 repair inserted 19 cells and retained all 34,476 prior placements. The new LEF and gate netlist matched exactly. Replacing just the 24-byte date fields in one GDS library record and 326 structure records reproduced the hosted GDS byte for byte.
+The [ARM64 route](https://github.com/ianchan2/atlas/actions/runs/53062527473/job/164310704553) started from eight RTL files and the pinned Tiny Tapeout inputs. The step 47 repair inserted 19 cells and retained all 34,476 prior placements. The new LEF and gate netlist matched exactly. Replacing just the 24-byte date fields in one GDS library record and 326 structure records reproduced the hosted GDS byte for byte.
 
 All [six 90 MHz reports](physical.md#at-90-mhz) matched their recorded hashes. Minimum setup and hold slack were +0.240179 ns and +0.033536 ns. Both rails connected after stripe extension. With assumed sources, worst nominal drops were 575 µV on VPWR and 396 µV on VGND.
 
 **Magic DRC still failed.** The stock run exited 2. Two independent checks placed all 355,400 raw markers strictly inside seven SRAMs, the exception described in the [SRAM guidance](https://blog.janestreet.com/protocol-emulator-asic-competition/#faq). The conditional continuation exited 0 and retained the failure. Netgen matched DEF/LEF extraction against powered Verilog using SRAM stubs. This comparison does not cover the transistors inside the memories.
 
-The [Tiny Tapeout precheck](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012819) passed all ten tests on the new package. The [zero-delay gate replay](https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012796) matched 622,838 pin samples and both decoded results. The [routed turnaround tests](../timed/README.md#bus-turnaround) are separate local experiments.
+The [Tiny Tapeout precheck](https://github.com/ianchan2/atlas/actions/runs/53062527473/job/164367012819) passed all ten tests on the new package. The [zero-delay gate replay](https://github.com/ianchan2/atlas/actions/runs/53062527473/job/164367012796) matched 622,838 pin samples and both decoded results. The [routed turnaround tests](../timed/README.md#bus-turnaround) are separate local experiments.
 
 ## Audit the separate ARM rebuild
 

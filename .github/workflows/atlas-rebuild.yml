@@ -19,7 +19,7 @@ concurrency:
 jobs:
   route:
     if: >-
-      github.event_name == 'workflow_dispatch' && github.repository == 'ianchan2/jane-street-asic' &&
+      github.event_name == 'workflow_dispatch' && github.repository == 'ianchan2/atlas' &&
       github.event.repository.private == false && github.ref == 'refs/heads/main' &&
       inputs.revision == github.sha
     runs-on: ubuntu-24.04-arm

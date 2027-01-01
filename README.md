@@ -6,7 +6,7 @@ Atlas is a programmable I/O engine for Tiny Tapeout. Six lanes can respond on th
 
 The host loads a program of up to 256 words per lane. It can [replace the program on a paused, unlinked lane](docs/host.md#replacing-one-program) while the other five keep running.
 
-[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. The guide runs offline.
+[Download the ZIP](https://github.com/ianchan2/atlas/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. The guide runs offline.
 
 ## Capabilities
 

@@ -29,7 +29,7 @@ The pre-repair slack comes from the [original route](../evidence/rebuild.json). 
 
 In [Interactive → Layout](../Atlas.html#placement), select **B**, zoom in and switch from **Map** to **Blend**. The labels stay put. Choose **GDS** to see the original raster without the lane colors. One pixel represents about 0.10 µm. Extra zoom enlarges the pixels.
 
-The raster comes from the [Tiny Tapeout action](https://github.com/ianchan2/jane-street-asic/actions/runs/52927505074) on the same GDS. The viewer loads the 17,242 × 7,106 image only on request. Use the GDS itself in KLayout to inspect a layer or measure a spacing. The colored placement map and selected wire centerlines explain function. They cannot establish geometry or timing.
+The raster comes from the [Tiny Tapeout action](https://github.com/ianchan2/atlas/actions/runs/52927505074) on the same GDS. The viewer loads the 17,242 × 7,106 image only on request. Use the GDS itself in KLayout to inspect a layer or measure a spacing. The colored placement map and selected wire centerlines explain function. They cannot establish geometry or timing.
 
 ## At 90 MHz
 
