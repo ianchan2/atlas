@@ -73,7 +73,7 @@ The [hosted rebuild of f019a125](docs/hardening.md#hosted-rebuild-result) reprod
 
 ## Programming
 
-[Write a five-word program](docs/pulse.md) to generate a 100 ns pulse, then try [UART, SPI and I²C](docs/peripherals.md) or [build a USB token](docs/usb.md). Use a separate copy for exercises. The inventory check rejects extra files.
+[Write a five-word program](docs/pulse.md) to generate a 100 ns pulse, then try [UART, SPI and I²C](docs/peripherals.md) or [build a USB token](docs/usb.md). With Icarus Verilog you can [edit an SPI controller and check its pins](docs/peripherals.md#edit-an-spi-controller). Use a separate copy for exercises. The inventory check rejects extra files.
 
 ### Further reading
 

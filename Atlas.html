@@ -167,7 +167,7 @@ python3 -IB timed/extend.py switch --saved</pre>
 <p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout for the <a href="#verification">full replay</a>. <a href="#inspection">Read the pins</a> or <a href="#trace">compare response times</a>.</p>
 <p>The <a href="#hardening--hosted-rebuild-result">hosted rebuild of f019a125</a> reproduced the layout from RTL and passed all ten Tiny Tapeout checks. The remaining Magic markers lie inside the SRAMs.</p>
 <h2 id="intro--programming">Programming</h2>
-<p><a href="#first-program">Write a five-word program</a> to generate a 100 ns pulse, then try <a href="#peripherals">UART, SPI and I²C</a> or <a href="#usb">build a USB token</a>. Use a separate copy for exercises. The inventory check rejects extra files.</p>
+<p><a href="#first-program">Write a five-word program</a> to generate a 100 ns pulse, then try <a href="#peripherals">UART, SPI and I²C</a> or <a href="#usb">build a USB token</a>. With Icarus Verilog you can <a href="#peripherals--edit-an-spi-controller">edit an SPI controller and check its pins</a>. Use a separate copy for exercises. The inventory check rejects extra files.</p>
 <h3 id="intro--further-reading">Further reading</h3>
 <p><a href="#protocols">Compare protocol exchanges</a>, <a href="#source-examplesextensionsethersyncreadmemd">recover a drifting clock</a>, <a href="#source-examplesextensionsusbenumreadmemd">enumerate a USB device</a> or <a href="#source-examplesextensionsfsireadmemd">relay an FSI tag</a>. The <a href="#catalogue">catalogue</a> includes more firmware examples.</p>
 <h2 id="intro--reference">Reference</h2>
@@ -552,6 +552,13 @@ print(&quot;Image bytes&quot;, len(image))
 print(&quot;Verified pulse.boot&quot;, len(boot), boot[-2:].hex())
 PY</pre>
 <p>The <a href="#lanes--assembly">assembler image</a> is 3,078 bytes. The 6,158 bytes in <code>pulse.boot</code> contain that image, its bitwise complement and a two-byte tag. Check for <code>0218</code> with nine clocks high or <code>23f7</code> with ten. Everything so far runs offline.</p>
+<h2 id="first-program--load-the-edited-program-into-rtl">Load the edited program into RTL</h2>
+<p>With Python 3.10 or later and Icarus Verilog (<code>iverilog</code> and <code>vvp</code> on PATH), run the ten-clock version from the project root. This <a href="#source-examplespinlabpy">pin test</a> uses the wrapper RTL and <a href="#source-exampleslabmemorysv">synchronous memory models</a>. It needs no PDK. For the original program use <code>--pulse 9</code>.</p>
+<pre>work=$(mktemp -d &quot;${TMPDIR:-/tmp}/atlas.XXXXXX&quot;)
+python3 -IB examples/pin_lab.py pulse.asm &quot;$work/pulse&quot; --pulse 10</pre>
+<p>You can pass the saved <code>pulse.boot</code> in place of <code>pulse.asm</code>. The <a href="#source-fixturepy">host</a> clocks the <a href="#host--cold-boot">boot stream</a> into the simulated chip on UI0–2. It checks all 3,078 echoed bytes on UO0 and the separate ACK at tick 197097. This bench idles for 16 clocks after reset, four more than the <a href="#host--first-exchange">counter example</a>.</p>
+<p>The host pushes <code>AA</code>. Expect the PUSH grant at 197193, UO2 high from tick 197196 through 197205 inclusive and a POP returning <code>AA</code>. The test checks every sample against the expected width. Running the same ten-clock program with <code>--pulse 9</code> in a new output directory should fail at tick 197205.</p>
+<p>Next, <a href="#peripherals--edit-an-spi-controller">change the bit order and rate of an SPI controller</a>.</p>
 <h2 id="first-program--trigger-it-optional">Trigger it (optional)</h2>
 <p>A separate <a href="#host--clocking-one-window">serial transport</a> must clock the pins. For <a href="#host--cold-boot">cold boot</a>, send the entire file MSB first in one window. Check the original image echoed during the complement and the separate close ACK with <code>host.boot_receipt(image, wire, ack)</code>. Here <code>wire</code> holds all 6,158 bytes sampled from DOUT. Reset on failure.</p>
 <p>After a verified boot, send the 18-bit word <code>04155</code> hex to push <code>AA</code> into A. Check the ACK and write grant. Once the result is ready, send <code>02001</code> to pop it. Check the ACK, read grant, error flag and returned byte. Only a pin measurement confirms the external pulse width.</p>
@@ -606,6 +613,28 @@ PY</pre>
 <tr><td>1</td><td>90 / 60</td><td>400 kHz</td><td>B1</td><td>A6</td></tr>
 </tbody></table></div>
 <p>Try <code>python3 -IB check_io.py spi_modes</code> and <code>python3 -IB check_io.py i2c_rates</code>. These nominal bit rates assume an ideal timebase and immediate line release. Measure the actual bus before using the programs on a board.</p>
+<h2 id="peripherals--edit-an-spi-controller">Edit an SPI controller</h2>
+<p><code>check_io.py spi_modes</code> regenerates the original case from <a href="#source-examplesspimodescasepy">Python</a>. Editing the listing does not change that replay. Here we assemble a copy of <a href="#source-examplesspimodesbootasm">the listing</a> and run the new image on the <a href="#source-srcprojectv">RTL wrapper</a>.</p>
+<p>Use Python 3.10 or later, a POSIX shell and Icarus Verilog. Run all three blocks from the project root in one shell. If <code>python3</code> is older, use a newer interpreter such as <code>python3.12</code>. Put <code>iverilog</code> and <code>vvp</code> on PATH or pass their directory with <code>--bin</code> to the <a href="#source-examplespinlabpy">pin test</a>.</p>
+<p>At 60 MHz the original page 0 takes 12 clocks per half period. The host pushes <code>B2</code>. Expect MOSI to send <code>10110010</code> and SCK to rise every 24 clocks. A scripted peer sends <code>69</code> on UIO0. The POP should return <code>69</code>.</p>
+<pre>work=$(mktemp -d &quot;${TMPDIR:-/tmp}/atlas.XXXXXX&quot;)
+src=examples/spi_modes/boot.asm
+python3 -IB examples/pin_lab.py &quot;$src&quot; &quot;$work/original&quot; --spi msb --half 12</pre>
+<p>Now change page 0 to 2 MHz, least significant bit first. At 15 clocks per half period, <a href="#isa--pins-and-polling">SEND</a> gets 14 clocks after a one-clock PIN. TAKE gets 12 after a three-clock PIN. Page 0 now takes 288 clocks. The other pages still take 231.</p>
+<pre>sed &#x27;1,/^\.page 1$/ {
+s/\.deadline 231/.deadline 288/
+s/PIN SCK LOW 12/PIN SCK LOW 15/
+s/SEND MOSI MSB 11/SEND MOSI LSB 14/
+s/TAKE MISO MSB 9/TAKE MISO LSB 12/
+s/DELAY 11/DELAY 14/
+s/PIN CS HIGH 12/PIN CS HIGH 15/
+}&#x27; &quot;$src&quot; &gt; &quot;$work/lsb.asm&quot;
+python3 -IB tools/atlas_asm.py &quot;$work/lsb.asm&quot; --image &quot;$work/lsb.bin&quot;</pre>
+<p>Predict the pins before running the new image. UO1 should fall 19 clocks after the PUSH acknowledgment and stay low for 255 clocks. UO2 should rise 15 clocks later and every 30 clocks thereafter, eight times. Read UO3 just before each rise. The bits should now be <code>01001101</code>. The peer sends <code>10010110</code>, so the host still gets <code>69</code>. Checking the returned byte alone would miss the change on MOSI.</p>
+<pre>python3 -IB examples/pin_lab.py &quot;$work/lsb.bin&quot; &quot;$work/edited&quot; --spi lsb --half 15</pre>
+<p>Look for tag <code>4a49</code>, CS low from 197212 up to but excluding 197467, and the first SCK rise at 197227. The options set the peer timing and expected pins. The program in the image determines what the chip sends.</p>
+<p>In <code>$work/edited</code>, compare the 3,078-byte <a href="#lanes--assembly">image</a> in <code>image.bin</code> with the 6,158-byte <a href="#host--cold-boot">serial stream</a> in <code>load.boot</code>. The host schedules reset, boot, PUSH and POP in advance. The <a href="#source-testpinssv">bench</a> drives the inputs in <code>stim.txt</code> and records UO, UIO enable and UIO data each clock in <code>rtl/out.hex</code>. After the run the checker reads the boot echo, ACKs and grants from UO0.</p>
+<p>The default <a href="#source-exampleslabmemorysv">memory models</a> have no initial program or physical delays. Add <code>--kit &quot;$KIT&quot;</code> with the <a href="#verification--run-the-simulator">pinned SRAM models</a> for a second RTL run in a new directory.</p>
 <h2 id="peripherals--reproduce-one-result">Reproduce one result</h2>
 <pre>python3 -IB check_io.py spi
 python3 -IB check_io.py spi --kit &quot;$KIT&quot;</pre>
@@ -2598,22 +2627,33 @@ cmp /tmp/atlas-next/recovery/summary.json timed/capture/recovery.json</pre>
 </ul>
 <h2 id="source-timedreadmemd--limits">Limits</h2>
 <p>This is a propagation experiment. It omits 3,427 SDF timing-check groups. The 6,840 zero-window setup/hold warnings from the functional library mean those checks cannot fire. Use the separate <a href="#physical">extracted timing results</a> for setup and hold across operating corners. Digital resolution, inertial filtering and event coalescing limit the pulse test. Ideal external levels, clock sources and pull-ups omit pad and board behavior, analog I/O and metastability.</p></article>
-<article class="srcpage" id="source-testisolationreadmemd"><p class="source-path"><a href="test/isolation/README.md" target="_blank" rel="noopener noreferrer">test/isolation/README.md</a> · Use Back to return.</p><h1 id="source-testisolationreadmemd--can-a-b-update-move-another-lanes-pins">Can a B update move another lane’s pins?</h1>
-<p><strong>No, within the contract below.</strong> On each clock the two copies agree on UO1–3, UO5–7 and the seven non-B pads’ data and enables. That covers 20 bits, including data on released pins, across all eight pin maps. B itself can run different code. If B starts idle in both copies with equal pin registers, all 23 bits except the serial reply agree.</p>
+<article class="srcpage" id="source-testisolationreadmemd"><p class="source-path"><a href="test/isolation/README.md" target="_blank" rel="noopener noreferrer">test/isolation/README.md</a> · Use Back to return.</p><h1 id="source-testisolationreadmemd--can-updating-one-lane-move-another-lanes-pins">Can updating one lane move another lane’s pins?</h1>
+<p><strong>No, under the conditions below.</strong> The check pairs two copies of the wrapper. Either host may manage one chosen lane while the other five keep working. At each clock, all peers’ dedicated outputs, bidirectional data and output enables must match, even on released pads. The target can run different code. If it starts idle in both copies with equal pin registers, all 23 output bits except the serial reply match.</p>
 <p>From the project root with Python 3.10+ and Yosys on PATH (tested with 0.72+120, <code>792a22c39</code>), run</p>
-<pre>python3 -IB test/isolation/run.py --logs /tmp/atlas-proof</pre>
-<p>Choose a fresh directory outside the checkout, or omit <code>--logs</code>. No PDK is needed.</p>
+<pre>python3 -IB test/isolation/run.py --all-lanes --logs /tmp/atlas-proof</pre>
+<p>Choose a fresh directory outside the checkout, or omit <code>--logs</code>. Omit <code>--all-lanes</code> for the original B scope. No PDK is needed.</p>
 <h2 id="source-testisolationreadmemd--where-the-guarantee-starts">Where the guarantee starts</h2>
 <ul>
-<li>Start with equal peer and configuration state in a live session, including unused queue storage. A pending peer event must have an enabled source. Keep reset inactive and the chip selected. Disable the A/B listener. No route may enter or leave B. The other five lanes can interact.</li>
-<li>Match external inputs and their sampled histories except UI0–2, UI5 and B’s mapped UIO4 or UIO0. Wiring B back into another input can violate this condition.</li>
-<li>Either host can stay quiet or send the <a href="#source-testisolationpropertysvh">listed frames</a> for B pause, resume, replacement, rollback, retirement, query or cache read. Restrictions apply to the <strong>received</strong> lane and header on synchronized strobes 4 and 18. Start with a consistent parser as defined by <code>valid</code>. Payloads, complements and tags can differ or be wrong.</li>
-<li>Each peer SRAM starts equal across copies, including pending reads. Assume deterministic identical read and hold behavior. The proof shares an arbitrary read word per peer, checks equal addresses and enables and rules out writes. BIST is tied off. B and trace reads vary independently.</li>
-<li>For the stronger idle case, B has empty queues, no busy, stop or waiting flag and service mode zero.</li>
+<li>Match peer and configuration state in a live session, including unused queue storage. Pending peer events need an enabled source. Keep reset inactive and the chip selected. No route may enter or leave the target. The other five lanes can interact. Disable the A/B listener for A or B replacement. For C–F it can remain armed with equal bridge state.</li>
+<li>Match peer inputs and sampled histories. Serial UI0–2 and the target inputs may differ. Connecting a target output back into a peer input can violate this condition. The <a href="#source-srcprojectv">wrapper</a> applies the cold map to pads before sampling and after drive selection. The proof leaves all eight maps free.</li>
 </ul>
-<h2 id="source-testisolationreadmemd--what-passed">What passed</h2>
-<p><a href="#source-testisolationrunpy">The driver</a> checks the RTL hashes, flattens the actual wrapper, then exposes all 3,462 flop bits and seven memory interfaces. It ties 2,642 current state bits across two copies and proves equality of their <strong>next</strong> values. Three SAT checks passed. Pending peer events retain a source. Every allowed edge preserves the relation and agrees on peer pins. Idle B also stays idle with matching pins. Repeating the step gives safety for any length. This assumes a related binary starting state. It does not establish convergence from cold boot, progress, tag arithmetic, macro internals, trace or host equality, or timing between clocks.</p>
-<p>The checks also predict B’s final tag decision, inactive half selection, close acknowledgement and bank changes on install, rollback or retirement. Six single-edge witnesses exercise a B write while A drives, good and bad tags, installation while A launches, rollback and mismatch rejection. They illustrate local decisions without proving full histories. Five <a href="#source-testisolationmutantspy">RTL edits</a>, each applied to both copies, exposed an extra C bank flip, a rollback targeting A, an A memory write, lost A drive and a missed A launch.</p>
+<div class="table"><table class=""><thead><tr><th>Target</th><th>Private UI</th><th>Private UO</th><th>Private UIO on map 0</th><th>Peer bits checked</th></tr></thead><tbody>
+<tr><td>A</td><td>3–4</td><td>1–3</td><td>0</td><td>18</td></tr>
+<tr><td>B</td><td>5</td><td>4</td><td>4</td><td>20</td></tr>
+<tr><td>C</td><td>7</td><td>6</td><td>6–7</td><td>18</td></tr>
+<tr><td>D</td><td>6</td><td>7</td><td>2</td><td>20</td></tr>
+<tr><td>E</td><td>—</td><td>5</td><td>1</td><td>20</td></tr>
+<tr><td>F</td><td>—</td><td>—</td><td>3, 5</td><td>19</td></tr>
+</tbody></table></div>
+<ul>
+<li>Either host can stay quiet or send target pause, resume, replacement, rollback, retirement, query or cache read. Start with a consistent parser as defined by <a href="#source-testisolationpropertysvh"><code>valid</code></a>. Restrictions apply to the <strong>received</strong> lane and header on synchronized strobes 4 and 18. Bank data, complements and tags may differ or be wrong.</li>
+<li>Each peer SRAM starts equal across copies, including pending reads. Assume deterministic identical read and hold behavior. The proof shares an arbitrary read word per peer, checks equal addresses and enables and rules out writes. BIST is tied off. Target and trace reads vary independently.</li>
+<li>The stronger idle case requires empty target queues, no busy, stop or waiting flag and service mode zero.</li>
+</ul>
+<h2 id="source-testisolationreadmemd--what-the-solver-checks">What the solver checks</h2>
+<p><a href="#source-testisolationrunpy">The driver</a> hashes the RTL, flattens the wrapper and exposes all 3,462 flop bits and seven memory interfaces. It ties shared current state across two copies and checks <strong>next</strong> state. Three proofs per target cover pending-event preservation, peer isolation and management, and the idle case. These one-edge implications repeat for any number of clocks from a related binary state. They do not establish convergence from cold boot, progress, CRC accumulation, macro internals, trace or host equality, or timing between clocks.</p>
+<p>The checks also predict tag acceptance, inactive half selection, close ACK and bank changes. Each target has eight single-edge witnesses, one per map. They exercise a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the last witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.</p>
+<p>Five <a href="#source-testisolationmutantspy">RTL edits</a> applied to both copies during B management must expose an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.</p>
 <h2 id="source-testisolationreadmemd--a-reachable-check">A reachable check</h2>
 <p>With the <a href="#source-examplesextensionsswitchreadmemd">switch</a> models and Icarus installed, set <code>KIT</code> to the matching IHP <code>libs.ref</code> and use a new output directory.</p>
 <pre>python3 -IB test/isolation/fork.py /tmp/atlas-forks --kit &quot;$KIT&quot; --bin &quot;$(dirname &quot;$(command -v iverilog)&quot;)&quot;</pre>
@@ -6542,7 +6582,8 @@ python3 -IB test/formal/run.py --only bridge --verbose</pre>
 </ul>
 <h2 id="source-testformalreadmemd--where-witnesses-start">Where witnesses start</h2>
 <p>Bridge, queue, engine and both cold profiles start with clear. Immediately after bit 16, 6AD9 returns to IDLE and 6AD8 stays in LOAD. Neither can boot when deselected without a payload. The four short live link examples <strong>assume a boundary state</strong> that satisfies the invariant. Three begin at the final correct GO bit for A, with no backup, image zero, phase zero and a chosen mismatch flag. They exercise a successful install, a prelatched mismatch and a permission revoked at close. The fourth begins at the final bit of PUSH 04155 with a frozen TX grant. These examples show local transitions. They do not demonstrate reachability from power-up. No such boundary is forced in induction.</p>
-<p>The checks are unit safety properties. They leave progress, top-level wiring, analog behavior and end-to-end boot to other evidence. See the <a href="#host">host contract</a> and <a href="#verification">pin regressions</a>.</p></article>
+<p>The checks are unit safety properties. They leave progress, top-level wiring, analog behavior and end-to-end boot to other evidence. See the <a href="#host">host contract</a> and <a href="#verification">pin regressions</a>.</p>
+<p><a href="#source-testformallimitsmd">Execution and queue bounds</a> cover the watchdog, recovery steps and mandatory cold writes.</p></article>
 <article class="srcpage" id="source-testmutationreadmemd"><p class="source-path"><a href="test/mutation/README.md" target="_blank" rel="noopener noreferrer">test/mutation/README.md</a> · Use Back to return.</p><h1 id="source-testmutationreadmemd--which-rtl-faults-do-these-checks-catch">Which RTL faults do these checks catch?</h1>
 <p>A store on tick 8 is legal. Move it to tick 9 with the same deadline. Fault 5 must appear, and a later load must still return the first value. The second check can catch a write that leaked through even when the fault code was correct.</p>
 <p>Run from the Atlas root with Python 3.10+ and Icarus Verilog on PATH.</p>
@@ -8220,6 +8261,246 @@ def save_boot(image, destination):
     if path.read_bytes() != boot:
         raise OSError(f&quot;boot file verification failed for {path}&quot;)
     return boot
+</pre></article>
+<article class="srcpage" id="source-examplespinlabpy"><h1>examples/pin_lab.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
+&quot;&quot;&quot;Cold-load a pulse or mode-0 SPI image through the RTL wrapper pins.&quot;&quot;&quot;
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from fixture import Bench, asm, host, receive
+from examples.extensions import run
+
+
+def simulate(out, binary, kit):
+    if kit:
+        kit = kit.resolve(strict=True)
+        run.verify(kit, {k: v for k, v in run.PROFILE[&#x27;models&#x27;].items() if &#x27;sg13cmos5l_sram/&#x27; in k})
+        return run.simulate(&#x27;rtl&#x27;, out, kit, binary, out/&#x27;stim.txt&#x27;)
+    rtl = [ROOT/name for name in run.PROFILE[&#x27;files&#x27;] if name.startswith(&#x27;src/&#x27;)]
+    cmd = [binary/&#x27;iverilog&#x27;, &#x27;-g2012&#x27;, &#x27;-DFUNCTIONAL&#x27;, &#x27;-s&#x27;, &#x27;cold&#x27;, &#x27;-o&#x27;, &#x27;sim&#x27;,
+           ROOT/&#x27;examples/lab_memory.sv&#x27;, *rtl, ROOT/&#x27;test/pins.sv&#x27;]
+    work = out/&#x27;rtl&#x27;
+    work.mkdir()
+    shutil.copyfile(out/&#x27;stim.txt&#x27;, work/&#x27;stim.txt&#x27;)
+    env = dict(os.environ, TMPDIR=str(work))
+    if (binary.parent/&#x27;lib&#x27;).is_dir():
+        env[&#x27;OSS_CAD_HOME&#x27;] = str(binary.parent)
+    subprocess.run(cmd, cwd=work, env=env, check=True)
+    subprocess.run([binary/&#x27;vvp&#x27;, &#x27;-N&#x27;, &#x27;./sim&#x27;], cwd=work, env=env, check=True)
+    return work/&#x27;out.hex&#x27;
+
+
+def bits(byte, order):
+    word = f&#x27;{byte:08b}&#x27;
+    return word if order == &#x27;msb&#x27; else word[::-1]
+
+
+def check(out, trace, push, pulse, order, half):
+    run.headers(out, trace)
+    sent, got = receive(out, trace)
+    assert sent[&#x27;tx_granted&#x27;] and got[&#x27;rx_granted&#x27;] and not got[&#x27;error&#x27;]
+    print(f&quot;PUSH grant at {sent[&#x27;tick&#x27;]}, POP grant at {got[&#x27;tick&#x27;]}, returned {got[&#x27;byte&#x27;]:02X}&quot;)
+    samples = [int(line, 16) for line in trace.read_bytes().splitlines()]
+    # Job launch is one clock after PUSH ACK. First issue is two clocks later.
+    start = push + (3 if pulse else 4 + half)
+    for t, sample in enumerate(samples):
+        d = t - start
+        pins = 0xf2  # idle dedicated outputs, ignoring the serial reply
+        if pulse:
+            if 0 &lt;= d &lt; pulse:
+                pins |= 4
+        else:
+            if 0 &lt;= d &lt; 17*half:
+                pins &amp;= ~2
+                pins |= (d // half % 2) &lt;&lt; 2
+            if 1 &lt;= d &lt; 18*half:
+                bit = min(7, (d-1) // (2*half))
+                pins |= int(bits(0xb2, order)[bit]) &lt;&lt; 3
+        if sample &amp; 0xfeffff != pins &lt;&lt; 16:
+            raise ValueError(f&#x27;tick {t}: expected UO/OE/data {pins:02x}0000, saw {sample &amp; 0xfeffff:06x} (UO0 masked)&#x27;)
+    if pulse:
+        print(f&#x27;UO2 high [{start}, {start+pulse})&#x27;)
+    else:
+        rises = [t for t in range(1, len(samples)) if samples[t] &amp; (4&lt;&lt;16) and not samples[t-1] &amp; (4&lt;&lt;16)]
+        wire = &#x27;&#x27;.join(str(samples[t-1] &gt;&gt; 19 &amp; 1) for t in rises)
+        print(f&#x27;CS low [{start}, {start+17*half}), SCK rises {rises}, MOSI {wire}&#x27;)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(&#x27;file&#x27;, type=Path, help=&#x27;.asm source, 3078-byte image or 6158-byte boot stream&#x27;)
+    cli.add_argument(&#x27;out&#x27;, type=Path, help=&#x27;new directory outside the checkout&#x27;)
+    test = cli.add_mutually_exclusive_group(required=True)
+    test.add_argument(&#x27;--pulse&#x27;, type=int, choices=(9, 10), help=&#x27;expected UO2 high clocks at 90 MHz&#x27;)
+    test.add_argument(&#x27;--spi&#x27;, choices=(&#x27;msb&#x27;, &#x27;lsb&#x27;), help=&#x27;expected SPI bit order at 60 MHz&#x27;)
+    cli.add_argument(&#x27;--half&#x27;, type=int, choices=(12, 15), help=&#x27;SPI half period in core clocks&#x27;)
+    cli.add_argument(&#x27;--bin&#x27;, type=Path, help=&#x27;directory containing iverilog and vvp&#x27;)
+    cli.add_argument(&#x27;--kit&#x27;, type=Path, help=&#x27;use the pinned IHP SRAM models from libs.ref&#x27;)
+    a = cli.parse_args()
+    if bool(a.spi) != bool(a.half):
+        cli.error(&#x27;use --spi and --half together&#x27;)
+    compiler = shutil.which(&#x27;iverilog&#x27;)
+    binary = a.bin or (Path(compiler).parent if compiler else None)
+    if not binary or not all((binary/name).is_file() for name in (&#x27;iverilog&#x27;, &#x27;vvp&#x27;)):
+        cli.error(&#x27;put iverilog and vvp on PATH or give their directory with --bin&#x27;)
+    data = asm.assemble(a.file.read_text()) if a.file.suffix == &quot;.asm&quot; else a.file.read_bytes()
+    image = data[:host.SIZE]
+    boot = host.boot_stream(image)
+    if data not in (image, boot):
+        cli.error(&#x27;expected a load image or its complete, correct boot stream&#x27;)
+    out = a.out.resolve()
+    if out.exists():
+        cli.error(f&#x27;choose a new output directory, {out} already exists&#x27;)
+    out.mkdir(parents=True)
+    b = Bench(90 if a.pulse else 60)
+    close = b.boot(image)
+    push = b.cmd(host.transaction(&#x27;A&#x27;, tx=0xaa if a.pulse else 0xb2))
+    b.tick(340)
+    if a.spi:
+        # Script the peer on UIO0 two clocks into each bit cell.
+        for i, bit in enumerate(bits(0x69, a.spi)):
+            b.overlay(push+6+(2*i+1)*a.half, 2*a.half, pad_mask=1, outside=int(bit))
+    b.cmd(host.transaction(&#x27;A&#x27;, pop=True), byte=0xaa if a.pulse else 0x69)
+    b.tick(12, enable=False, rst_n=False)
+    b.save(out)
+    (out/&#x27;image.bin&#x27;).write_bytes(image)
+    (out/&#x27;load.boot&#x27;).write_bytes(boot)
+    print(f&#x27;Fresh RTL, {&quot;IHP&quot; if a.kit else &quot;lab&quot;} SRAM, tag {boot[-2:].hex()}&#x27;, flush=True)
+    trace = simulate(out, binary.resolve(), a.kit)
+    check(out, trace, push, a.pulse, a.spi, a.half)
+    print(f&#x27;PASS {len(b)} clocks, {len(image)} echoed bytes, boot ACK at {close}&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()
+</pre></article>
+<article class="srcpage" id="source-exampleslabmemorysv"><h1>examples/lab_memory.sv</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// Uninitialized synchronous storage for the two wrapper configurations only.
+// No device timing, partial writes or BIST. Only the serial loader fills code.
+module RM_IHPSG13_1P_512x16_c2_bm_bist (
+    input A_CLK, A_MEN, A_REN, A_WEN, A_DLY,
+    input [8:0] A_ADDR, A_BIST_ADDR,
+    input [15:0] A_DIN, A_BM, A_BIST_DIN, A_BIST_BM,
+    input A_BIST_CLK, A_BIST_EN, A_BIST_MEN, A_BIST_WEN, A_BIST_REN,
+    output reg [15:0] A_DOUT);
+    reg [15:0] words [0:511];
+    always @(posedge A_CLK) begin
+        if (A_BIST_EN !== 0 || A_BM !== 16&#x27;hffff) $fatal(1, &quot;unsupported SRAM mode&quot;);
+        if (A_MEN &amp;&amp; A_WEN &amp;&amp; A_REN) $fatal(1, &quot;simultaneous read and write&quot;);
+        if (A_MEN &amp;&amp; A_WEN) words[A_ADDR] &lt;= A_DIN;
+        if (A_MEN &amp;&amp; A_REN) A_DOUT &lt;= words[A_ADDR];
+    end
+endmodule
+
+module RM_IHPSG13_1P_64x16_c2 (
+    input A_CLK, A_MEN, A_REN, A_WEN, A_DLY,
+    input [5:0] A_ADDR, input [15:0] A_DIN,
+    output reg [15:0] A_DOUT);
+    reg [15:0] words [0:63];
+    always @(posedge A_CLK) begin
+        if (A_MEN &amp;&amp; A_WEN &amp;&amp; A_REN) $fatal(1, &quot;simultaneous read and write&quot;);
+        if (A_MEN &amp;&amp; A_WEN) words[A_ADDR] &lt;= A_DIN;
+        if (A_MEN &amp;&amp; A_REN) A_DOUT &lt;= words[A_ADDR];
+    end
+endmodule
+</pre></article>
+<article class="srcpage" id="source-fixturepy"><h1>fixture.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Portable, synchronous host and external pad scheduler for the Atlas wrapper.&quot;&quot;&quot;
+from pathlib import Path
+from itertools import groupby
+from array import array
+import sys,json
+sys.path.insert(0,str(Path(__file__).resolve().parent/&#x27;tools&#x27;))
+import atlas_asm as asm, atlas_host as host
+if not __debug__:raise RuntimeError(&#x27;Assertions required&#x27;)
+def bits(value):return &#x27;&#x27;.join(f&#x27;{x:08b}&#x27; for x in value)
+def octets(value):return int(value,2).to_bytes(len(value)//8,&#x27;big&#x27;)
+def join(lanes,pinmap=0,armed=False):
+    &quot;&quot;&quot;Each lane source has .lane and its own entries. Supply any nonempty subset.&quot;&quot;&quot;
+    if not lanes or not set(lanes)&lt;=set(host.NAMES):raise ValueError(&#x27;lane names&#x27;)
+    asm.pads(pinmap)
+    src=f&#x27;.pinmap {pinmap}\n&#x27;
+    for lane in host.NAMES:
+        body=lanes.get(lane,f&#x27;.lane {lane}\nHALT\n&#x27;)
+        entries=[line.split(&#x27;#&#x27;)[0].upper().split() for line in body.splitlines()]
+        names=[r[1:2] for r in entries if r[:1]==[&#x27;.LANE&#x27;]]
+        if names!=[[lane]]:raise ValueError((&#x27;expected just lane&#x27;,lane))
+        src+=body.rstrip()+&#x27;\n&#x27;
+    return src,asm.compile_source(src,armed=armed)
+class Bench:
+    &quot;&quot;&quot;Zero-based ticks. Peer owns UI[7:3] and un-driven UIOs. Rising capture, falling log.&quot;&quot;&quot;
+    def __init__(self,mhz=90):
+        if mhz not in (60,90):raise ValueError(mhz)
+        self.rate=0x40000 if mhz==90 else 0
+        self.stim=array(&#x27;I&#x27;);self.calls=[]
+    def __len__(self):return len(self.stim)
+    def tick(self,n,ui=252,outside=255,enable=True,rst_n=True):
+        assert type(n) is int and n&gt;0 and 0&lt;=ui&lt;=255 and 0&lt;=outside&lt;=255
+        v=self.rate|int(enable)&lt;&lt;17|int(rst_n)&lt;&lt;16|ui&lt;&lt;8|outside
+        at=len(self)
+        self.stim.extend(array(&#x27;I&#x27;,[v])*n)
+        return at
+    def overlay(self,first,n,ui_mask=0,ui=0,pad_mask=0,outside=0):
+        &quot;&quot;&quot;Add concurrent peers to an existing timeline, preserving UI[2:0].&quot;&quot;&quot;
+        if first&lt;0 or n&lt;1 or first+n&gt;len(self) or ui_mask&amp;~248 or pad_mask&amp;~255 or ui&amp;~ui_mask or outside&amp;~pad_mask:
+            raise ValueError(&#x27;peer interval or ownership&#x27;)
+        m=ui_mask&lt;&lt;8|pad_mask
+        for i in range(first,first+n):self.stim[i]=(self.stim[i]&amp;~m)|(ui&lt;&lt;8|outside)
+    def _exchange(self,s,op,**info):
+        self.tick(6,248);start=len(self)+4
+        for bit in s:
+            v=248|int(bit)*2
+            self.tick(1,v);self.tick(2,v|1);self.tick(1,v)
+        self.tick(4,248)
+        close=self.tick(14)+3
+        self.calls.append(dict(op=op,first=start,close=close,n=len(s),**info))
+        return close
+    def boot(self,image):
+        self.tick(12,enable=False,rst_n=False);self.tick(16)
+        return self._exchange(bits(host.boot_stream(image)),&#x27;cold&#x27;,image=image.hex())
+    def cmd(self,frame,*,ack=True,snapshot=None,byte=None,error=False):
+        return self._exchange(frame.bits(),&#x27;frame&#x27;,frame=vars(frame),ack=ack,snapshot=snapshot,byte=byte,error=error)
+    def replace(self,lane,bank):
+        &quot;&quot;&quot;Positive-control transfer only. Pause, diagnostic, trial, rollback/retire belong to caller.&quot;&quot;&quot;
+        return self._exchange(host.replacement(lane,bank),&#x27;swap&#x27;,lane=lane,bank=bank.hex())
+    def save(self,folder):
+        folder=Path(folder)
+        with (folder/&#x27;stim.txt&#x27;).open(&#x27;x&#x27;) as f:
+            for v,rows in groupby(self.stim):f.write(f&#x27;{sum(1 for x in rows)} {v:05x}\n&#x27;)
+        with (folder/&#x27;calls.json&#x27;).open(&#x27;x&#x27;) as f:
+            json.dump(dict(clocks=len(self),calls=self.calls),f,indent=2)
+def receive(folder,trace):
+    &quot;&quot;&quot;Check recorded replies, phase, expected receipts and every boot/readback bit.&quot;&quot;&quot;
+    rec=json.loads((Path(folder)/&#x27;calls.json&#x27;).read_bytes())
+    data=array(&#x27;I&#x27;,(int(x,16) for x in Path(trace).read_bytes().splitlines()))
+    if len(data)!=rec[&#x27;clocks&#x27;]:raise ValueError(&#x27;clock count&#x27;)
+    serial=lambda k:data[k]&gt;&gt;16&amp;1
+    sess=None;answers=[]
+    for j,c in enumerate(rec[&#x27;calls&#x27;]):
+        wire=&#x27;&#x27;.join(str(serial(c[&#x27;first&#x27;]+4*i)) for i in range(c[&#x27;n&#x27;]))
+        ack=serial(c[&#x27;close&#x27;])
+        if c[&#x27;op&#x27;]==&#x27;cold&#x27;:
+            host.boot_receipt(bytes.fromhex(c[&#x27;image&#x27;]),octets(wire),ack)
+            sess=host.Session()
+        elif c[&#x27;op&#x27;]==&#x27;swap&#x27;:
+            def exchange(s):
+                assert len(s)==len(wire)
+                return int(wire[3:18],2),octets(wire[4114:8210]),ack
+            assert sess.replace(c[&#x27;lane&#x27;],bytes.fromhex(c[&#x27;bank&#x27;]),exchange)==&#x27;matched&#x27;,j
+        else:
+            frame=host.Frame(**c[&#x27;frame&#x27;])
+            ans=sess.receive(frame,int(wire[3:],2),ack)
+            assert ans.accepted==c[&#x27;ack&#x27;],(j,frame,ack)
+            if c[&#x27;snapshot&#x27;] is not None:assert ans.value==c[&#x27;snapshot&#x27;],(j,ans,c[&#x27;snapshot&#x27;])
+            if c[&#x27;byte&#x27;] is not None:assert ans.rx_granted and ans.error==c[&#x27;error&#x27;] and ans.byte==c[&#x27;byte&#x27;],(j,ans,c[&#x27;byte&#x27;])
+            if frame.rw&amp;2 and c[&#x27;ack&#x27;]:assert ans.tx_granted,(j,ans)
+            answers.append(dict(tick=c[&#x27;close&#x27;],**vars(ans)))
+    return answers
 </pre></article>
 <article class="srcpage" id="source-docsfirst-programmd"><p class="source-path"><a href="docs/first-program.md" target="_blank" rel="noopener noreferrer">docs/first-program.md</a> · Use Back to return.</p><h1 id="source-docsfirst-programmd--writing-a-first-program">Writing a first program</h1>
 <p>Suppose a camera needs a 100 ns trigger. At 90 MHz that&#x27;s nine clocks. We&#x27;d also like a way to tell which trigger we just sent, so we&#x27;ll give each trigger a one-byte label and read it back.</p>
@@ -10013,6 +10294,497 @@ def main():
 
 if __name__==&#x27;__main__&#x27;:
     main()
+</pre></article>
+<article class="srcpage" id="source-srcprojectv"><h1>src/project.v</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+`default_nettype none
+
+module tt_um_ianchan2_proto (
+    input  wire [7:0] ui_in,
+    output wire [7:0] uo_out,
+    input  wire [7:0] uio_in,
+    output wire [7:0] uio_out,
+    output wire [7:0] uio_oe,
+    input  wire       ena,
+    input  wire       clk,
+    input  wire       rst_n
+);
+    wire [2:0] pinmap;
+    wire clear = !rst_n || !ena;
+
+    (* async_reg = &quot;true&quot; *) reg [7:0] ui_meta, ui_sync, u_meta, u_sync;
+    reg [7:0] ui_prev, u_sample, u_prev;
+    // The verified cold map is constant while live. Apply the same
+    // involution on input samples, output data and masked enables.
+    function [7:0] map_pads;
+        input [7:0] pads;
+        input [2:0] sel;
+        begin
+            map_pads = pads;
+            if (sel[0]) {map_pads[4],map_pads[0]} = {pads[0],pads[4]};
+            if (sel[1]) {map_pads[2],map_pads[1]} = {pads[1],pads[2]};
+            if (sel[2]) {map_pads[5],map_pads[3]} = {pads[3],pads[5]};
+        end
+    endfunction
+    wire [7:0] sampled_pads;
+    always @(posedge clk) begin
+        if (clear) begin
+            ui_meta &lt;= 0;
+            ui_sync &lt;= 0;
+            ui_prev &lt;= 0;
+            u_meta &lt;= 0;
+            u_sync &lt;= 0;
+            u_sample &lt;= 0;
+            u_prev &lt;= 0;
+        end else begin
+            ui_meta &lt;= ui_in;
+            ui_sync &lt;= ui_meta;
+            ui_prev &lt;= ui_sync;
+            u_meta &lt;= uio_in;
+            u_sync &lt;= u_meta;
+            u_sample &lt;= sampled_pads;
+            u_prev &lt;= u_sample;
+        end
+    end
+
+    wire live, reply, we, commit, push, pop;
+    wire [5:0] xfer_q, run_q, step_q, stop_q;
+    wire [5:0] permit;
+    wire cfg_write;
+    wire [8:0] cfg_value;
+    wire [23:0] counts;
+    wire [10:0] addr;
+    wire [7:0] data;
+    wire [15:0] wdata;
+    wire [2:0] lane;
+    wire [15:0] inst [0:5];
+    wire [11:0] status [0:5];
+    wire sample_due;
+    wire [11:0] captured [0:5];
+
+    wire [15:0] echo [0:5];
+    wire [15:0] rdata =
+        ({16{addr[10:8] == 3&#x27;d0}} &amp; echo[0]) |
+        ({16{addr[10:8] == 3&#x27;d1}} &amp; echo[1]) |
+        ({16{addr[10:8] == 3&#x27;d2}} &amp; echo[2]) |
+        ({16{addr[10:8] == 3&#x27;d3}} &amp; echo[3]) |
+        ({16{addr[10:8] == 3&#x27;d4}} &amp; echo[4]) |
+        ({16{addr[10:8] == 3&#x27;d5}} &amp; echo[5]);
+    wire [11:0] snapshot =
+        ({12{lane == 3&#x27;d0}} &amp; captured[0]) |
+        ({12{lane == 3&#x27;d1}} &amp; captured[1]) |
+        ({12{lane == 3&#x27;d2}} &amp; captured[2]) |
+        ({12{lane == 3&#x27;d3}} &amp; captured[3]) |
+        ({12{lane == 3&#x27;d4}} &amp; captured[4]) |
+        ({12{lane == 3&#x27;d5}} &amp; captured[5]);
+
+    wire [5:0] drained, room, available, failed_head, launchable;
+    wire [5:0] routed_in, routed_out, stream_push, stream_pop;
+    wire [7:0] forward_data [0:5];
+    wire [7:0] routed_data [0:5];
+    wire [7:0] lane_pc [0:5];
+    wire [15:0] issued [0:5];
+    wire [2:0] faults [0:5];
+    wire [5:0] active;
+    wire page_write, route_write, run_write, trace_sel, trace_pc;
+    wire [5:0] event_admit, source_on, sink_on, owned, edge_input, pending, overflow;
+    wire [5:0] image, backup, service_ok;
+    wire service_write, updating;
+    wire [12:0] report [0:5];
+    reg [7:0] epoch;
+    wire [5:0] host_tx = ~(routed_in | source_on);
+    wire [5:0] host_rx = ~(routed_out | sink_on);
+    wire [5:0] linked = routed_in | routed_out;
+    wire path_idle = &amp;(drained | ~linked);
+    wire [5:0] safe_config = ~linked | {6{path_idle}};
+    wire [5:0] safe_page = drained &amp; safe_config &amp; ~owned;
+    wire [2:0] parked_fault [0:5];
+    reg [2:0] fault_view;
+    reg [5:0] paused;
+    reg [1:0] page [0:5];
+    reg [5:0] route [0:5];
+    reg [2:0] trace_lane;
+    reg [1:0] trigger_mode;
+    reg [7:0] trigger_pc;
+    wire [11:0] observed;
+    wire [11:0] inspection = {observed[11:9] | fault_view,observed[8:0]};
+    wire [7:0] reserved = {2&#x27;b0,routed_out};
+    wire [7:0] can_step = {2&#x27;b0,paused &amp; launchable &amp; ~owned};
+    wire run_ok = data &lt; 2 || (data == 2 &amp;&amp; can_step[lane]);
+    wire arm_a;
+    reg armed_a;
+    wire [5:0] update_ok = paused &amp; drained &amp; ~linked &amp; ~owned &amp; ~{4&#x27;b0,armed_a,armed_a};
+    wire no_ab = !(|((paused | owned | routed_in | routed_out) &amp; 6&#x27;b11));
+    wire route_idle = (&amp;drained[5:2]) &amp;&amp; (armed_a || (&amp;drained[1:0]));
+    wire route_ok = !(|owned) &amp;&amp; route_idle &amp;&amp; (data[2:0] == 7 ||
+        (data[2:0] &lt; 6 &amp;&amp; data[2:0] != lane &amp;&amp; !reserved[data[2:0]] &amp;&amp;
+         (!armed_a || data[2:0] &gt;= 2)));
+    wire can_arm_a = no_ab &amp;&amp; permit[1] &amp;&amp; !status[1][10] &amp;&amp; counts[19:16] == 1 &amp;&amp;
+                     permit[0] &amp;&amp; !status[0][10] &amp;&amp; counts[23:20] == 1 &amp;&amp;
+                     ui_prev[3] &amp;&amp; ui_sync[3];
+    always @(posedge clk) begin
+        if (clear || !live) armed_a &lt;= 0;
+        else if (arm_a) armed_a &lt;= 1;
+    end
+
+    wire [12:0] diag_status, diag_lo, diag_hi;
+    wire [1:0] diag_op;
+
+    wire diag_abort;
+    reg c_selected, c_uart, c_flipped, c_fixed;
+    wire c_switch, c_idle;
+    proto_link #(.LANES(6)) link (
+        .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
+        .diag_op(diag_op), .observed(inspection),
+        .host_tx(host_tx), .host_rx(host_rx), .route_fault(failed_head), .switch_ok(safe_page),
+        .update_ok(update_ok), .service_ok(service_ok), .report(report[data[2:0]]),
+        .image(image), .backup(backup), .updating(updating), .service_write(service_write),
+        .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
+        .route_write(route_write), .run_write(run_write),
+        .trace_sel(trace_sel), .trace_pc(trace_pc),
+        .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
+        .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts), .pinmap(pinmap),
+        .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
+        .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
+        .c_switch(c_switch),
+        .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
+        .permit(permit &amp; safe_config &amp; ~owned), .cfg_write(cfg_write), .cfg_value(cfg_value),
+        .xfer_q(xfer_q), .run_q(run_q), .step_q(step_q), .stop_q(stop_q),
+        .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
+        .pop(pop), .data(data)
+    );
+
+    wire [1:0] c_now = c_flipped ? {u_sample[6],u_sample[7]} : u_sample[7:6];
+    wire [1:0] c_prev = c_flipped ? {u_prev[6],u_prev[7]} : u_prev[7:6];
+    wire [6:0] pins [0:5];
+    wire [6:0] prev [0:5];
+    assign pins[0] = {3&#x27;b0, u_sample[0], 1&#x27;b0, ui_sync[4:3]};
+    assign pins[1] = {3&#x27;b0, u_sample[4], 2&#x27;b0, ui_sync[5]};
+    assign pins[2] = {2&#x27;b0, c_now, 2&#x27;b0, ui_sync[7]};
+    assign pins[3] = {3&#x27;b0, u_sample[2], 2&#x27;b0, ui_sync[6]};
+    assign pins[4] = {3&#x27;b0, u_sample[1], 3&#x27;b0};
+    assign pins[5] = {2&#x27;b0, u_sample[5], u_sample[3], 3&#x27;b0};
+    assign prev[0] = {3&#x27;b0, u_prev[0], 1&#x27;b0, ui_prev[4:3]};
+    assign prev[1] = {3&#x27;b0, u_prev[4], 2&#x27;b0, ui_prev[5]};
+    assign prev[2] = {2&#x27;b0, c_prev, 2&#x27;b0, ui_prev[7]};
+    assign prev[3] = {3&#x27;b0, u_prev[2], 2&#x27;b0, ui_prev[6]};
+    assign prev[4] = {3&#x27;b0, u_prev[1], 3&#x27;b0};
+    assign prev[5] = {2&#x27;b0, u_prev[5], u_prev[3], 3&#x27;b0};
+
+    wire [2:0] dedicated [0:5];
+    wire [3:0] drive [0:5];
+    wire [3:0] enable [0:5];
+    wire park = clear || !live;
+    always @(posedge clk) epoch &lt;= park ? 0 : epoch + 1&#x27;b1;
+    assign c_idle = safe_page[2] &amp;&amp; counts[15:12] == 1 &amp;&amp;
+                    enable[2] == 0 &amp;&amp; dedicated[2][0];
+    always @(posedge clk) begin
+        if (park) begin
+            c_selected &lt;= 0;
+            c_uart &lt;= 0;
+            c_flipped &lt;= 0;
+            c_fixed &lt;= 0;
+        end else begin
+            if (c_switch || event_admit[2] || stream_push[2] || (push &amp;&amp; lane == 3&#x27;d2)) c_fixed &lt;= 1;
+            if (c_switch) begin
+                c_selected &lt;= 1;
+                c_uart &lt;= data[0];
+                c_flipped &lt;= data[1];
+            end
+        end
+    end
+    always @(posedge clk) begin
+        if (park) begin
+            trace_lane &lt;= 0;
+            trigger_mode &lt;= 0;
+            trigger_pc &lt;= 0;
+        end else begin
+            if (trace_sel) begin
+                trace_lane &lt;= data[2:0];
+                trigger_mode &lt;= data[4:3];
+            end
+            if (trace_pc) trigger_pc &lt;= data;
+        end
+    end
+    wire [7:0] slot_value;
+    wire [7:0] a_x, b_payload;
+    wire a_commit, b_active, b_launch, b_error;
+    state_port bridge (
+        .clk(clk), .clear(park || !armed_a), .word_a(issued[0]),
+        .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
+        .allow_b(ui_sync[5]), .fault_b(b_error), .slot_value(slot_value),
+        .launch_b(b_launch), .payload_b(b_payload));
+    always @(posedge clk)
+        fault_view &lt;= park ? 3&#x27;b0 : parked_fault[trace_lane];
+
+    diag_trace trace (
+        .clk(clk), .clear(park), .op(diag_op), .index(data[5:0]),
+        .sample({pins[trace_lane][0], pins[trace_lane][1],
+                 pins[trace_lane][3], dedicated[trace_lane][0]}),
+        .pc(lane_pc[trace_lane]), .busy(active[trace_lane]),
+        .abort_frame(diag_abort &amp;&amp; trace_lane == 0), .fault(faults[trace_lane]),
+        .trigger_mode(trigger_mode), .trigger_pc(trigger_pc), .observed(observed),
+        .status(diag_status), .lo(diag_lo), .hi(diag_hi)
+    );
+    genvar i;
+    generate for (i=0; i&lt;6; i=i+1) begin : bank
+        localparam [2:0] BANK_ID = i[2:0];
+        wire selected = lane == BANK_ID;
+        always @(posedge clk) begin
+            if (park) begin
+                page[i] &lt;= 0;
+                paused[i] &lt;= 0;
+                route[i] &lt;= 0;
+            end else if (selected) begin
+                if (page_write) page[i] &lt;= data[1:0];
+                if (run_write &amp;&amp; data &lt; 2) paused[i] &lt;= data[0];
+                if (route_write) route[i] &lt;= 6&#x27;b1 &lt;&lt; data[2:0];
+            end
+        end
+        wire [5:0] consumers = {route[5][i],route[4][i],route[3][i],
+                                route[2][i],route[1][i],route[0][i]};
+        assign routed_in[i] = |route[i];
+        assign routed_out[i] = |consumers;
+        assign stream_push[i] = room[i] &amp;&amp; |(available &amp; route[i]);
+        assign stream_pop[i] = available[i] &amp;&amp; |(room &amp; consumers);
+        assign routed_data[i] = ({8{route[i][0]}} &amp; forward_data[0]) |
+                                ({8{route[i][1]}} &amp; forward_data[1]) |
+                                ({8{route[i][2]}} &amp; forward_data[2]) |
+                                ({8{route[i][3]}} &amp; forward_data[3]) |
+                                ({8{route[i][4]}} &amp; forward_data[4]) |
+                                ({8{route[i][5]}} &amp; forward_data[5]);
+        reg [11:0] captured_status;
+        assign captured[i] = captured_status;
+        always @(posedge clk) begin
+            if (clear) captured_status &lt;= 0;
+            else if (sample_due &amp;&amp; selected) captured_status &lt;= status[i];
+        end
+        wire [3:0] count = counts[23-4*i -: 4];
+        wire [7:0] pc;
+        wire [7:0] tx_head, result;
+        wire host_start, busy, stage, done;
+        wire receive_b = i == 1 &amp;&amp; armed_a;
+        wire listen = i == 0 &amp;&amp; armed_a;
+        wire trigger = prev[i][0] &amp;&amp; !pins[i][0];
+        wire start = receive_b ? b_launch : listen ? (!park &amp;&amp; !busy &amp;&amp; trigger) : host_start;
+        wire abort_frame = listen &amp;&amp; busy &amp;&amp; pins[i][0];
+        wire [7:0] working_x;
+        wire [2:0] fault;
+        assign active[i] = busy;
+        assign faults[i] = fault;
+        wire service_set = service_write &amp;&amp; selected;
+        // SERVICE 80..fe selects 8..1016 last-legal ticks. ff disables.
+        // safe_page excludes ownership, pending work and a busy engine.
+        reg [6:0] deadline_code;
+        always @(posedge clk) begin
+            if (park) deadline_code &lt;= 7&#x27;h7f;
+            else if (service_set &amp;&amp; data[7]) deadline_code &lt;= data[6:0];
+        end
+        wire recover = service_set &amp;&amp; data == 9;
+        reg [2:0] saved_fault;
+        always @(posedge clk) begin
+            if (park || listen || receive_b || recover) saved_fault &lt;= 0;
+            else if (|fault) saved_fault &lt;= fault;
+        end
+        assign parked_fault[i] = saved_fault;
+        assign lane_pc[i] = pc;
+        if (i == 0) begin : source
+            assign a_x = working_x;
+            assign a_commit = done;
+
+            assign diag_abort = abort_frame;
+        end
+        if (i == 1) begin : sink
+            assign b_active = busy;
+            assign b_error = |fault;
+        end
+
+        wire [7:0] next_row;
+        wire request;
+        reg [15:0] host_sample;
+        always @(posedge clk) host_sample &lt;= inst[i];
+        assign echo[i] = host_sample;
+        wire addressed = (!live || updating) &amp;&amp; addr[10:8] == BANK_ID;
+        wire wr = !clear &amp;&amp; addressed &amp;&amp; we;
+        wire rd = !clear &amp;&amp; (addressed ? !we : live &amp;&amp; request);
+        wire [7:0] row = addressed ? addr[7:0] : next_row;
+        wire half_select = image[i] ^ (addressed &amp;&amp; updating);
+        RM_IHPSG13_1P_512x16_c2_bm_bist program_store (
+            .A_CLK(clk), .A_MEN(wr || rd), .A_REN(rd), .A_WEN(wr),
+            .A_ADDR({half_select,row}), .A_DIN(wdata), .A_DOUT(inst[i]),
+            .A_DLY(1&#x27;b1), .A_BM(16&#x27;hffff), .A_BIST_CLK(1&#x27;b0), .A_BIST_EN(1&#x27;b0),
+            .A_BIST_MEN(1&#x27;b0), .A_BIST_WEN(1&#x27;b0), .A_BIST_REN(1&#x27;b0),
+            .A_BIST_ADDR(9&#x27;b0), .A_BIST_DIN(16&#x27;b0), .A_BIST_BM(16&#x27;b0)
+        );
+
+        reg [8:0] cfg;
+        reg cfg_valid;
+        always @(posedge clk) begin
+            if (park) begin
+                cfg &lt;= 0;
+                cfg_valid &lt;= 0;
+            end else if (selected &amp;&amp; cfg_write) begin
+                cfg &lt;= cfg_value;
+                cfg_valid &lt;= 1;
+            end
+        end
+
+        // An event owns the PUSH port until explicitly released. A
+        // successful local sink and the routed consumer are exclusive.
+        reg [2:0] mode;
+        reg halted, waiting, overrun;
+        reg [8:0] remaining;
+        reg [7:0] event_byte;
+        wire purge = service_set &amp;&amp; data == 10;
+        wire purgeable, recoverable;
+        wire active_source = source_on[i] &amp;&amp; !halted;
+        assign owned[i] = |mode;
+        assign source_on[i] = |mode[1:0];
+        assign sink_on[i] = mode[2];
+        assign edge_input[i] = ^mode[1:0];
+        assign pending[i] = waiting;
+        assign overflow[i] = overrun;
+        wire drained_here = drained[i] || recoverable;
+        wire source_req = |data[1:0];
+        wire mode_allowed = data[7:3] == 0 &amp;&amp; data[2:0] != 0 &amp;&amp; safe_page[i] &amp;&amp;
+            (!source_req || (count == 1 &amp;&amp; !routed_in[i])) &amp;&amp;
+            (!data[2] || !routed_out[i]) &amp;&amp; (data[1:0] != 3 || cfg_valid);
+        assign service_ok[i] = mode_allowed || (data[7] &amp;&amp; safe_page[i]) ||
+            (data == 8 &amp;&amp; active_source) ||
+            (data == 0 &amp;&amp; owned[i] &amp;&amp; !active_source &amp;&amp; !waiting &amp;&amp; drained_here) ||
+            (data == 9 &amp;&amp; !owned[i] &amp;&amp; !linked[i] &amp;&amp; recoverable) ||
+            (data == 10 &amp;&amp; !active_source &amp;&amp; !linked[i] &amp;&amp; purgeable);
+        wire stop_now = service_set &amp;&amp; data == 8;
+        wire pin_now = i &lt; 4 ? pins[i][0] : pins[i][3];
+        wire pin_old = i &lt; 4 ? prev[i][0] : prev[i][3];
+        wire match_event = mode[1:0] == 3 ? remaining == 0 :
+                           pin_now != pin_old &amp;&amp; pin_now == mode[1];
+        wire event_tick = active_source &amp;&amp; !stop_now &amp;&amp; match_event;
+        assign event_admit[i] = waiting &amp;&amp; room[i];
+        assign report[i] = {saved_fault,overrun,waiting,active_source,mode[2],
+                            backup[i],image[i],busy,BANK_ID};
+        always @(posedge clk) begin
+            if (park || (service_set &amp;&amp; !data[7] &amp;&amp; data != 8)) begin
+                mode &lt;= (park || recover || purge) ? 0 : data[2:0];
+                remaining &lt;= cfg;
+                halted &lt;= 0;
+                waiting &lt;= 0;
+                overrun &lt;= 0;
+                event_byte &lt;= 0;
+            end else begin
+                if (stop_now) halted &lt;= 1;
+                if (active_source &amp;&amp; mode[1:0] == 3)
+                    remaining &lt;= remaining == 0 ? cfg : remaining - 1&#x27;b1;
+                if (event_admit[i]) waiting &lt;= 0;
+                if (event_tick) begin
+                    if (waiting &amp;&amp; !room[i]) overrun &lt;= 1;
+                    else begin
+                        waiting &lt;= 1;
+                        event_byte &lt;= epoch;
+                    end
+                end
+            end
+        end
+
+        // Other ACKs address a non-lane or require stopped/empty TX.
+        // A step still wins over the inhibit, exactly as in the original.
+        wire queue_step = step_q[i] &amp;&amp; paused[i] &amp;&amp; !owned[i] &amp;&amp; launchable[i];
+        wire inhibit = xfer_q[i] || run_q[i] || queue_step || (stop_q[i] &amp;&amp; active_source);
+        proto_queue fifo (
+            .purgeable(purgeable), .purge(purge), .recover(recover), .recoverable(recoverable),
+            .permit(permit[i]), .drained(drained[i]), .paused(paused[i]),
+            .step(queue_step), .room(room[i]),
+            .available(available[i]), .failed_head(failed_head[i]),
+            .launchable(launchable[i]), .forward_data(forward_data[i]),
+            .clk(clk), .clear(park || listen || receive_b), .count(count),
+            .commit(inhibit), .push((push &amp;&amp; selected) || stream_push[i] || event_admit[i]),
+            .pop((pop &amp;&amp; selected) || stream_pop[i] || (sink_on[i] &amp;&amp; available[i])),
+            .data(routed_in[i] ? routed_data[i] : source_on[i] ? event_byte : data), .snapshot(status[i]),
+            .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
+            .done(done), .fault(fault), .result(result)
+        );
+        proto_engine #(
+            .IN_MASK(i == 0 ? 3&#x27;b011 : i &lt; 4 ? 3&#x27;b001 : 3&#x27;b000),
+            .OUT_MASK(i == 0 ? 3&#x27;b111 : i &lt; 5 ? 3&#x27;b001 : 3&#x27;b000),
+            .U_MASK((i == 2 || i == 5) ? 4&#x27;h3 : 4&#x27;h1),
+            .IDLE(i == 5 ? 3&#x27;b000 : 3&#x27;b001)
+        ) engine (
+            .deadline_code(deadline_code),
+            .cfg(cfg), .cfg_valid(cfg_valid), .entry_pc({page[i],6&#x27;b0}), .issue_word(issued[i]),
+            .clk(clk), .clear(park || abort_frame), .park_state(park), .start(start), .count(count),
+            .seed_x(i == 2 ? {7&#x27;b0,c_uart} : 8&#x27;h00), .working_x(working_x),
+            .tx_head(receive_b ? b_payload : listen ? 8&#x27;h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
+            .port_live(listen &amp;&amp; !park), .slot_value(i==0 ? slot_value : 8&#x27;b0),
+            .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
+            .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
+            .done(done), .fault(fault), .result(result)
+        );
+    end endgenerate
+
+    wire [1:0] c_oe = enable[2][1:0] &amp;
+                      (!c_selected ? 2&#x27;b11 : c_uart ? 2&#x27;b10 : 2&#x27;b01);
+    wire [1:0] c_pad_oe = c_flipped ? {c_oe[0],c_oe[1]} : c_oe;
+    wire [1:0] c_data = c_flipped ? {drive[2][0],drive[2][1]} : drive[2][1:0];
+    wire c_cs = c_uart || dedicated[2][0];
+    assign uo_out = {park ? 7&#x27;b1111001 :
+                     {dedicated[3][0], c_cs, dedicated[4][0],
+                      dedicated[1][0], dedicated[0]}, !clear &amp;&amp; reply};
+    assign sampled_pads = map_pads(u_sync, pinmap);
+    wire [7:0] lane_data = {c_data, drive[5][1], drive[1][0], drive[5][0],
+                            drive[3][0], drive[4][0], drive[0][0]};
+    wire [7:0] lane_oe = {c_pad_oe, enable[5][1], enable[1][0], enable[5][0] &amp;&amp; !edge_input[5],
+                          enable[3][0], enable[4][0] &amp;&amp; !edge_input[4], enable[0][0]};
+    assign uio_out = park ? 8&#x27;b0 : map_pads(lane_data, pinmap);
+    assign uio_oe = park ? 8&#x27;b0 : map_pads(lane_oe, pinmap);
+endmodule
+`default_nettype wire
+</pre></article>
+<article class="srcpage" id="source-testpinssv"><h1>test/pins.sv</h1><p>Use Back to return.</p><pre>`timescale 1ps/1ps
+`default_nettype none
+module cold;
+    reg clk=0, ena=0, rst_n=0;
+    reg [7:0] ui_in=8&#x27;hfc, outside=8&#x27;hff;
+    wire [7:0] uo_out, uio_oe, uio_out;
+    wire [7:0] uio_in=outside &amp; (~uio_oe | uio_out);
+    tt_um_ianchan2_proto chip(.*);
+    integer stim,logfd,count,got,n=0,hz=0,carry=0,dt;
+    reg [18:0] ins;
+    reg speed;
+    task automatic half;
+        begin
+            carry=carry+500000;
+            dt=carry/hz;
+            carry=carry%hz;
+            #(dt);
+            clk=~clk;
+        end
+    endtask
+    initial begin
+        stim=$fopen(&quot;stim.txt&quot;,&quot;r&quot;);
+        logfd=$fopen(&quot;out.hex&quot;,&quot;w&quot;);
+        if(!stim || !logfd) $fatal(1,&quot;files&quot;);
+        while (!$feof(stim)) begin
+            got=$fscanf(stim,&quot;%d %h\n&quot;,count,ins);
+            if (got!=2 || count&lt;=0) $fatal(1,&quot;stimulus&quot;);
+            {speed,ena,rst_n,ui_in,outside}=ins;
+            if (hz!=(speed?90:60)) begin
+                if (rst_n || ena) $fatal(1,&quot;live clock change&quot;);
+                hz=speed?90:60;
+                carry=hz/2;
+            end
+            repeat(count) begin
+                half();half();
+                if ((^{uo_out,uio_oe,uio_out})===1&#x27;bx) $fatal(1,&quot;unknown %0d&quot;,n);
+                if ((uio_oe &amp; ~outside)!=0) $fatal(1,&quot;dual drive %0d&quot;,n);
+                $fdisplay(logfd,&quot;%06x&quot;,{uo_out,uio_oe,uio_out});
+                n=n+1;
+            end
+        end
+        $fclose(stim);$fclose(logfd);
+        $display(&quot;Samples %0d&quot;,n);
+        $finish;
+    end
+endmodule
+`default_nettype wire
 </pre></article>
 <article class="srcpage" id="source-evidenceiojson"><h1>evidence/io.json</h1><p>Use Back to return.</p><pre>{
   &quot;uart&quot;: {
@@ -40923,449 +41695,6 @@ def chains(image,*paths):
         commands.extend(route(v,u) for u,v in zip(path,path[1:]))
     return tuple(commands)
 </pre></article>
-<article class="srcpage" id="source-srcprojectv"><h1>src/project.v</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
-`default_nettype none
-
-module tt_um_ianchan2_proto (
-    input  wire [7:0] ui_in,
-    output wire [7:0] uo_out,
-    input  wire [7:0] uio_in,
-    output wire [7:0] uio_out,
-    output wire [7:0] uio_oe,
-    input  wire       ena,
-    input  wire       clk,
-    input  wire       rst_n
-);
-    wire [2:0] pinmap;
-    wire clear = !rst_n || !ena;
-
-    (* async_reg = &quot;true&quot; *) reg [7:0] ui_meta, ui_sync, u_meta, u_sync;
-    reg [7:0] ui_prev, u_sample, u_prev;
-    // The verified cold map is constant while live. Apply the same
-    // involution on input samples, output data and masked enables.
-    function [7:0] map_pads;
-        input [7:0] pads;
-        input [2:0] sel;
-        begin
-            map_pads = pads;
-            if (sel[0]) {map_pads[4],map_pads[0]} = {pads[0],pads[4]};
-            if (sel[1]) {map_pads[2],map_pads[1]} = {pads[1],pads[2]};
-            if (sel[2]) {map_pads[5],map_pads[3]} = {pads[3],pads[5]};
-        end
-    endfunction
-    wire [7:0] sampled_pads;
-    always @(posedge clk) begin
-        if (clear) begin
-            ui_meta &lt;= 0;
-            ui_sync &lt;= 0;
-            ui_prev &lt;= 0;
-            u_meta &lt;= 0;
-            u_sync &lt;= 0;
-            u_sample &lt;= 0;
-            u_prev &lt;= 0;
-        end else begin
-            ui_meta &lt;= ui_in;
-            ui_sync &lt;= ui_meta;
-            ui_prev &lt;= ui_sync;
-            u_meta &lt;= uio_in;
-            u_sync &lt;= u_meta;
-            u_sample &lt;= sampled_pads;
-            u_prev &lt;= u_sample;
-        end
-    end
-
-    wire live, reply, we, commit, push, pop;
-    wire [5:0] xfer_q, run_q, step_q, stop_q;
-    wire [5:0] permit;
-    wire cfg_write;
-    wire [8:0] cfg_value;
-    wire [23:0] counts;
-    wire [10:0] addr;
-    wire [7:0] data;
-    wire [15:0] wdata;
-    wire [2:0] lane;
-    wire [15:0] inst [0:5];
-    wire [11:0] status [0:5];
-    wire sample_due;
-    wire [11:0] captured [0:5];
-
-    wire [15:0] echo [0:5];
-    wire [15:0] rdata =
-        ({16{addr[10:8] == 3&#x27;d0}} &amp; echo[0]) |
-        ({16{addr[10:8] == 3&#x27;d1}} &amp; echo[1]) |
-        ({16{addr[10:8] == 3&#x27;d2}} &amp; echo[2]) |
-        ({16{addr[10:8] == 3&#x27;d3}} &amp; echo[3]) |
-        ({16{addr[10:8] == 3&#x27;d4}} &amp; echo[4]) |
-        ({16{addr[10:8] == 3&#x27;d5}} &amp; echo[5]);
-    wire [11:0] snapshot =
-        ({12{lane == 3&#x27;d0}} &amp; captured[0]) |
-        ({12{lane == 3&#x27;d1}} &amp; captured[1]) |
-        ({12{lane == 3&#x27;d2}} &amp; captured[2]) |
-        ({12{lane == 3&#x27;d3}} &amp; captured[3]) |
-        ({12{lane == 3&#x27;d4}} &amp; captured[4]) |
-        ({12{lane == 3&#x27;d5}} &amp; captured[5]);
-
-    wire [5:0] drained, room, available, failed_head, launchable;
-    wire [5:0] routed_in, routed_out, stream_push, stream_pop;
-    wire [7:0] forward_data [0:5];
-    wire [7:0] routed_data [0:5];
-    wire [7:0] lane_pc [0:5];
-    wire [15:0] issued [0:5];
-    wire [2:0] faults [0:5];
-    wire [5:0] active;
-    wire page_write, route_write, run_write, trace_sel, trace_pc;
-    wire [5:0] event_admit, source_on, sink_on, owned, edge_input, pending, overflow;
-    wire [5:0] image, backup, service_ok;
-    wire service_write, updating;
-    wire [12:0] report [0:5];
-    reg [7:0] epoch;
-    wire [5:0] host_tx = ~(routed_in | source_on);
-    wire [5:0] host_rx = ~(routed_out | sink_on);
-    wire [5:0] linked = routed_in | routed_out;
-    wire path_idle = &amp;(drained | ~linked);
-    wire [5:0] safe_config = ~linked | {6{path_idle}};
-    wire [5:0] safe_page = drained &amp; safe_config &amp; ~owned;
-    wire [2:0] parked_fault [0:5];
-    reg [2:0] fault_view;
-    reg [5:0] paused;
-    reg [1:0] page [0:5];
-    reg [5:0] route [0:5];
-    reg [2:0] trace_lane;
-    reg [1:0] trigger_mode;
-    reg [7:0] trigger_pc;
-    wire [11:0] observed;
-    wire [11:0] inspection = {observed[11:9] | fault_view,observed[8:0]};
-    wire [7:0] reserved = {2&#x27;b0,routed_out};
-    wire [7:0] can_step = {2&#x27;b0,paused &amp; launchable &amp; ~owned};
-    wire run_ok = data &lt; 2 || (data == 2 &amp;&amp; can_step[lane]);
-    wire arm_a;
-    reg armed_a;
-    wire [5:0] update_ok = paused &amp; drained &amp; ~linked &amp; ~owned &amp; ~{4&#x27;b0,armed_a,armed_a};
-    wire no_ab = !(|((paused | owned | routed_in | routed_out) &amp; 6&#x27;b11));
-    wire route_idle = (&amp;drained[5:2]) &amp;&amp; (armed_a || (&amp;drained[1:0]));
-    wire route_ok = !(|owned) &amp;&amp; route_idle &amp;&amp; (data[2:0] == 7 ||
-        (data[2:0] &lt; 6 &amp;&amp; data[2:0] != lane &amp;&amp; !reserved[data[2:0]] &amp;&amp;
-         (!armed_a || data[2:0] &gt;= 2)));
-    wire can_arm_a = no_ab &amp;&amp; permit[1] &amp;&amp; !status[1][10] &amp;&amp; counts[19:16] == 1 &amp;&amp;
-                     permit[0] &amp;&amp; !status[0][10] &amp;&amp; counts[23:20] == 1 &amp;&amp;
-                     ui_prev[3] &amp;&amp; ui_sync[3];
-    always @(posedge clk) begin
-        if (clear || !live) armed_a &lt;= 0;
-        else if (arm_a) armed_a &lt;= 1;
-    end
-
-    wire [12:0] diag_status, diag_lo, diag_hi;
-    wire [1:0] diag_op;
-
-    wire diag_abort;
-    reg c_selected, c_uart, c_flipped, c_fixed;
-    wire c_switch, c_idle;
-    proto_link #(.LANES(6)) link (
-        .diag_status(diag_status), .diag_lo(diag_lo), .diag_hi(diag_hi),
-        .diag_op(diag_op), .observed(inspection),
-        .host_tx(host_tx), .host_rx(host_rx), .route_fault(failed_head), .switch_ok(safe_page),
-        .update_ok(update_ok), .service_ok(service_ok), .report(report[data[2:0]]),
-        .image(image), .backup(backup), .updating(updating), .service_write(service_write),
-        .route_ok(route_ok), .run_ok(run_ok), .page_write(page_write),
-        .route_write(route_write), .run_write(run_write),
-        .trace_sel(trace_sel), .trace_pc(trace_pc),
-        .clk(clk), .clear(clear), .stb(ui_prev[0]), .din(ui_prev[1]),
-        .cs_n(ui_prev[2]), .dout(reply), .live(live), .counts(counts), .pinmap(pinmap),
-        .addr(addr), .we(we), .wdata(wdata), .rdata(rdata),
-        .c_idle(c_idle), .c_fixed(c_fixed), .c_flipped(c_flipped),
-        .c_switch(c_switch),
-        .can_arm_a(can_arm_a), .armed_a(armed_a), .arm_a(arm_a),
-        .permit(permit &amp; safe_config &amp; ~owned), .cfg_write(cfg_write), .cfg_value(cfg_value),
-        .xfer_q(xfer_q), .run_q(run_q), .step_q(step_q), .stop_q(stop_q),
-        .lane(lane), .snapshot(snapshot), .sample_due(sample_due), .commit(commit), .push(push),
-        .pop(pop), .data(data)
-    );
-
-    wire [1:0] c_now = c_flipped ? {u_sample[6],u_sample[7]} : u_sample[7:6];
-    wire [1:0] c_prev = c_flipped ? {u_prev[6],u_prev[7]} : u_prev[7:6];
-    wire [6:0] pins [0:5];
-    wire [6:0] prev [0:5];
-    assign pins[0] = {3&#x27;b0, u_sample[0], 1&#x27;b0, ui_sync[4:3]};
-    assign pins[1] = {3&#x27;b0, u_sample[4], 2&#x27;b0, ui_sync[5]};
-    assign pins[2] = {2&#x27;b0, c_now, 2&#x27;b0, ui_sync[7]};
-    assign pins[3] = {3&#x27;b0, u_sample[2], 2&#x27;b0, ui_sync[6]};
-    assign pins[4] = {3&#x27;b0, u_sample[1], 3&#x27;b0};
-    assign pins[5] = {2&#x27;b0, u_sample[5], u_sample[3], 3&#x27;b0};
-    assign prev[0] = {3&#x27;b0, u_prev[0], 1&#x27;b0, ui_prev[4:3]};
-    assign prev[1] = {3&#x27;b0, u_prev[4], 2&#x27;b0, ui_prev[5]};
-    assign prev[2] = {2&#x27;b0, c_prev, 2&#x27;b0, ui_prev[7]};
-    assign prev[3] = {3&#x27;b0, u_prev[2], 2&#x27;b0, ui_prev[6]};
-    assign prev[4] = {3&#x27;b0, u_prev[1], 3&#x27;b0};
-    assign prev[5] = {2&#x27;b0, u_prev[5], u_prev[3], 3&#x27;b0};
-
-    wire [2:0] dedicated [0:5];
-    wire [3:0] drive [0:5];
-    wire [3:0] enable [0:5];
-    wire park = clear || !live;
-    always @(posedge clk) epoch &lt;= park ? 0 : epoch + 1&#x27;b1;
-    assign c_idle = safe_page[2] &amp;&amp; counts[15:12] == 1 &amp;&amp;
-                    enable[2] == 0 &amp;&amp; dedicated[2][0];
-    always @(posedge clk) begin
-        if (park) begin
-            c_selected &lt;= 0;
-            c_uart &lt;= 0;
-            c_flipped &lt;= 0;
-            c_fixed &lt;= 0;
-        end else begin
-            if (c_switch || event_admit[2] || stream_push[2] || (push &amp;&amp; lane == 3&#x27;d2)) c_fixed &lt;= 1;
-            if (c_switch) begin
-                c_selected &lt;= 1;
-                c_uart &lt;= data[0];
-                c_flipped &lt;= data[1];
-            end
-        end
-    end
-    always @(posedge clk) begin
-        if (park) begin
-            trace_lane &lt;= 0;
-            trigger_mode &lt;= 0;
-            trigger_pc &lt;= 0;
-        end else begin
-            if (trace_sel) begin
-                trace_lane &lt;= data[2:0];
-                trigger_mode &lt;= data[4:3];
-            end
-            if (trace_pc) trigger_pc &lt;= data;
-        end
-    end
-    wire [7:0] slot_value;
-    wire [7:0] a_x, b_payload;
-    wire a_commit, b_active, b_launch, b_error;
-    state_port bridge (
-        .clk(clk), .clear(park || !armed_a), .word_a(issued[0]),
-        .x_a(a_x), .done_a(a_commit), .busy_b(b_active),
-        .allow_b(ui_sync[5]), .fault_b(b_error), .slot_value(slot_value),
-        .launch_b(b_launch), .payload_b(b_payload));
-    always @(posedge clk)
-        fault_view &lt;= park ? 3&#x27;b0 : parked_fault[trace_lane];
-
-    diag_trace trace (
-        .clk(clk), .clear(park), .op(diag_op), .index(data[5:0]),
-        .sample({pins[trace_lane][0], pins[trace_lane][1],
-                 pins[trace_lane][3], dedicated[trace_lane][0]}),
-        .pc(lane_pc[trace_lane]), .busy(active[trace_lane]),
-        .abort_frame(diag_abort &amp;&amp; trace_lane == 0), .fault(faults[trace_lane]),
-        .trigger_mode(trigger_mode), .trigger_pc(trigger_pc), .observed(observed),
-        .status(diag_status), .lo(diag_lo), .hi(diag_hi)
-    );
-    genvar i;
-    generate for (i=0; i&lt;6; i=i+1) begin : bank
-        localparam [2:0] BANK_ID = i[2:0];
-        wire selected = lane == BANK_ID;
-        always @(posedge clk) begin
-            if (park) begin
-                page[i] &lt;= 0;
-                paused[i] &lt;= 0;
-                route[i] &lt;= 0;
-            end else if (selected) begin
-                if (page_write) page[i] &lt;= data[1:0];
-                if (run_write &amp;&amp; data &lt; 2) paused[i] &lt;= data[0];
-                if (route_write) route[i] &lt;= 6&#x27;b1 &lt;&lt; data[2:0];
-            end
-        end
-        wire [5:0] consumers = {route[5][i],route[4][i],route[3][i],
-                                route[2][i],route[1][i],route[0][i]};
-        assign routed_in[i] = |route[i];
-        assign routed_out[i] = |consumers;
-        assign stream_push[i] = room[i] &amp;&amp; |(available &amp; route[i]);
-        assign stream_pop[i] = available[i] &amp;&amp; |(room &amp; consumers);
-        assign routed_data[i] = ({8{route[i][0]}} &amp; forward_data[0]) |
-                                ({8{route[i][1]}} &amp; forward_data[1]) |
-                                ({8{route[i][2]}} &amp; forward_data[2]) |
-                                ({8{route[i][3]}} &amp; forward_data[3]) |
-                                ({8{route[i][4]}} &amp; forward_data[4]) |
-                                ({8{route[i][5]}} &amp; forward_data[5]);
-        reg [11:0] captured_status;
-        assign captured[i] = captured_status;
-        always @(posedge clk) begin
-            if (clear) captured_status &lt;= 0;
-            else if (sample_due &amp;&amp; selected) captured_status &lt;= status[i];
-        end
-        wire [3:0] count = counts[23-4*i -: 4];
-        wire [7:0] pc;
-        wire [7:0] tx_head, result;
-        wire host_start, busy, stage, done;
-        wire receive_b = i == 1 &amp;&amp; armed_a;
-        wire listen = i == 0 &amp;&amp; armed_a;
-        wire trigger = prev[i][0] &amp;&amp; !pins[i][0];
-        wire start = receive_b ? b_launch : listen ? (!park &amp;&amp; !busy &amp;&amp; trigger) : host_start;
-        wire abort_frame = listen &amp;&amp; busy &amp;&amp; pins[i][0];
-        wire [7:0] working_x;
-        wire [2:0] fault;
-        assign active[i] = busy;
-        assign faults[i] = fault;
-        wire service_set = service_write &amp;&amp; selected;
-        // SERVICE 80..fe selects 8..1016 last-legal ticks. ff disables.
-        // safe_page excludes ownership, pending work and a busy engine.
-        reg [6:0] deadline_code;
-        always @(posedge clk) begin
-            if (park) deadline_code &lt;= 7&#x27;h7f;
-            else if (service_set &amp;&amp; data[7]) deadline_code &lt;= data[6:0];
-        end
-        wire recover = service_set &amp;&amp; data == 9;
-        reg [2:0] saved_fault;
-        always @(posedge clk) begin
-            if (park || listen || receive_b || recover) saved_fault &lt;= 0;
-            else if (|fault) saved_fault &lt;= fault;
-        end
-        assign parked_fault[i] = saved_fault;
-        assign lane_pc[i] = pc;
-        if (i == 0) begin : source
-            assign a_x = working_x;
-            assign a_commit = done;
-
-            assign diag_abort = abort_frame;
-        end
-        if (i == 1) begin : sink
-            assign b_active = busy;
-            assign b_error = |fault;
-        end
-
-        wire [7:0] next_row;
-        wire request;
-        reg [15:0] host_sample;
-        always @(posedge clk) host_sample &lt;= inst[i];
-        assign echo[i] = host_sample;
-        wire addressed = (!live || updating) &amp;&amp; addr[10:8] == BANK_ID;
-        wire wr = !clear &amp;&amp; addressed &amp;&amp; we;
-        wire rd = !clear &amp;&amp; (addressed ? !we : live &amp;&amp; request);
-        wire [7:0] row = addressed ? addr[7:0] : next_row;
-        wire half_select = image[i] ^ (addressed &amp;&amp; updating);
-        RM_IHPSG13_1P_512x16_c2_bm_bist program_store (
-            .A_CLK(clk), .A_MEN(wr || rd), .A_REN(rd), .A_WEN(wr),
-            .A_ADDR({half_select,row}), .A_DIN(wdata), .A_DOUT(inst[i]),
-            .A_DLY(1&#x27;b1), .A_BM(16&#x27;hffff), .A_BIST_CLK(1&#x27;b0), .A_BIST_EN(1&#x27;b0),
-            .A_BIST_MEN(1&#x27;b0), .A_BIST_WEN(1&#x27;b0), .A_BIST_REN(1&#x27;b0),
-            .A_BIST_ADDR(9&#x27;b0), .A_BIST_DIN(16&#x27;b0), .A_BIST_BM(16&#x27;b0)
-        );
-
-        reg [8:0] cfg;
-        reg cfg_valid;
-        always @(posedge clk) begin
-            if (park) begin
-                cfg &lt;= 0;
-                cfg_valid &lt;= 0;
-            end else if (selected &amp;&amp; cfg_write) begin
-                cfg &lt;= cfg_value;
-                cfg_valid &lt;= 1;
-            end
-        end
-
-        // An event owns the PUSH port until explicitly released. A
-        // successful local sink and the routed consumer are exclusive.
-        reg [2:0] mode;
-        reg halted, waiting, overrun;
-        reg [8:0] remaining;
-        reg [7:0] event_byte;
-        wire purge = service_set &amp;&amp; data == 10;
-        wire purgeable, recoverable;
-        wire active_source = source_on[i] &amp;&amp; !halted;
-        assign owned[i] = |mode;
-        assign source_on[i] = |mode[1:0];
-        assign sink_on[i] = mode[2];
-        assign edge_input[i] = ^mode[1:0];
-        assign pending[i] = waiting;
-        assign overflow[i] = overrun;
-        wire drained_here = drained[i] || recoverable;
-        wire source_req = |data[1:0];
-        wire mode_allowed = data[7:3] == 0 &amp;&amp; data[2:0] != 0 &amp;&amp; safe_page[i] &amp;&amp;
-            (!source_req || (count == 1 &amp;&amp; !routed_in[i])) &amp;&amp;
-            (!data[2] || !routed_out[i]) &amp;&amp; (data[1:0] != 3 || cfg_valid);
-        assign service_ok[i] = mode_allowed || (data[7] &amp;&amp; safe_page[i]) ||
-            (data == 8 &amp;&amp; active_source) ||
-            (data == 0 &amp;&amp; owned[i] &amp;&amp; !active_source &amp;&amp; !waiting &amp;&amp; drained_here) ||
-            (data == 9 &amp;&amp; !owned[i] &amp;&amp; !linked[i] &amp;&amp; recoverable) ||
-            (data == 10 &amp;&amp; !active_source &amp;&amp; !linked[i] &amp;&amp; purgeable);
-        wire stop_now = service_set &amp;&amp; data == 8;
-        wire pin_now = i &lt; 4 ? pins[i][0] : pins[i][3];
-        wire pin_old = i &lt; 4 ? prev[i][0] : prev[i][3];
-        wire match_event = mode[1:0] == 3 ? remaining == 0 :
-                           pin_now != pin_old &amp;&amp; pin_now == mode[1];
-        wire event_tick = active_source &amp;&amp; !stop_now &amp;&amp; match_event;
-        assign event_admit[i] = waiting &amp;&amp; room[i];
-        assign report[i] = {saved_fault,overrun,waiting,active_source,mode[2],
-                            backup[i],image[i],busy,BANK_ID};
-        always @(posedge clk) begin
-            if (park || (service_set &amp;&amp; !data[7] &amp;&amp; data != 8)) begin
-                mode &lt;= (park || recover || purge) ? 0 : data[2:0];
-                remaining &lt;= cfg;
-                halted &lt;= 0;
-                waiting &lt;= 0;
-                overrun &lt;= 0;
-                event_byte &lt;= 0;
-            end else begin
-                if (stop_now) halted &lt;= 1;
-                if (active_source &amp;&amp; mode[1:0] == 3)
-                    remaining &lt;= remaining == 0 ? cfg : remaining - 1&#x27;b1;
-                if (event_admit[i]) waiting &lt;= 0;
-                if (event_tick) begin
-                    if (waiting &amp;&amp; !room[i]) overrun &lt;= 1;
-                    else begin
-                        waiting &lt;= 1;
-                        event_byte &lt;= epoch;
-                    end
-                end
-            end
-        end
-
-        // Other ACKs address a non-lane or require stopped/empty TX.
-        // A step still wins over the inhibit, exactly as in the original.
-        wire queue_step = step_q[i] &amp;&amp; paused[i] &amp;&amp; !owned[i] &amp;&amp; launchable[i];
-        wire inhibit = xfer_q[i] || run_q[i] || queue_step || (stop_q[i] &amp;&amp; active_source);
-        proto_queue fifo (
-            .purgeable(purgeable), .purge(purge), .recover(recover), .recoverable(recoverable),
-            .permit(permit[i]), .drained(drained[i]), .paused(paused[i]),
-            .step(queue_step), .room(room[i]),
-            .available(available[i]), .failed_head(failed_head[i]),
-            .launchable(launchable[i]), .forward_data(forward_data[i]),
-            .clk(clk), .clear(park || listen || receive_b), .count(count),
-            .commit(inhibit), .push((push &amp;&amp; selected) || stream_push[i] || event_admit[i]),
-            .pop((pop &amp;&amp; selected) || stream_pop[i] || (sink_on[i] &amp;&amp; available[i])),
-            .data(routed_in[i] ? routed_data[i] : source_on[i] ? event_byte : data), .snapshot(status[i]),
-            .start(host_start), .tx_head(tx_head), .busy(busy), .stage(stage),
-            .done(done), .fault(fault), .result(result)
-        );
-        proto_engine #(
-            .IN_MASK(i == 0 ? 3&#x27;b011 : i &lt; 4 ? 3&#x27;b001 : 3&#x27;b000),
-            .OUT_MASK(i == 0 ? 3&#x27;b111 : i &lt; 5 ? 3&#x27;b001 : 3&#x27;b000),
-            .U_MASK((i == 2 || i == 5) ? 4&#x27;h3 : 4&#x27;h1),
-            .IDLE(i == 5 ? 3&#x27;b000 : 3&#x27;b001)
-        ) engine (
-            .deadline_code(deadline_code),
-            .cfg(cfg), .cfg_valid(cfg_valid), .entry_pc({page[i],6&#x27;b0}), .issue_word(issued[i]),
-            .clk(clk), .clear(park || abort_frame), .park_state(park), .start(start), .count(count),
-            .seed_x(i == 2 ? {7&#x27;b0,c_uart} : 8&#x27;h00), .working_x(working_x),
-            .tx_head(receive_b ? b_payload : listen ? 8&#x27;h00 : tx_head), .pc(pc), .next_row(next_row), .read_next(request), .instruction(inst[i]),
-            .port_live(listen &amp;&amp; !park), .slot_value(i==0 ? slot_value : 8&#x27;b0),
-            .pins(pins[i]), .prev_pins(prev[i]), .dout(dedicated[i]),
-            .u_data(drive[i]), .u_oe(enable[i]), .busy(busy), .stage(stage),
-            .done(done), .fault(fault), .result(result)
-        );
-    end endgenerate
-
-    wire [1:0] c_oe = enable[2][1:0] &amp;
-                      (!c_selected ? 2&#x27;b11 : c_uart ? 2&#x27;b10 : 2&#x27;b01);
-    wire [1:0] c_pad_oe = c_flipped ? {c_oe[0],c_oe[1]} : c_oe;
-    wire [1:0] c_data = c_flipped ? {drive[2][0],drive[2][1]} : drive[2][1:0];
-    wire c_cs = c_uart || dedicated[2][0];
-    assign uo_out = {park ? 7&#x27;b1111001 :
-                     {dedicated[3][0], c_cs, dedicated[4][0],
-                      dedicated[1][0], dedicated[0]}, !clear &amp;&amp; reply};
-    assign sampled_pads = map_pads(u_sync, pinmap);
-    wire [7:0] lane_data = {c_data, drive[5][1], drive[1][0], drive[5][0],
-                            drive[3][0], drive[4][0], drive[0][0]};
-    wire [7:0] lane_oe = {c_pad_oe, enable[5][1], enable[1][0], enable[5][0] &amp;&amp; !edge_input[5],
-                          enable[3][0], enable[4][0] &amp;&amp; !edge_input[4], enable[0][0]};
-    assign uio_out = park ? 8&#x27;b0 : map_pads(lane_data, pinmap);
-    assign uio_oe = park ? 8&#x27;b0 : map_pads(lane_oe, pinmap);
-endmodule
-`default_nettype wire
-</pre></article>
 <article class="srcpage" id="source-srccodecv"><h1>src/codec.v</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
 // One X bit per command, one or two bits ready for MSB-first SEND.
 // CRC is MSB-first, no reflection or final XOR. Both widths share state.
@@ -44208,54 +44537,6 @@ def decode(stim, pins, mode, status):
   }
 }
 </pre></article>
-<article class="srcpage" id="source-testpinssv"><h1>test/pins.sv</h1><p>Use Back to return.</p><pre>`timescale 1ps/1ps
-`default_nettype none
-module cold;
-    reg clk=0, ena=0, rst_n=0;
-    reg [7:0] ui_in=8&#x27;hfc, outside=8&#x27;hff;
-    wire [7:0] uo_out, uio_oe, uio_out;
-    wire [7:0] uio_in=outside &amp; (~uio_oe | uio_out);
-    tt_um_ianchan2_proto chip(.*);
-    integer stim,logfd,count,got,n=0,hz=0,carry=0,dt;
-    reg [18:0] ins;
-    reg speed;
-    task automatic half;
-        begin
-            carry=carry+500000;
-            dt=carry/hz;
-            carry=carry%hz;
-            #(dt);
-            clk=~clk;
-        end
-    endtask
-    initial begin
-        stim=$fopen(&quot;stim.txt&quot;,&quot;r&quot;);
-        logfd=$fopen(&quot;out.hex&quot;,&quot;w&quot;);
-        if(!stim || !logfd) $fatal(1,&quot;files&quot;);
-        while (!$feof(stim)) begin
-            got=$fscanf(stim,&quot;%d %h\n&quot;,count,ins);
-            if (got!=2 || count&lt;=0) $fatal(1,&quot;stimulus&quot;);
-            {speed,ena,rst_n,ui_in,outside}=ins;
-            if (hz!=(speed?90:60)) begin
-                if (rst_n || ena) $fatal(1,&quot;live clock change&quot;);
-                hz=speed?90:60;
-                carry=hz/2;
-            end
-            repeat(count) begin
-                half();half();
-                if ((^{uo_out,uio_oe,uio_out})===1&#x27;bx) $fatal(1,&quot;unknown %0d&quot;,n);
-                if ((uio_oe &amp; ~outside)!=0) $fatal(1,&quot;dual drive %0d&quot;,n);
-                $fdisplay(logfd,&quot;%06x&quot;,{uo_out,uio_oe,uio_out});
-                n=n+1;
-            end
-        end
-        $fclose(stim);$fclose(logfd);
-        $display(&quot;Samples %0d&quot;,n);
-        $finish;
-    end
-endmodule
-`default_nettype wire
-</pre></article>
 <article class="srcpage" id="source-timededgespy"><h1>timed/edges.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Check wrapper transitions against falling samples from a fixed-speed pins.sv run.
 
 Both inputs are uncompressed bytes. Tick 10 seeds the comparison. The edge
@@ -45201,10 +45482,11 @@ def generate(sdf,nl,models,bench,d,kind=&#x27;typ&#x27;):
     return loads[&#x27;&#x27;]
 </pre></article>
 <article class="srcpage" id="source-testisolationpropertysvh"><h1>test/isolation/property.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
-// MSB-first B pause, resume, marker, rollback, retire, diagnostic, cache.
+// TGT, its seven frames, pad masks and peer checks are generated by run.py.
+localparam [5:0] ONE = 6&#x27;b1 &lt;&lt; TGT;
+localparam [15:0] KEY = 16&#x27;h5ab0 + TGT;
 function permitted(input [17:0] f);
-  permitted = f==18&#x27;h09a03 || f==18&#x27;h09801 || f==18&#x27;h39b43 ||
-              f==18&#x27;h39f63 || f==18&#x27;h39d83 || f==18&#x27;h39fa3 || f==18&#x27;h08001;
+  permitted = f==PAUSE || f==RESUME || f==MARK || f==UNDO || f==DROP || f==QUERY || f==CACHE;
 endfunction
 function valid(input live, armed, input [5:0] row, col,
     input [2:0] state, lane, input prev_cs, sample_due,
@@ -45212,17 +45494,17 @@ function valid(input live, armed, input [5:0] row, col,
   reg [2:0] partial;
   begin
     partial = shift &gt;&gt; (bit_idx-3);
-    valid = live &amp;&amp; !armed &amp;&amp; !row &amp;&amp; !col &amp;&amp; state&lt;=6 &amp;&amp; (!prev_cs || state==0)
-        &amp;&amp; (!sample_due || lane==1 || lane==7)
+    valid = live &amp;&amp; (TGT&gt;=2 || !armed) &amp;&amp; !row &amp;&amp; !col &amp;&amp; state&lt;=6 &amp;&amp; (!prev_cs || state==0)
+        &amp;&amp; (!sample_due || lane==TGT || lane==7)
         &amp;&amp; (state!=4 || (bit_idx&lt;=17 &amp;&amp; (bit_idx&lt;4 || lane==partial)))
         &amp;&amp; (state!=5 || (permitted(shift) &amp;&amp; lane==shift[17:15] &amp;&amp; pending==(6&#x27;b1&lt;&lt;lane)))
-        &amp;&amp; (!(state==1 || state==2 || state==3 || state==6) || word_idx[10:8]==1);
+        &amp;&amp; (!(state==1 || state==2 || state==3 || state==6) || word_idx[10:8]==TGT);
   end
 endfunction
 function allowed(input [2:0] state, input prev_cs, prev_stb,
                  input [2:0] ui, input [4:0] bit_idx, input [17:0] shift);
   allowed = !(!prev_cs &amp;&amp; !ui[2] &amp;&amp; !prev_stb &amp;&amp; ui[0] &amp;&amp; state==4) ||
-            ((bit_idx!=3 || shift[2:0]==1 || shift[2:0]==7) &amp;&amp;
+            ((bit_idx!=3 || shift[2:0]==TGT || shift[2:0]==7) &amp;&amp;
              (bit_idx!=17 || permitted({shift[16:0],ui[1]})));
 endfunction
 `define VALID(S,T) valid(S``_live_``T,S``_armed_a_``T,S``_route_``T,S``_consumers_``T, \
@@ -45230,83 +45512,81 @@ endfunction
  S``_word_index_``T,S``_shift_``T,S``_pending_lane_``T)
 `define ALLOW(S) allowed(S``_state_q,S``_prev_cs_q,S``_prev_stb_q,S``_ui_prev_q[2:0],S``_bit_index_q,S``_shift_q)
 `define SAME(W,M) (((l_``W ^ r_``W) &amp; M)==0)
-wire [7:0] mask = l_pinmap_q[0] ? 8&#x27;hfe : 8&#x27;hef;
-`define PADS(T) (`SAME(ui_meta_``T,8&#x27;hd8) &amp;&amp; `SAME(ui_sync_``T,8&#x27;hd8) &amp;&amp; `SAME(ui_prev_``T,8&#x27;hd8) &amp;&amp; \
- `SAME(u_meta_``T,mask) &amp;&amp; `SAME(u_sync_``T,mask) &amp;&amp; `SAME(u_sample_``T,8&#x27;hef) &amp;&amp; `SAME(u_prev_``T,8&#x27;hef))
+`define PADS(T) (`SAME(ui_meta_``T,UI_MASK) &amp;&amp; `SAME(ui_sync_``T,UI_MASK) &amp;&amp; `SAME(ui_prev_``T,UI_MASK) &amp;&amp; \
+ `SAME(u_meta_``T,mask) &amp;&amp; `SAME(u_sync_``T,mask) &amp;&amp; `SAME(u_sample_``T,LOGICAL) &amp;&amp; `SAME(u_prev_``T,LOGICAL))
 // Pending event with the source disabled would erroneously sample host data.
-`define EVENTS(T) (l_event0_``T!=4 &amp;&amp; l_event2_``T!=4 &amp;&amp; l_event3_``T!=4 &amp;&amp; l_event4_``T!=4 &amp;&amp; l_event5_``T!=4)
-(* keep *) wire event_pre = `EVENTS(q);
-(* keep *) wire event_next = `EVENTS(d);
+(* keep *) wire event_pre = events_q;
+(* keep *) wire event_next = events_d;
 (* keep *) wire env = event_pre &amp;&amp; `VALID(l,q) &amp;&amp; `VALID(r,q) &amp;&amp; `ALLOW(l) &amp;&amp; `ALLOW(r) &amp;&amp;
-    `PADS(q) &amp;&amp; `SAME(ui_in,8&#x27;hd8) &amp;&amp; `SAME(uio_in,mask);
-(* keep *) wire pin_ok = `SAME(uo_out,8&#x27;hee) &amp;&amp; `SAME(uio_oe,mask) &amp;&amp; `SAME(uio_out,mask);
-(* keep *) wire inv_ok = `EVENTS(d) &amp;&amp; `VALID(l,d) &amp;&amp; `VALID(r,d) &amp;&amp; l_pinmap_d==l_pinmap_q &amp;&amp;
+    `PADS(q) &amp;&amp; `SAME(ui_in,UI_MASK) &amp;&amp; `SAME(uio_in,mask);
+(* keep *) wire pin_ok = `SAME(uo_out,UO_MASK) &amp;&amp; `SAME(uio_oe,mask) &amp;&amp; `SAME(uio_out,mask);
+(* keep *) wire inv_ok = events_d &amp;&amp; `VALID(l,d) &amp;&amp; `VALID(r,d) &amp;&amp; l_pinmap_d==l_pinmap_q &amp;&amp;
     l_counts_d==l_counts_q &amp;&amp; r_pinmap_d==r_pinmap_q &amp;&amp; r_counts_d==r_counts_q;
 (* keep *) wire pad_ok = `PADS(d);
 (* keep *) wire step_ok = l_common_d == r_common_d;
-`define STORE(I) (l_ram``I == r_ram``I &amp;&amp; !l_ram``I[11] &amp;&amp; !r_ram``I[11])
-(* keep *) wire mem_ok = `STORE(0) &amp;&amp; `STORE(2) &amp;&amp; `STORE(3) &amp;&amp; `STORE(4) &amp;&amp; `STORE(5);
-
-// Predict B&#x27;s management transitions independently of flip/rollback/ack.
+// Predict the target&#x27;s management transitions independently of flip/rollback/ack.
 wire [2:0] host = r_ui_prev_q[2:0];
 wire close = !r_prev_cs_q &amp;&amp; host[2] &amp;&amp; !host[0] &amp;&amp; !r_prev_stb_q;
 wire rising = !r_prev_cs_q &amp;&amp; !host[2] &amp;&amp; host[0] &amp;&amp; !r_prev_stb_q;
-wire eligible = r_paused_q[1] &amp;&amp; r_b_drained &amp;&amp; !r_b_owned;
-wire writable = eligible &amp;&amp; !r_backup_q[1];
-wire reversible = eligible &amp;&amp; r_backup_q[1];
+wire eligible = r_paused_q[TGT] &amp;&amp; r_t_drained &amp;&amp; !r_t_owned;
+wire writable = eligible &amp;&amp; !r_backup_q[TGT];
+wire reversible = eligible &amp;&amp; r_backup_q[TGT];
 wire fresh = r_see_age &lt; 63;
 wire last_go = rising &amp;&amp; fresh &amp;&amp; r_state_q==3 &amp;&amp; r_bit_index_q==15;
-wire match_tag = {r_shift_q[14:0],host[1]} == (r_read_crc_q ^ 16&#x27;h5ab1);
-wire commit_b = close &amp;&amp; r_state_q==6 &amp;&amp; fresh &amp;&amp; !r_see_mismatch &amp;&amp; writable;
-wire undo_b = close &amp;&amp; r_state_q==5 &amp;&amp; r_shift_q==18&#x27;h39f63 &amp;&amp; reversible;
-wire drop_b = close &amp;&amp; r_state_q==5 &amp;&amp; r_shift_q==18&#x27;h39d83 &amp;&amp; reversible;
+wire match_tag = {r_shift_q[14:0],host[1]} == (r_read_crc_q ^ KEY);
+wire commit_target = close &amp;&amp; r_state_q==6 &amp;&amp; fresh &amp;&amp; !r_see_mismatch &amp;&amp; writable;
+wire undo_target = close &amp;&amp; r_state_q==5 &amp;&amp; r_shift_q==UNDO &amp;&amp; reversible;
+wire drop_target = close &amp;&amp; r_state_q==5 &amp;&amp; r_shift_q==DROP &amp;&amp; reversible;
 wire swap_close = close &amp;&amp; (r_state_q==6 ||
-    (r_state_q==5 &amp;&amp; (r_shift_q==18&#x27;h39f63 || r_shift_q==18&#x27;h39d83)));
+    (r_state_q==5 &amp;&amp; (r_shift_q==UNDO || r_shift_q==DROP)));
 wire transfer = r_state_q==1 || r_state_q==2 || r_state_q==3 || r_state_q==6;
 wire load = r_state_q==1 &amp;&amp; fresh &amp;&amp; rising &amp;&amp; r_bit_index_q==15;
 (* keep *) wire control_ok =
     (!last_go || r_state_d==(match_tag ? 6 : 0)) &amp;&amp;
     (!(close &amp;&amp; r_state_q&lt;4) || (!r_dout_d &amp;&amp; r_state_d==0)) &amp;&amp;
     (!(r_state_q==0 &amp;&amp; !r_prev_cs_q) || r_state_d==0) &amp;&amp;
-    (!transfer || r_ram1=={load,1&#x27;b1,!load,~r_image_q[1],r_word_index_q[7:0]}) &amp;&amp;
-    (!swap_close || r_dout_d==(commit_b || undo_b || drop_b)) &amp;&amp;
-    r_image_d[1]==(r_image_q[1] ^ (commit_b || undo_b)) &amp;&amp;
-    r_backup_d[1]==(commit_b || (r_backup_q[1] &amp;&amp; !(undo_b || drop_b)));
+    (!transfer || target_ram=={load,1&#x27;b1,!load,~r_image_q[TGT],r_word_index_q[7:0]}) &amp;&amp;
+    (!swap_close || r_dout_d==(commit_target || undo_target || drop_target)) &amp;&amp;
+    r_image_d[TGT]==(r_image_q[TGT] ^ (commit_target || undo_target)) &amp;&amp;
+    r_backup_d[TGT]==(commit_target || (r_backup_q[TGT] &amp;&amp; !(undo_target || drop_target)));
 (* keep *) wire ok = step_ok &amp;&amp; pin_ok &amp;&amp; inv_ok &amp;&amp; pad_ok &amp;&amp; mem_ok &amp;&amp; control_ok;
 
-// Corollary for a drained B with no armed service. Even B&#x27;s program and
-// private registers may differ. Only its three idle pin flop values must agree.
-(* keep *) wire idle_pre = !l_idle_bits_q &amp;&amp; !r_idle_bits_q &amp;&amp; l_b_pins_q==r_b_pins_q;
-(* keep *) wire idle_ok = !l_idle_bits_d &amp;&amp; !r_idle_bits_d &amp;&amp; l_b_pins_d==r_b_pins_d &amp;&amp;
+// Corollary for a drained target with no armed service. Even the target&#x27;s program and
+// private registers may differ. Only its idle pin registers must agree.
+(* keep *) wire idle_pre = !l_idle_bits_q &amp;&amp; !r_idle_bits_q &amp;&amp; l_t_pins_q==r_t_pins_q;
+(* keep *) wire idle_ok = !l_idle_bits_d &amp;&amp; !r_idle_bits_d &amp;&amp; l_t_pins_d==r_t_pins_d &amp;&amp;
     `SAME(uo_out,8&#x27;hfe) &amp;&amp; l_uio_oe==r_uio_oe &amp;&amp; l_uio_out==r_uio_out;
 
 // The following restrictions apply only to witnesses and fault injections.
+// Use the switch program&#x27;s CRC (B tag eb27), with this target&#x27;s key.
+localparam [15:0] TAG = 16&#x27;hb196 ^ KEY;
 (* keep *) wire pair_start = l_state_q==0 &amp;&amp; l_prev_cs_q &amp;&amp; !l_prev_stb_q &amp;&amp;
     l_ui_prev_q[2:0]==4 &amp;&amp; l_ui_sync_q[2:0]==4 &amp;&amp; l_ui_meta_q[2:0]==4 &amp;&amp; l_ui_in[2:0]==4 &amp;&amp;
     l_match==r_match &amp;&amp; l_image_q==r_image_q &amp;&amp; l_backup_q==r_backup_q &amp;&amp;
-    l_dout1==r_dout1 &amp;&amp; l_dout6==r_dout6 &amp;&amp; l_uio_in==r_uio_in &amp;&amp;
+    same_dout &amp;&amp; l_dout6==r_dout6 &amp;&amp; l_uio_in==r_uio_in &amp;&amp;
     l_ui_in[7:3]==r_ui_in[7:3] &amp;&amp; l_counts_q==24&#x27;h111112 &amp;&amp; !r_see_check_due &amp;&amp;
     !l_see_check_due &amp;&amp; l_read_crc_q==16&#x27;hffff &amp;&amp; r_lane_q==7 &amp;&amp;
-    (r_state_q!=1 || r_shift_q[17:15]==3) &amp;&amp;
-    idle_pre &amp;&amp; r_pinmap_q==0 &amp;&amp; r_paused_q==2 &amp;&amp;
-    (r_state_q==5 ? (r_image_q==2 &amp;&amp; r_backup_q==2 &amp;&amp; !r_see_mismatch &amp;&amp; r_see_age==0 &amp;&amp;
+    (r_state_q!=1 || r_shift_q[17:15]==MARK[2:0]) &amp;&amp;
+    idle_pre &amp;&amp; r_paused_q==ONE &amp;&amp;
+    (r_state_q==5 ? (r_image_q==ONE &amp;&amp; r_backup_q==ONE &amp;&amp; !r_see_mismatch &amp;&amp; r_see_age==0 &amp;&amp;
                      r_word_index_q==11&#x27;h7fd &amp;&amp; r_bit_index_q==0) :
-                   (r_image_q==0 &amp;&amp; r_backup_q==0 &amp;&amp; r_word_index_q==256 &amp;&amp;
-                    (r_state_q==6 ? (r_see_age==6 &amp;&amp; r_bit_index_q==0 &amp;&amp; r_shift_q[15:0]==16&#x27;heb27) :
+                   (r_image_q==0 &amp;&amp; r_backup_q==0 &amp;&amp; r_word_index_q=={TGT,8&#x27;b0} &amp;&amp;
+                    (r_state_q==6 ? (r_see_age==6 &amp;&amp; r_bit_index_q==0 &amp;&amp; r_shift_q[15:0]==TAG) :
                                     (r_see_age==3 &amp;&amp; !r_see_mismatch)))) &amp;&amp;
     (r_state_q==5 || r_state_q==1 ? r_read_crc_q==16&#x27;hffff :
-                                    (r_read_crc_q ^ 16&#x27;h5ab1)==16&#x27;heb27);
-(* keep *) wire write_b = load &amp;&amp; writable &amp;&amp; r_word_index_q==256;
-(* keep *) wire tag_ok = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==16&#x27;heb27;
-(* keep *) wire tag_bad = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==16&#x27;heb26;
-(* keep *) wire install = commit_b &amp;&amp; !r_image_q[1];
-(* keep *) wire rollback = undo_b &amp;&amp; r_image_q[1];
+                                    (r_read_crc_q ^ KEY)==TAG);
+(* keep *) wire write_target = load &amp;&amp; writable &amp;&amp; r_word_index_q=={TGT,8&#x27;b0};
+(* keep *) wire tag_ok = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==TAG;
+(* keep *) wire tag_bad = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==(TAG ^ 16&#x27;b1);
+(* keep *) wire install = commit_target &amp;&amp; !r_image_q[TGT];
+(* keep *) wire rollback = undo_target &amp;&amp; r_image_q[TGT];
 (* keep *) wire refused = close &amp;&amp; r_state_q==6 &amp;&amp; writable &amp;&amp; r_see_mismatch;
-(* keep *) wire write_driving = write_b &amp;&amp; l_a_busy &amp;&amp; l_uio_oe[0] &amp;&amp; !l_uio_out[0];
+(* keep *) wire write_driving = write_target &amp;&amp; peer_busy &amp;&amp; l_uio_oe[peer_pad] &amp;&amp; !l_uio_out[peer_pad];
+(* keep *) wire retired = drop_target &amp;&amp; r_image_q[TGT];
+(* keep *) wire install_busy = install &amp;&amp; r_active_q==~ONE &amp;&amp; (TGT&lt;2 || r_armed_a_q);
 (* keep *) wire install_launch = install &amp;&amp; l_launch;
-(* keep *) wire bank_diff = ((l_image_d ^ r_image_d) &amp; 6&#x27;b111101)!=0;
-(* keep *) wire write_a = r_ram0[11] &amp;&amp; !l_ram0[11];
-(* keep *) wire release_a = l_a_busy &amp;&amp; l_uio_oe[0] &amp;&amp; !l_uio_out[0] &amp;&amp; !r_uio_oe[0];
+(* keep *) wire bank_diff = ((l_image_d ^ r_image_d) &amp; ~ONE)!=0;
+(* keep *) wire release_peer = peer_busy &amp;&amp; l_uio_oe[peer_pad] &amp;&amp; !l_uio_out[peer_pad] &amp;&amp; !r_uio_oe[peer_pad];
 (* keep *) wire lost_start = l_launch &amp;&amp; !r_launch;
 </pre></article>
 <article class="srcpage" id="source-testisolationrunpy"><h1>test/isolation/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
@@ -45319,17 +45599,23 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(Path(&#x27;test/formal&#x27;).resolve()), str(HERE)]
+sys.path[:0] = [str(Path(&#x27;test/formal&#x27;).resolve()), str(HERE), str(Path(&#x27;tools&#x27;).resolve())]
 import run as unit
+import atlas_host as host
 from mutants import MUTANTS
 
 TOP = &#x27;tt_um_ianchan2_proto&#x27;
-PEERS = (0,2,3,4,5)
+LANES = &#x27;ABCDEF&#x27;
+# Lane-local inputs and outputs, excluding the serial port. UIO is in
+# logical lane order here. A/B and D/E may exchange physical pad groups.
+UI  = (0x18, 0x20, 0x80, 0x40, 0x00, 0x00)
+UO  = (0x0e, 0x10, 0x40, 0x80, 0x20, 0x00)
+UIO = (0x01, 0x10, 0xc0, 0x04, 0x02, 0x28)
 if not __debug__:
     sys.exit(&#x27;Assertions required&#x27;)
 
 
-def cut(mod):
+def cut(mod, target, peers):
     &quot;&quot;&quot;Expose every rising-edge flop and the seven SRAM interfaces.&quot;&quot;&quot;
     wires, ports, cells = mod[&#x27;netnames&#x27;], mod[&#x27;ports&#x27;], mod[&#x27;cells&#x27;]
     mod[&#x27;attributes&#x27;].pop(&#x27;top&#x27;, None)
@@ -45341,6 +45627,10 @@ def cut(mod):
         ports[name] = dict(direction=direction, bits=values)
         wires[name] = dict(hide_name=0, attributes={}, bits=values)
 
+    bank = f&#x27;bank[{target}].&#x27;
+    # A and B are one coupled device when listening. For the four
+    # other targets keep the bridge shared and allow listening.
+    local = (bank, &#x27;trace.&#x27;, &#x27;link.&#x27;) + ((&#x27;bridge.&#x27;,) if target &lt; 2 else ())
     future, private, macros, parser = {}, set(), {}, set()
     for name, c in list(cells.items()):
         kind, p = c[&#x27;type&#x27;], c[&#x27;connections&#x27;]
@@ -45350,7 +45640,7 @@ def cut(mod):
             assert int(c[&#x27;parameters&#x27;][&#x27;CLK_POLARITY&#x27;],2) and p[&#x27;CLK&#x27;] == bits(&#x27;clk&#x27;)
             assert not future.keys() &amp; set(p[&#x27;Q&#x27;]) and len(p[&#x27;Q&#x27;]) == len(p[&#x27;D&#x27;])
             future.update(zip(p[&#x27;Q&#x27;], p[&#x27;D&#x27;]))
-            if any(k in name for k in (&#x27;bank[1].&#x27;, &#x27;trace.&#x27;, &#x27;bridge.&#x27;, &#x27;link.&#x27;)):
+            if any(k in name for k in local):
                 private.update(p[&#x27;Q&#x27;])
             if &#x27;link.&#x27; in name:
                 parser.update(p[&#x27;Q&#x27;])
@@ -45361,16 +45651,20 @@ def cut(mod):
     for k in (&#x27;image&#x27;,&#x27;backup&#x27;,&#x27;live&#x27;,&#x27;counts&#x27;,&#x27;pinmap&#x27;):
         private.difference_update(bits(k))
     for k in &#x27;image backup paused&#x27;.split():
-        private.add(bits(k)[1])
-    for k in (&#x27;page[1] fault_view trace_lane trigger_pc trigger_mode &#x27;
+        private.add(bits(k)[target])
+    if target == 2:
+        private.update(bits(&#x27;c_fixed&#x27;))
+    for k in (f&#x27;page[{target}] fault_view trace_lane trigger_pc trigger_mode &#x27;
               &#x27;ui_meta ui_sync ui_prev u_meta u_sync u_sample u_prev&#x27;).split():
         private.update(bits(k))
     for k in (&#x27;mode halted waiting overrun remaining event_byte cfg cfg_valid host_sample &#x27;
               &#x27;saved_fault deadline_code captured_status&#x27;).split():
-        private.update(bits(&#x27;bank[1].&#x27;+k))
+        private.update(bits(bank+k))
 
     shared = sorted(future.keys() - private)
-    assert private &lt;= future.keys() and (len(future), len(shared)) == (3462, 2642)
+    assert private &lt;= future.keys() and len(future) == 3462
+    if target == 1:
+        assert len(shared) == 2642
     # A clock net must have no combinational fanout after removing edge cells.
     assert not any(bits(&#x27;clk&#x27;)[0] in v for c in cells.values() for v in c[&#x27;connections&#x27;].values())
     port(&#x27;common&#x27;, shared, &#x27;input&#x27;)
@@ -45379,7 +45673,7 @@ def cut(mod):
     print(&#x27;Flop bits:&#x27;,len(shared),&#x27;shared +&#x27;,len(private),&#x27;private&#x27;,flush=True)
 
     # Witnesses only. Other than link internals and serial input history,
-    # require even B, the bridge and the trace registers to start identically.
+    # require even the target, the bridge and the trace registers to start identically.
     serial = {q for k in (&#x27;ui_meta&#x27;,&#x27;ui_sync&#x27;,&#x27;ui_prev&#x27;) for q in bits(k)[:3]}
     port(&#x27;match&#x27;, sorted(private - parser - serial))
     assert len(macros) == 7
@@ -45397,38 +45691,69 @@ def cut(mod):
     assert len(set(inputs)) == len(inputs) == 3462 + 7*16 + 19
     assert all(type(q) is int for q in inputs)
 
-    # A drained, unowned B needs no equal memory contents across the copies.
-    for n, qs in [(&#x27;idle_bits&#x27;, sum((bits(&#x27;bank[1].&#x27;+k) for k in
+    # A drained, unowned target needs no equal memory contents across the copies.
+    pads = bin(UIO[target]).count(&#x27;1&#x27;)
+    pins = (bits(f&#x27;drive[{target}]&#x27;)[:pads] + bits(f&#x27;enable[{target}]&#x27;)[:pads]
+            + bits(f&#x27;dedicated[{target}]&#x27;)[:bin(UO[target]).count(&#x27;1&#x27;)])
+    for n, qs in [(&#x27;idle_bits&#x27;, sum((bits(bank+k) for k in
             (&#x27;busy&#x27;, &#x27;fifo.tx_used&#x27;, &#x27;fifo.rx_used&#x27;, &#x27;fifo.stopped&#x27;,&#x27;mode&#x27;,&#x27;waiting&#x27;)), [])),
-            (&#x27;b_pins&#x27;, [bits(k+&#x27;[1]&#x27;)[0] for k in (&#x27;drive&#x27;,&#x27;enable&#x27;,&#x27;dedicated&#x27;)])]:
+            (&#x27;t_pins&#x27;, pins)]:
         port(n+&#x27;_q&#x27;, qs)
         port(n+&#x27;_d&#x27;, [future[q] for q in qs])
 
     # Export current and next values by the actual Q-bit identities.
     for k in (&#x27;armed_a live image backup counts pinmap paused ui_meta ui_sync ui_prev &#x27;
-              &#x27;u_meta u_sync u_sample u_prev bank[1].consumers route[1] link.lane &#x27;
+              f&#x27;u_meta u_sync u_sample u_prev {bank}consumers route[{target}] link.lane &#x27;
               &#x27;link.state link.prev_cs link.prev_stb link.bit_index link.word_index &#x27;
               &#x27;link.shift link.pending_lane link.sample_due link.dout link.read_crc&#x27;).split():
         n = k.split(&#x27;.&#x27;)[-1].split(&#x27;[&#x27;)[0]
         port(n+&#x27;_q&#x27;, bits(k))
         port(n+&#x27;_d&#x27;, [future[q] for q in bits(k)])
-    for i in PEERS:
+    for i in peers:
         qs = bits(f&#x27;bank[{i}].mode&#x27;)[:2] + bits(f&#x27;bank[{i}].waiting&#x27;)
         port(f&#x27;event{i}_q&#x27;, qs)
         port(f&#x27;event{i}_d&#x27;, [future[q] for q in qs])
     for k in &#x27;flip rollback tag age mismatch check_due updating update_ok&#x27;.split():
         port(&#x27;see_&#x27;+k, bits(&#x27;link.&#x27;+k))
-    port(&#x27;b_drained&#x27;, bits(&#x27;drained&#x27;)[1:2])
-    port(&#x27;b_owned&#x27;, bits(&#x27;owned&#x27;)[1:2])
-    port(&#x27;launch&#x27;, bits(&#x27;bank[0].host_start&#x27;))
-    port(&#x27;a_busy&#x27;, bits(&#x27;bank[0].busy&#x27;))
+    port(&#x27;t_drained&#x27;, [bits(&#x27;drained&#x27;)[target]])
+    port(&#x27;t_owned&#x27;, [bits(&#x27;owned&#x27;)[target]])
+    port(&#x27;active_q&#x27;, bits(&#x27;active&#x27;))
+    port(&#x27;launch&#x27;, bits(f&#x27;bank[{peers[0]}].host_start&#x27;))
     return ports
 
 
-def miter(ports):
+def miter(ports, target, peers):
+    # Encode the actual host requests, independently of the RTL decoder.
+    i = target
+    words = [f.pack() for f in (host.debug(i,&#x27;pause&#x27;), host.debug(i,&#x27;resume&#x27;),
+             host.marker(i), host.rollback(i), host.retire(i),
+             host.diagnostic(i), host.transaction(i))]
+    if i == 1:
+        assert words == [0x09a03, 0x09801, 0x39b43, 0x39f63, 0x39d83, 0x39fa3, 0x08001]
+    peer = peers[0]  # A unless A is the target, then B
+    swap = (1,0,2,4,3,5)[i]
+    params = f&quot;&quot;&quot;
+localparam [2:0] TGT = {i};
+localparam [17:0] PAUSE = {words[0]}, RESUME = {words[1]}, MARK = {words[2]},
+    UNDO = {words[3]}, DROP = {words[4]}, QUERY = {words[5]}, CACHE = {words[6]};
+localparam [7:0] UI_MASK = {0xf8 ^ UI[i]}, UO_MASK = {0xfe ^ UO[i]};
+localparam [7:0] LOGICAL = {255 ^ UIO[i]}, SWAPPED = {255 ^ UIO[swap]};
+wire [7:0] mask = l_pinmap_q[{int(i in (3,4))}] ? SWAPPED : LOGICAL;
+wire [2:0] peer_pad = (l_pinmap_q[0] ^ 1&#x27;b{peer}) ? 3&#x27;d4 : 3&#x27;d0;
+wire peer_busy = l_active_q[{peer}];
+wire [11:0] target_ram = r_ram{i};
+wire same_dout = l_dout{i} == r_dout{i};
+(* keep *) wire write_peer = r_ram{peer}[11] &amp;&amp; !l_ram{peer}[11];
+&quot;&quot;&quot;
+    for t in &#x27;qd&#x27;:
+        params += f&quot;(* keep *) wire events_{t} = &quot; + &quot; &amp;&amp; &quot;.join(
+            f&quot;l_event{j}_{t}!=4&quot; for j in peers) + &quot;;\n&quot;
+    params += &quot;(* keep *) wire mem_ok = &quot; + &quot; &amp;&amp; &quot;.join(
+        f&quot;l_ram{j} == r_ram{j} &amp;&amp; !l_ram{j}[11] &amp;&amp; !r_ram{j}[11]&quot; for j in peers) + &quot;;\n&quot;
+
     def decl(k):
         return f&#x27;[{len(ports[k][&quot;bits&quot;])-1}:0]&#x27;
-    tied = (&#x27;common&#x27;,) + tuple(f&#x27;dout{i}&#x27; for i in PEERS)
+    tied = (&#x27;common&#x27;,) + tuple(f&#x27;dout{i}&#x27; for i in peers)
     args = [f&#x27;input {decl(k)} {k}&#x27; for k in tied]
     rows = []
     for side in (&#x27;l&#x27;,&#x27;r&#x27;):
@@ -45447,7 +45772,7 @@ def miter(ports):
             conn.append(f&#x27;.{name}({signal})&#x27;)
         rows.append(f&#x27;step {side}(&#x27;+&#x27;, &#x27;.join(conn)+&#x27;);&#x27;)
     return (&#x27;module pair(&#x27;+&#x27;, &#x27;.join(args)+&#x27;);\n&#x27;+&#x27;\n&#x27;.join(rows)+&#x27;\n&#x27;
-            +(HERE/&#x27;property.svh&#x27;).read_text()+&#x27;\nendmodule\n&#x27;)
+            +params+(HERE/&#x27;property.svh&#x27;).read_text()+&#x27;\nendmodule\n&#x27;)
 
 
 def yosys(work, label, script, logs):
@@ -45461,53 +45786,63 @@ def yosys(work, label, script, logs):
     return txt
 
 
-def run(label, files, logs):
+def run(label, files, logs, target, expanded):
+    peers = [i for i in range(6) if i != target]
+    lane = LANES[target]
+    prefix = (lane+&#x27;-&#x27; if expanded else &#x27;&#x27;)+label
+    print(prefix,flush=True)
     with TemporaryDirectory() as tmp:
         w = Path(tmp)
         for k,s in files.items():
             (w/(k+&#x27;.v&#x27;)).write_text(s)
         (w/&#x27;sram.v&#x27;).write_bytes((HERE/&#x27;sram.v&#x27;).read_bytes())
-        yosys(w,label+&#x27;-read&#x27;,f&#x27;read_verilog -sv *.v; hierarchy -check -top {TOP}; &#x27;
+        yosys(w,prefix+&#x27;-read&#x27;,f&#x27;read_verilog -sv *.v; hierarchy -check -top {TOP}; &#x27;
               &#x27;proc; flatten; memory_map; opt_clean; dffunmap; opt_clean; check -assert; write_json flat.json&#x27;,logs)
         mod = json.loads((w/&#x27;flat.json&#x27;).read_bytes())[&#x27;modules&#x27;][TOP]
-        ports = cut(mod)
+        ports = cut(mod,target,peers)
         (w/&#x27;step.json&#x27;).write_text(json.dumps({&#x27;modules&#x27;:{&#x27;step&#x27;:mod}}))
-        (w/&#x27;pair.sv&#x27;).write_text(miter(ports))
+        (w/&#x27;pair.sv&#x27;).write_text(miter(ports,target,peers))
         script = (&#x27;read_json step.json; read_verilog -sv pair.sv; hierarchy -check -top pair; &#x27;
                   &#x27;proc; flatten; opt -full -keepdc; check -assert; &#x27;)
         sat = &#x27;sat -timeout 55 -enable_undef -set-def-inputs &#x27;
         names = (&#x27;ok idle_pre idle_ok env pin_ok step_ok inv_ok pad_ok mem_ok control_ok r_state_q r_state_d &#x27;
                  &#x27;r_shift_q r_word_index_q r_prev_cs_q r_ui_prev_q r_image_q r_image_d &#x27;
                  &#x27;r_backup_q r_backup_d r_see_flip r_see_rollback r_dout_d l_uio_oe r_uio_oe &#x27;
-                 &#x27;l_launch r_launch r_ram0 l_ram0 r_ram1 r_see_mismatch r_bit_index_q r_read_crc_q&#x27;)
+                 f&#x27;l_launch r_launch r_ram{peers[0]} l_ram{peers[0]} r_ram{target} r_pinmap_q &#x27;
+                 &#x27;r_armed_a_q r_active_q r_see_mismatch r_bit_index_q r_read_crc_q&#x27;)
         show = &#x27; &#x27;.join(&#x27;-show &#x27;+n for n in names.split())
         cmds = []
+        covers = COVERS + [&#x27;retired&#x27;, &#x27;install_busy&#x27;] if expanded else COVERS
         if label == &#x27;original&#x27;:
             cmds.extend([sat+&#x27;-set event_pre 1 -prove event_next 1 -verify&#x27;,
                          sat+&#x27;-set env 1 -prove ok 1 &#x27;+show+&#x27; -verify&#x27;,
                          sat+&#x27;-set env 1 -set idle_pre 1 -prove idle_ok 1 &#x27;+show+&#x27; -verify&#x27;])
-            for goal in COVERS:
-                cmds.append(sat+&#x27;-set env 1 -set pair_start 1 -set &#x27;+goal+&#x27; 1 &#x27;+show)
+            for index, goal in enumerate(covers):
+                # No map constraints in any proof. Include all eight
+                # settings in witnesses, one distinct setting per goal.
+                m = index if expanded else 0
+                cmds.append(sat+f&#x27;-set env 1 -set pair_start 1 -set r_pinmap_q {m} -set {goal} 1 &#x27;+show)
         else:
             goal, fault = CASES[label]
-            cmds.append(sat+f&#x27;-set env 1 -set pair_start 1 -set {goal} 1 &#x27;
+            m = 7 if target == 5 else 0
+            cmds.append(sat+f&#x27;-set env 1 -set pair_start 1 -set r_pinmap_q {m} -set {goal} 1 &#x27;
                         +show+&#x27; -show &#x27;+fault+&#x27; -prove ok 1 -falsify&#x27;)
-        result = yosys(w,label,script+&#x27;; &#x27;.join(cmds),logs)
+        result = yosys(w,prefix,script+&#x27;; &#x27;.join(cmds),logs)
         if label == &#x27;original&#x27;:
-            assert result.count(unit.SUCCESS)==3 and result.count(unit.WITNESS)==len(COVERS)
+            assert result.count(unit.SUCCESS)==3 and result.count(unit.WITNESS)==len(covers)
         else:
             assert result.count(unit.FAILURE)==1
             assert any(line.split()==[&#x27;\\&#x27;+fault,&#x27;1&#x27;,&#x27;1&#x27;,&#x27;1&#x27;] for line in result.splitlines()), fault
         if label == &#x27;original&#x27;:
-            print(&#x27;PROVED event preservation, peer isolation and management, idle B&#x27;)
-            print(&#x27;COVER&#x27;, *COVERS, flush=True)
+            print(&#x27;PROVED event preservation, peer isolation and management, idle&#x27;,lane)
+            print(&#x27;COVER&#x27;, *covers, flush=True)
         else:
             print(&#x27;COUNTEREXAMPLE&#x27;,label,goal,fault,flush=True)
 
 
 CASES = {
     &#x27;install_spill&#x27;: (&#x27;install&#x27;,&#x27;bank_diff&#x27;), &#x27;rollback_alias&#x27;: (&#x27;rollback&#x27;,&#x27;bank_diff&#x27;),
-    &#x27;sram_alias&#x27;: (&#x27;write_b&#x27;,&#x27;write_a&#x27;), &#x27;oe_release&#x27;: (&#x27;write_driving&#x27;,&#x27;release_a&#x27;),
+    &#x27;sram_alias&#x27;: (&#x27;write_target&#x27;,&#x27;write_peer&#x27;), &#x27;oe_release&#x27;: (&#x27;write_driving&#x27;,&#x27;release_peer&#x27;),
     &#x27;global_inhibit&#x27;: (&#x27;install_launch&#x27;,&#x27;lost_start&#x27;),
 }
 COVERS = [&#x27;write_driving&#x27;, &#x27;tag_ok&#x27;, &#x27;tag_bad&#x27;, &#x27;install_launch&#x27;, &#x27;rollback&#x27;, &#x27;refused&#x27;]
@@ -45517,19 +45852,25 @@ if __name__ == &#x27;__main__&#x27;:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(&#x27;--logs&#x27;, type=Path, help=&#x27;retain raw SAT output in a fresh directory&#x27;)
     p.add_argument(&#x27;--only&#x27;, choices=[&#x27;original&#x27;, *CASES])
+    p.add_argument(&#x27;--all-lanes&#x27;,action=&#x27;store_true&#x27;,help=&#x27;all targets and F swapped-pad control&#x27;)
     a = p.parse_args()
     with TemporaryDirectory() as tmp:
         logs = a.logs or Path(tmp)
         logs.mkdir(parents=True, exist_ok=True)
         assert CASES.keys() == MUTANTS.keys()
-        for label in ([a.only] if a.only else [&#x27;original&#x27;, *CASES]):
+        jobs = [(1,&#x27;original&#x27;)] + [(1,k) for k in CASES]
+        if a.all_lanes:
+            jobs += [(i,&#x27;original&#x27;) for i in range(6) if i != 1] + [(5,&#x27;oe_release&#x27;)]
+        for i,label in jobs:
+            if a.only and label != a.only:
+                continue
             files = unit.frozen()
             if label != &#x27;original&#x27;:
                 name, old, new = MUTANTS[label]
                 key = Path(name).stem
                 assert files[key].count(old) == 1
                 files[key] = files[key].replace(old, new)
-            run(label, files, logs)
+            run(label, files, logs, i, a.all_lanes)
 </pre></article>
 <article class="srcpage" id="source-testisolationmutantspy"><h1>test/isolation/mutants.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
 &quot;&quot;&quot;Independent controls for an unlinked B replacement, 2026-12-31.
@@ -49879,6 +50220,14 @@ def review(stim, pins, spans, plan):
 </tbody></table></div>
 <p><a href="#source-examplesextensionsmixedobservepy">The observer</a> compares three bytes per tick in the order UO, UIO enable, UIO data. It masks out host DOUT throughout and excludes only the affected lane in the first two comparisons. The bad-stop and one-bit trials each compare 22,672 ticks with control. Quiet and replacement compare <strong>all</strong> lane outputs for 33,600 ticks, including the entire 8,226-bit transaction. A separate check requires the exact expected drive pattern across all 360,000 clocks and rejects six single-tick mutations. One removes F&#x27;s high clock enable when a pull-up would conceal the error.</p>
 <p>This is a digital exercise with scripted peers, ideal pull-ups and integer clocks. The SPI return is dedicated. Keep select low for the entire frame. The I²C target always acknowledges and never stretches the clock. The quadrature example measures direction once per cycle, and Manchester is a line code. Bench timing, asynchronous margins and general protocol compliance remain outside this test.</p></article>
+<article class="srcpage" id="source-testformallimitsmd"><p class="source-path"><a href="test/formal/limits.md" target="_blank" rel="noopener noreferrer">test/formal/limits.md</a> · Use Back to return.</p><h1 id="source-testformallimitsmd--what-stops-a-busy-lane">What stops a busy lane?</h1>
+<p>From the checkout root, run <code>python3 -IB test/formal/progress.py --verbose</code> with Yosys on PATH. This uses the same <a href="#source-testformalrunpy">source checks and SAT runner</a> as the unit suite. It requires seven proofs, three reset-based witnesses and three counterexamples. The original engine monitor checks watchdog priority, but still passed when an edited copy incremented age by two, skipping the odd terminal value. Equally, checking that every write was legal did not detect a loader that never wrote during cold boot.</p>
+<ul>
+<li><strong>Time bound.</strong> At launch, <a href="#source-testformallimitsvh">a separate counter</a> gets 65,536 credits with the deadline disabled, or D + 1 credits for D = 8 × (code + 1). While busy, its sum with the engine age stays constant. Each active edge consumes one credit. The last one forces watchdog fault 3 or deadline fault 5 and blocks instruction effects. An earlier terminal, fault or clear also ends the job and releases its enables. The clock must advance and the deadline code must stay fixed through that job. The check covers all five engine configurations, arbitrary instructions and pin inputs, including stalls. It bounds execution from launch, not time spent waiting in a queue. On A, a witness holds a low through tick 8, faults on tick 9 and releases. The two-step age edit now fails.</li>
+<li><strong>Stopped queue.</strong> Count one action per published result, one if any input remains, and one for recovery. With no new work, clear or engine activity, <a href="#source-testformaldrainsvh">the count</a> drops by one on each prescribed action. Pop all results, explicitly discard remaining inputs if necessary and recover. At most ten queue actions are needed. This assumes an unlinked, unowned queue and accepted requests, with no service producer or listener. It does not bound host or wire time. A witness reaches seven results plus a fault and one queued byte from clear, drains all eight, discards, recovers, pushes and launches again. Blocking discard fails. A <a href="#source-examplesextensionsrecoveryreadmemd">linked fault</a> can still require cold reload.</li>
+<li><strong>Loader.</strong> The <a href="#source-testformalloadsvh">link check</a> requires a write if and only if the eligible last bit arrives. It checks the word address and all 16 data bits, including DIN. It proves every live count is 1–8 by tracking header validation across the two count words. A serial witness writes A55A at address zero following a valid header. Suppressing cold writes now fails. This covers the link interface and does not prove SRAM retention or the rest of a complete boot.</li>
+</ul>
+<p>Each universal check is a two-sample transition query. The time and count invariants include establishment. The queue proof starts in a stopped state with legal occupancies and proves the rank step under the stated policy. Witnesses start with clear. They are distinct from the induction premises and each edited copy is temporary.</p></article>
 <article class="srcpage" id="source-testmutationrunpy"><h1>test/mutation/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
 &quot;&quot;&quot;Run the focused Atlas mutation experiment with Icarus and Python 3.10+.&quot;&quot;&quot;
 import argparse
@@ -51541,98 +51890,6 @@ if __name__ == &#x27;__main__&#x27;:
         check(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         raise SystemExit(&#x27;case.py make NEW_DIR | case.py check DIR TRACE&#x27;)
-</pre></article>
-<article class="srcpage" id="source-fixturepy"><h1>fixture.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Portable, synchronous host and external pad scheduler for the Atlas wrapper.&quot;&quot;&quot;
-from pathlib import Path
-from itertools import groupby
-from array import array
-import sys,json
-sys.path.insert(0,str(Path(__file__).resolve().parent/&#x27;tools&#x27;))
-import atlas_asm as asm, atlas_host as host
-if not __debug__:raise RuntimeError(&#x27;Assertions required&#x27;)
-def bits(value):return &#x27;&#x27;.join(f&#x27;{x:08b}&#x27; for x in value)
-def octets(value):return int(value,2).to_bytes(len(value)//8,&#x27;big&#x27;)
-def join(lanes,pinmap=0,armed=False):
-    &quot;&quot;&quot;Each lane source has .lane and its own entries. Supply any nonempty subset.&quot;&quot;&quot;
-    if not lanes or not set(lanes)&lt;=set(host.NAMES):raise ValueError(&#x27;lane names&#x27;)
-    asm.pads(pinmap)
-    src=f&#x27;.pinmap {pinmap}\n&#x27;
-    for lane in host.NAMES:
-        body=lanes.get(lane,f&#x27;.lane {lane}\nHALT\n&#x27;)
-        entries=[line.split(&#x27;#&#x27;)[0].upper().split() for line in body.splitlines()]
-        names=[r[1:2] for r in entries if r[:1]==[&#x27;.LANE&#x27;]]
-        if names!=[[lane]]:raise ValueError((&#x27;expected just lane&#x27;,lane))
-        src+=body.rstrip()+&#x27;\n&#x27;
-    return src,asm.compile_source(src,armed=armed)
-class Bench:
-    &quot;&quot;&quot;Zero-based ticks. Peer owns UI[7:3] and un-driven UIOs. Rising capture, falling log.&quot;&quot;&quot;
-    def __init__(self,mhz=90):
-        if mhz not in (60,90):raise ValueError(mhz)
-        self.rate=0x40000 if mhz==90 else 0
-        self.stim=array(&#x27;I&#x27;);self.calls=[]
-    def __len__(self):return len(self.stim)
-    def tick(self,n,ui=252,outside=255,enable=True,rst_n=True):
-        assert type(n) is int and n&gt;0 and 0&lt;=ui&lt;=255 and 0&lt;=outside&lt;=255
-        v=self.rate|int(enable)&lt;&lt;17|int(rst_n)&lt;&lt;16|ui&lt;&lt;8|outside
-        at=len(self)
-        self.stim.extend(array(&#x27;I&#x27;,[v])*n)
-        return at
-    def overlay(self,first,n,ui_mask=0,ui=0,pad_mask=0,outside=0):
-        &quot;&quot;&quot;Add concurrent peers to an existing timeline, preserving UI[2:0].&quot;&quot;&quot;
-        if first&lt;0 or n&lt;1 or first+n&gt;len(self) or ui_mask&amp;~248 or pad_mask&amp;~255 or ui&amp;~ui_mask or outside&amp;~pad_mask:
-            raise ValueError(&#x27;peer interval or ownership&#x27;)
-        m=ui_mask&lt;&lt;8|pad_mask
-        for i in range(first,first+n):self.stim[i]=(self.stim[i]&amp;~m)|(ui&lt;&lt;8|outside)
-    def _exchange(self,s,op,**info):
-        self.tick(6,248);start=len(self)+4
-        for bit in s:
-            v=248|int(bit)*2
-            self.tick(1,v);self.tick(2,v|1);self.tick(1,v)
-        self.tick(4,248)
-        close=self.tick(14)+3
-        self.calls.append(dict(op=op,first=start,close=close,n=len(s),**info))
-        return close
-    def boot(self,image):
-        self.tick(12,enable=False,rst_n=False);self.tick(16)
-        return self._exchange(bits(host.boot_stream(image)),&#x27;cold&#x27;,image=image.hex())
-    def cmd(self,frame,*,ack=True,snapshot=None,byte=None,error=False):
-        return self._exchange(frame.bits(),&#x27;frame&#x27;,frame=vars(frame),ack=ack,snapshot=snapshot,byte=byte,error=error)
-    def replace(self,lane,bank):
-        &quot;&quot;&quot;Positive-control transfer only. Pause, diagnostic, trial, rollback/retire belong to caller.&quot;&quot;&quot;
-        return self._exchange(host.replacement(lane,bank),&#x27;swap&#x27;,lane=lane,bank=bank.hex())
-    def save(self,folder):
-        folder=Path(folder)
-        with (folder/&#x27;stim.txt&#x27;).open(&#x27;x&#x27;) as f:
-            for v,rows in groupby(self.stim):f.write(f&#x27;{sum(1 for x in rows)} {v:05x}\n&#x27;)
-        with (folder/&#x27;calls.json&#x27;).open(&#x27;x&#x27;) as f:
-            json.dump(dict(clocks=len(self),calls=self.calls),f,indent=2)
-def receive(folder,trace):
-    &quot;&quot;&quot;Check recorded replies, phase, expected receipts and every boot/readback bit.&quot;&quot;&quot;
-    rec=json.loads((Path(folder)/&#x27;calls.json&#x27;).read_bytes())
-    data=array(&#x27;I&#x27;,(int(x,16) for x in Path(trace).read_bytes().splitlines()))
-    if len(data)!=rec[&#x27;clocks&#x27;]:raise ValueError(&#x27;clock count&#x27;)
-    serial=lambda k:data[k]&gt;&gt;16&amp;1
-    sess=None;answers=[]
-    for j,c in enumerate(rec[&#x27;calls&#x27;]):
-        wire=&#x27;&#x27;.join(str(serial(c[&#x27;first&#x27;]+4*i)) for i in range(c[&#x27;n&#x27;]))
-        ack=serial(c[&#x27;close&#x27;])
-        if c[&#x27;op&#x27;]==&#x27;cold&#x27;:
-            host.boot_receipt(bytes.fromhex(c[&#x27;image&#x27;]),octets(wire),ack)
-            sess=host.Session()
-        elif c[&#x27;op&#x27;]==&#x27;swap&#x27;:
-            def exchange(s):
-                assert len(s)==len(wire)
-                return int(wire[3:18],2),octets(wire[4114:8210]),ack
-            assert sess.replace(c[&#x27;lane&#x27;],bytes.fromhex(c[&#x27;bank&#x27;]),exchange)==&#x27;matched&#x27;,j
-        else:
-            frame=host.Frame(**c[&#x27;frame&#x27;])
-            ans=sess.receive(frame,int(wire[3:],2),ack)
-            assert ans.accepted==c[&#x27;ack&#x27;],(j,frame,ack)
-            if c[&#x27;snapshot&#x27;] is not None:assert ans.value==c[&#x27;snapshot&#x27;],(j,ans,c[&#x27;snapshot&#x27;])
-            if c[&#x27;byte&#x27;] is not None:assert ans.rx_granted and ans.error==c[&#x27;error&#x27;] and ans.byte==c[&#x27;byte&#x27;],(j,ans,c[&#x27;byte&#x27;])
-            if frame.rw&amp;2 and c[&#x27;ack&#x27;]:assert ans.tx_granted,(j,ans)
-            answers.append(dict(tick=c[&#x27;close&#x27;],**vars(ans)))
-    return answers
 </pre></article>
 <article class="srcpage" id="source-examplesextensionsusbretryreviewpy"><h1>examples/extensions/usb_retry/review.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Small functional model for this program&#x27;s instructions. No wrapper simulation.&quot;&quot;&quot;
 from pathlib import Path
@@ -59315,6 +59572,272 @@ if __name__==&#x27;__main__&#x27;:
         p.error(&#x27;use --dates only on exported stream checks&#x27;)
     try:stage_run(a.stage,a.source,a.output,a.pdk_root,a.dates)
     except (OSError,ValueError,KeyError) as exc:sys.exit(&#x27;HOLD. &#x27;+str(exc))
+</pre></article>
+<article class="srcpage" id="source-testformalrunpy"><h1>test/formal/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
+&quot;&quot;&quot;Run Atlas single-clock induction, witnesses and a required negative control.&quot;&quot;&quot;
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+MANIFEST = &#x27;9faf555c4f645cfc74de72ffeb3eaf58dc43cf769765dda71fdb02451e2ee07a&#x27;
+SUCCESS = &#x27;SAT proof finished - no model found: SUCCESS!&#x27;
+WITNESS = &#x27;SAT solving finished - model found:&#x27;
+FAILURE = &#x27;SAT proof finished - model found: FAIL!&#x27;
+TOPS = {&#x27;bridge&#x27;: (&#x27;state_port&#x27;, &#x27;state_port&#x27;), &#x27;queue&#x27;: (&#x27;queue&#x27;, &#x27;proto_queue&#x27;),
+        &#x27;link&#x27;: (&#x27;link&#x27;, &#x27;proto_link&#x27;), &#x27;engine&#x27;: (&#x27;engine&#x27;, &#x27;proto_engine&#x27;)}
+
+
+def require(condition, why):
+    if not condition:
+        raise ValueError(why)
+
+
+def frozen():
+    raw = Path(&#x27;evidence/design.json&#x27;).read_bytes()
+    require(sha256(raw).hexdigest() == MANIFEST, &#x27;unexpected design manifest&#x27;)
+    files = {}
+    for name, digest in json.loads(raw)[&#x27;sources&#x27;].items():
+        if name.startswith(&#x27;src/&#x27;):
+            data = Path(name).read_bytes()
+            require(sha256(data).hexdigest() == digest, &#x27;changed &#x27; + name)
+            files[Path(name).stem] = data.decode()
+    return files
+
+
+def point(tick, **values):
+    return &#x27; &#x27;.join(f&#x27;-set-at {tick} {key} {value}&#x27; for key, value in values.items())
+
+
+def show(names):
+    return &#x27; &#x27;.join(&#x27;-show &#x27; + name for name in names.split())
+
+
+def bridge_examples():
+    seq = point(1, clear=1)
+    for t in range(2, 6):
+        seq += &#x27; &#x27; + point(t, clear=0, done_a=1, busy_b=0, fault_b=0,
+                           allow_b=int(t == 5), word_a=0xc520, x_a=17*(t-1))
+    view = show(&#x27;clear done_a allow_b x_a launch_b payload_b tail f_second rejected f_ok&#x27;)
+    yield &#x27;refill&#x27;, 6, seq + &#x27; &#x27; + point(6, f_goal=1), view
+    yield &#x27;drop&#x27;, 6, seq, view + &#x27; -show f_lost&#x27;
+
+
+def queue_examples():
+    view = show(&#x27;push data count start stage done fault tx_used rx_used staged tx_head forward_data&#x27;)
+    for fails in (True, False):
+        n = 10 if fails else 16
+        seq = [&#x27;-set f_env 1&#x27;, point(1, clear=1)]
+        for t in range(2, n + 1):
+            phase = (t - 6) % 5
+            end = t &gt;= 6 and phase == 4
+            seq.append(point(t, clear=0, count=4, paused=0, step=0, commit=0, pop=0,
+                             push=int(t &lt; 6 or (t == 9 if fails else t in (6,7,8,9,11,12,13,14))),
+                             data=0xa5 if t == 9 else t, result=t+10,
+                             stage=int(6 &lt; t &lt; n and 1 &lt;= phase &lt;= 3 and not (fails and t == 9)),
+                             done=int(end and not fails), fault=5 if fails and t == 9 else 0))
+        goal = &#x27;f_fault_goal&#x27; if fails else &#x27;f_full_goal&#x27;
+        seq.append(point(n, **{goal: 1}))
+        yield &#x27;fault&#x27; if fails else &#x27;full&#x27;, n, &#x27; &#x27;.join(seq), view
+
+
+def engine_examples():
+    seq = [point(1, clear=1), &#x27;-set deadline_code 127 -set count 1 -set entry_pc 0&#x27;]
+    for t in range(2, 7):
+        seq.append(point(t, clear=0, start=int(t == 2),
+                         instruction=0x1600 if t == 3 else 0xffff))
+    seq.extend([point(5, f_driving=1), point(6, f_goal=1)])
+    yield &#x27;release&#x27;, 6, &#x27; &#x27;.join(seq), show(&#x27;clear start busy issue_word u_data u_oe dout fault&#x27;)
+
+
+def link_examples():
+    for header,name in [(0x6ad9,&#x27;bad-profile&#x27;),(0x6ad8,&#x27;good-profile&#x27;)]:
+        seq = [point(1, clear=1)]
+        for t in range(2, 38):
+            edge = 4 &lt;= t &lt;= 34 and t % 2 == 0
+            bit = (header &gt;&gt; ((34-t)//2)) &amp; 1 if edge else 0
+            seq.append(point(t, clear=0, cs_n=int(t == 2 or t &gt;= 36), stb=int(edge), din=bit))
+        seq.extend([point(34, f_cold=1), point(35, state=int(header==0x6ad8)),
+                    point(37, f_denied_boot=1)])
+        yield name, 37, &#x27; &#x27;.join(seq), show(&#x27;clear cs_n stb din state bit_index live dout&#x27;)
+    view = show(&#x27;cs_n stb state live mismatch update_ok commit push image backup dout phase&#x27;)
+    for scenario in (&#x27;install&#x27;, &#x27;prelatched-mismatch&#x27;, &#x27;revoked&#x27;, &#x27;grant&#x27;):
+        seq = [&#x27;-set clear 0&#x27;, point(1, cs_n=0, stb=1, update_ok=1),
+               point(2, cs_n=0, stb=0), point(3, cs_n=1, stb=0, update_ok=int(scenario != &#x27;revoked&#x27;)),
+               point(4, cs_n=1, stb=0)]
+        if scenario == &#x27;grant&#x27;:
+            seq.extend([point(1, f_at_frame=1), point(3, f_grant=1), point(4, f_ok=1)])
+        else:
+            seq.append(point(1, f_at_go=1, mismatch=int(scenario == &#x27;prelatched-mismatch&#x27;)))
+            seq.append(point(4, **{&#x27;f_installed&#x27; if scenario == &#x27;install&#x27; else &#x27;f_refused&#x27;: 1}))
+        yield scenario, 4, &#x27; &#x27;.join(seq), view
+
+
+def variants(case):
+    if case == &#x27;link&#x27;:
+        yield case, &#x27;-set LANES 6&#x27;
+    elif case == &#x27;engine&#x27;:
+        for lanes, masks in [(&#x27;A&#x27;, (3, 7, 1, 1)), (&#x27;BD&#x27;, (1, 1, 1, 1)),
+                             (&#x27;C&#x27;, (1, 1, 3, 1)), (&#x27;E&#x27;, (0, 1, 1, 1)),
+                             (&#x27;F&#x27;, (0, 0, 3, 0))]:
+            yield &#x27;engine-&#x27; + lanes, &#x27; &#x27;.join(
+                f&#x27;-set {k} {v}&#x27; for k, v in zip((&#x27;IN_MASK&#x27;,&#x27;OUT_MASK&#x27;,&#x27;U_MASK&#x27;,&#x27;IDLE&#x27;), masks))
+    else:
+        yield case, &#x27;&#x27;
+
+
+def jobs(files, case):
+    src, top = TOPS[case]
+    monitor = (HERE / (case + &#x27;.svh&#x27;)).read_text(encoding=&#x27;utf-8&#x27;)
+    require(files[src].count(&#x27;endmodule&#x27;) == 1, &#x27;monitor insertion point&#x27;)
+    design = files[src].replace(&#x27;endmodule&#x27;, &#x27;\n&#x27; + monitor + &#x27;\nendmodule&#x27;)
+    if case == &#x27;engine&#x27;:
+        design = files[&#x27;word_legal&#x27;] + files[&#x27;codec&#x27;] + design
+    for label, params in variants(case):
+        cfg = f&#x27;chparam {params} {top}\n&#x27; if params else &#x27;&#x27;
+        prep = (f&#x27;read_verilog -sv dut.sv\n{cfg}hierarchy -check -top {top}\n&#x27;
+                &#x27;proc\nflatten\nopt\nmemory\nopt_clean\ncheck -assert\n&#x27;)
+        sat = prep + &#x27;sat -timeout 15 &#x27;
+        # One universal implication includes reset establishment and preservation.
+        proof = &#x27;-seq 2 -set-at 1 f_pre 1 -prove f_ok 1 -prove-skip 1 -verify&#x27;
+        yield label + &#x27;/induction&#x27;, design, sat + proof, SUCCESS
+        examples = {&#x27;bridge&#x27;: bridge_examples, &#x27;queue&#x27;: queue_examples,
+                    &#x27;link&#x27;: link_examples, &#x27;engine&#x27;: engine_examples}
+        for name, n, constraints, view in examples[case]():
+            cmd = f&#x27;{sat}-seq {n} {constraints} {view}&#x27;
+            if name == &#x27;drop&#x27;:
+                before = &#x27;if (accept) tail &lt;= x_a;&#x27;
+                require(design.count(before) == 1, &#x27;mutation site&#x27;)
+                mutant = design.replace(before, &#x27;if (accept) tail &lt;= tail;&#x27;)
+                cmd += f&#x27; -prove f_ok 1 -prove-skip {n-1} -falsify&#x27;
+                yield label + &#x27;/drop&#x27;, mutant, cmd, FAILURE
+            else:
+                yield label + &#x27;/&#x27; + name, design, cmd, WITNESS
+
+
+def check_output(output, expected):
+    results = [s.strip() for s in output.splitlines()
+               if s.strip().startswith((&#x27;SAT proof finished&#x27;, &#x27;SAT solving finished&#x27;))]
+    require(results == [expected] and &#x27;timeout&#x27; not in output.lower().replace(&#x27;-timeout&#x27;, &#x27;&#x27;),
+            &#x27;absent, ambiguous or wrong SAT result &#x27; + repr(results))
+
+
+def execute(job, verbose):
+    label, design, script, expected = job
+    print(label, end=&#x27;  &#x27;, flush=True)
+    with TemporaryDirectory(prefix=&#x27;atlas-sat-&#x27;) as temp:
+        Path(temp, &#x27;dut.sv&#x27;).write_text(design, encoding=&#x27;utf-8&#x27;)
+        Path(temp, &#x27;task.ys&#x27;).write_text(script + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)
+        proc = subprocess.run([&#x27;yosys&#x27;, &#x27;-Q&#x27;, &#x27;-T&#x27;, &#x27;-s&#x27;, &#x27;task.ys&#x27;], cwd=temp,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, timeout=40)
+        try:
+            require(proc.returncode == 0, &#x27;yosys exited &#x27; + str(proc.returncode))
+            check_output(proc.stdout, expected)
+        except ValueError:
+            print(proc.stdout[-5000:], file=sys.stderr)
+            raise
+        print({SUCCESS:&#x27;proved&#x27;, WITNESS:&#x27;witness&#x27;, FAILURE:&#x27;expected counterexample&#x27;}[expected])
+        if verbose:
+            print(proc.stdout[proc.stdout.index(expected):].rstrip())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&#x27;--only&#x27;, choices=TOPS)
+    parser.add_argument(&#x27;--verbose&#x27;, action=&#x27;store_true&#x27;, help=&#x27;print SAT model tables&#x27;)
+    parser.add_argument(&#x27;--check&#x27;, action=&#x27;store_true&#x27;, help=&#x27;prepare in memory only, no SAT&#x27;)
+    opts = parser.parse_args()
+    files = frozen()
+    tasks = [job for case in ([opts.only] if opts.only else TOPS) for job in jobs(files, case)]
+    if opts.check:
+        print(&#x27;Frozen sources match. Prepared&#x27;, len(tasks), &#x27;tasks. No solver run.&#x27;)
+        return
+    for job in tasks:
+        execute(job, opts.verbose)
+    print(&#x27;All&#x27;, len(tasks), &#x27;expected SAT outcomes confirmed.&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    try:
+        main()
+    except (OSError, ValueError, subprocess.TimeoutExpired) as err:
+        sys.exit(&#x27;ERROR &#x27; + str(err))
+</pre></article>
+<article class="srcpage" id="source-testformallimitsvh"><h1>test/formal/limit.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// Count down from an independent launch budget. Deadline configuration must
+// remain stable until completion. The watchdog does not need a responsive peer.
+reg [16:0] credit;
+reg [6:0] code;
+function [16:0] budget;
+    input [6:0] c;
+    begin budget = c == 127 ? 17&#x27;d65536 : (17&#x27;d1 + c)*8 + 1; end
+endfunction
+wire final_tick = credit == 1;
+wire relation = !busy || (credit != 0 &amp;&amp; credit &lt;= budget(code) &amp;&amp; credit + {1&#x27;b0,age} == budget(code)
+    &amp;&amp; deadline_due == (code != 127 &amp;&amp; final_tick));
+(* keep *) wire p_pre = clear || (relation &amp;&amp; (!busy || deadline_code == code));
+
+reg p_busy, p_stop, p_boundary;
+always @(posedge clk) begin
+    if (!busy) begin
+        code &lt;= deadline_code;
+        credit &lt;= budget(deadline_code);
+    end else credit &lt;= credit - 1&#x27;b1;
+    p_busy &lt;= !clear &amp;&amp; (busy ? !(done || fault != 0) : start);
+    p_stop &lt;= clear || (busy &amp;&amp; (done || fault != 0));
+    p_boundary &lt;= clear || !busy || !final_tick ||
+        (fault == (code == 127 ? 3 : 5) &amp;&amp; !done &amp;&amp; !execute &amp;&amp; !stage);
+end
+(* keep *) wire p_ok = relation &amp;&amp; p_boundary &amp;&amp; busy == p_busy &amp;&amp;
+    (!p_stop || (u_oe == 0 &amp;&amp; dout == IDLE));
+</pre></article>
+<article class="srcpage" id="source-testformaldrainsvh"><h1>test/formal/drain.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// Policy at the queue interface after a fault. One action per active edge.
+// Remaining actions = each RX pop, optional TX discard, and one recovery.
+wire [3:0] cost = rx_used + (tx_used != 0) + stopped;
+wire needs_pop = rx_used != 0;
+wire needs_drop = !needs_pop &amp;&amp; tx_used != 0;
+wire needs_recover = !needs_pop &amp;&amp; tx_used == 0;
+wire request = pop == needs_pop &amp;&amp; purge == needs_drop &amp;&amp; recover == needs_recover;
+wire quiet = !clear &amp;&amp; !busy &amp;&amp; !push &amp;&amp; !stage &amp;&amp; !done &amp;&amp; fault == 0;
+(* keep *) wire p_pre = quiet &amp;&amp; stopped &amp;&amp; tx_used &lt;= 8 &amp;&amp; rx_used &lt;= 8 &amp;&amp; request;
+reg [3:0] next_cost, want_rx, want_tx;
+reg admissible;
+always @(posedge clk) begin
+    next_cost &lt;= cost - 1&#x27;b1;
+    want_rx &lt;= needs_pop ? rx_used - 1&#x27;b1 : 0;
+    want_tx &lt;= needs_drop ? 0 : tx_used;
+    admissible &lt;= !start &amp;&amp; (!purge || purgeable) &amp;&amp; (!recover || recoverable);
+end
+(* keep *) wire p_ok = admissible &amp;&amp; cost == next_cost &amp;&amp; tx_used == want_tx &amp;&amp; rx_used == want_rx &amp;&amp;
+    (next_cost != 0 ? stopped : (!stopped &amp;&amp; tx_used == 0 &amp;&amp; rx_used == 0));
+</pre></article>
+<article class="srcpage" id="source-testformalloadsvh"><h1>test/formal/load.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// The count contract starts as two groups, A-D and E-F, sent in order.
+wire [5:0] good_counts;
+genvar j;
+generate for (j=0;j&lt;6;j=j+1) begin : c
+    wire [3:0] n = counts[j*4+:4];
+    assign good_counts[j] = n &gt;= 1 &amp;&amp; n &lt;= 8;
+end endgenerate
+wire p_valid = live ? &amp;good_counts :
+    state == IDLE ? 1&#x27;b1 :
+    state == LOAD &amp;&amp; (word_index == 2045 || word_index == 2046) ? 1&#x27;b1 :
+    state == LOAD &amp;&amp; word_index == 2047 ? &amp;good_counts[5:2] :
+    (state == LOAD || state == VERIFY || state == GO || state == PENDING) &amp;&amp; &amp;good_counts;
+// Check necessity as well as exclusion. This proves the link interface only.
+wire p_edge = !clear &amp;&amp; !cs_n &amp;&amp; stb &amp;&amp; !prev_stb &amp;&amp; state == LOAD &amp;&amp;
+    bit_index == 15 &amp;&amp; age &lt; 63 &amp;&amp; word_index &lt; 1536;
+reg p_write;
+always @(posedge clk) p_write &lt;= (we == p_edge)
+    &amp;&amp; (!p_edge || (addr == word_index &amp;&amp; wdata == {shift[14:0],din}));
+(* keep *) wire p_pre = clear || p_valid;
+(* keep *) wire p_ok = p_valid &amp;&amp; p_write;
 </pre></article>
 <footer><a id="previous"></a><a id="next"></a></footer>
 </main></div>

@@ -48,6 +48,46 @@ The [two-rate I²C program](../examples/i2c_rates/C.asm) also changes speed by s
 
 Try `python3 -IB check_io.py spi_modes` and `python3 -IB check_io.py i2c_rates`. These nominal bit rates assume an ideal timebase and immediate line release. Measure the actual bus before using the programs on a board.
 
+## Edit an SPI controller
+
+`check_io.py spi_modes` regenerates the original case from [Python](../examples/spi_modes/case.py). Editing the listing does not change that replay. Here we assemble a copy of [the listing](../examples/spi_modes/boot.asm) and run the new image on the [RTL wrapper](../src/project.v).
+
+Use Python 3.10 or later, a POSIX shell and Icarus Verilog. Run all three blocks from the project root in one shell. If `python3` is older, use a newer interpreter such as `python3.12`. Put `iverilog` and `vvp` on PATH or pass their directory with `--bin` to the [pin test](../examples/pin_lab.py).
+
+At 60 MHz the original page 0 takes 12 clocks per half period. The host pushes `B2`. Expect MOSI to send `10110010` and SCK to rise every 24 clocks. A scripted peer sends `69` on UIO0. The POP should return `69`.
+
+```sh
+work=$(mktemp -d "${TMPDIR:-/tmp}/atlas.XXXXXX")
+src=examples/spi_modes/boot.asm
+python3 -IB examples/pin_lab.py "$src" "$work/original" --spi msb --half 12
+```
+
+Now change page 0 to 2 MHz, least significant bit first. At 15 clocks per half period, [SEND](isa.md#pins-and-polling) gets 14 clocks after a one-clock PIN. TAKE gets 12 after a three-clock PIN. Page 0 now takes 288 clocks. The other pages still take 231.
+
+```sh
+sed '1,/^\.page 1$/ {
+s/\.deadline 231/.deadline 288/
+s/PIN SCK LOW 12/PIN SCK LOW 15/
+s/SEND MOSI MSB 11/SEND MOSI LSB 14/
+s/TAKE MISO MSB 9/TAKE MISO LSB 12/
+s/DELAY 11/DELAY 14/
+s/PIN CS HIGH 12/PIN CS HIGH 15/
+}' "$src" > "$work/lsb.asm"
+python3 -IB tools/atlas_asm.py "$work/lsb.asm" --image "$work/lsb.bin"
+```
+
+Predict the pins before running the new image. UO1 should fall 19 clocks after the PUSH acknowledgment and stay low for 255 clocks. UO2 should rise 15 clocks later and every 30 clocks thereafter, eight times. Read UO3 just before each rise. The bits should now be `01001101`. The peer sends `10010110`, so the host still gets `69`. Checking the returned byte alone would miss the change on MOSI.
+
+```sh
+python3 -IB examples/pin_lab.py "$work/lsb.bin" "$work/edited" --spi lsb --half 15
+```
+
+Look for tag `4a49`, CS low from 197212 up to but excluding 197467, and the first SCK rise at 197227. The options set the peer timing and expected pins. The program in the image determines what the chip sends.
+
+In `$work/edited`, compare the 3,078-byte [image](lanes.md#assembly) in `image.bin` with the 6,158-byte [serial stream](host.md#cold-boot) in `load.boot`. The host schedules reset, boot, PUSH and POP in advance. The [bench](../test/pins.sv) drives the inputs in `stim.txt` and records UO, UIO enable and UIO data each clock in `rtl/out.hex`. After the run the checker reads the boot echo, ACKs and grants from UO0.
+
+The default [memory models](../examples/lab_memory.sv) have no initial program or physical delays. Add `--kit "$KIT"` with the [pinned SRAM models](verification.md#run-the-simulator) for a second RTL run in a new directory.
+
 ## Reproduce one result
 
 ```sh

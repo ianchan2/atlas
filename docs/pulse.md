@@ -100,6 +100,21 @@ PY
 
 The [assembler image](lanes.md#assembly) is 3,078 bytes. The 6,158 bytes in `pulse.boot` contain that image, its bitwise complement and a two-byte tag. Check for `0218` with nine clocks high or `23f7` with ten. Everything so far runs offline.
 
+## Load the edited program into RTL
+
+With Python 3.10 or later and Icarus Verilog (`iverilog` and `vvp` on PATH), run the ten-clock version from the project root. This [pin test](../examples/pin_lab.py) uses the wrapper RTL and [synchronous memory models](../examples/lab_memory.sv). It needs no PDK. For the original program use `--pulse 9`.
+
+```sh
+work=$(mktemp -d "${TMPDIR:-/tmp}/atlas.XXXXXX")
+python3 -IB examples/pin_lab.py pulse.asm "$work/pulse" --pulse 10
+```
+
+You can pass the saved `pulse.boot` in place of `pulse.asm`. The [host](../fixture.py) clocks the [boot stream](host.md#cold-boot) into the simulated chip on UI0–2. It checks all 3,078 echoed bytes on UO0 and the separate ACK at tick 197097. This bench idles for 16 clocks after reset, four more than the [counter example](host.md#first-exchange).
+
+The host pushes `AA`. Expect the PUSH grant at 197193, UO2 high from tick 197196 through 197205 inclusive and a POP returning `AA`. The test checks every sample against the expected width. Running the same ten-clock program with `--pulse 9` in a new output directory should fail at tick 197205.
+
+Next, [change the bit order and rate of an SPI controller](peripherals.md#edit-an-spi-controller).
+
 ## Trigger it (optional)
 
 A separate [serial transport](host.md#clocking-one-window) must clock the pins. For [cold boot](host.md#cold-boot), send the entire file MSB first in one window. Check the original image echoed during the complement and the separate close ACK with `host.boot_receipt(image, wire, ack)`. Here `wire` holds all 6,158 bytes sampled from DOUT. Reset on failure.
