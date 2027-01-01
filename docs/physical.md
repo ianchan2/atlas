@@ -10,13 +10,20 @@ The average hides a problem above lane B. The first layout put a clock buffer in
 
 ## A route that missed timing
 
-I used LibreLane, OpenROAD and OpenSTA for physical design. A fair amount of my work was manual. For the timing repair, I wanted to know exactly which paths changed and whether the rest of the placement stayed put.
+I used LibreLane, OpenROAD and OpenSTA for physical design. After the placement change, the router reported zero violations. I wanted to close timing without moving any of the existing cells.
 
-After the placement change, the router reported no remaining routing violations. One data path still missed setup by 151 ps. Thirteen input paths failed hold, with worst slack of −39 ps. Speeding up every path would have made the hold problem worse.
+One data path needed less delay to meet setup. Thirteen input paths needed more delay to meet hold. The repair split the load on the late path, added a delay cell to each of the thirteen inputs and buffered five SRAM branches with slow transitions on C and F.
 
-The repair added delay to the thirteen inputs, buffered five SRAM branches with slow transitions and split a load on the late path. That took 19 additional cells. The [repair driver](../hardening/repair/repair.py) checks all 34,476 existing placements, then reverses the edits in memory to verify that both the logical and powered netlists match the originals.
+| At 90 MHz | Before repair | After repair |
+|---|---:|---:|
+| Worst setup slack | −151 ps | +240 ps |
+| Worst hold slack | −39 ps | +34 ps |
+| Cells added by the repair | 0 | 19 |
+| Original placements retained | 34,476 | 34,476 |
 
-After rerouting and extracting the wire delays, the smallest margins across [the six timing checks](#at-90-mhz) were 240 ps for setup and 34 ps for hold. A [clean rebuild](hardening.md#what-reproduced) reproduced the original misses and all six final reports.
+The [repair driver](../hardening/repair/repair.py) checks every original placement. It then undoes the edits in memory and compares both the logical and powered netlists byte for byte with the originals.
+
+The pre-repair slack comes from the [original route](../evidence/rebuild.json). The final margins are the smallest across [six timing checks](#at-90-mhz) after rerouting and extracting wire delays. A [clean rebuild](hardening.md#what-reproduced) reproduced the original misses and all six final reports.
 
 ## Follow a memory into the layout
 
@@ -40,10 +47,20 @@ The [timing record](../evidence/layout.json) ties 34,585 extracted nets and 102,
 
 ## Checking the memories
 
-The Metal4 supply extensions follow [Ken Pettit's SRAM walkthrough](https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html). The power-grid adapter builds on [PRISM](https://github.com/kdp1965/ihp-um-janestreet-prism). We checked both supply nets for connectivity and checked signal metal against all 392 SRAM supply rectangles after routing and fill. The voltage drops in the timing record use the tool's assumed sources. They are estimates, with no measured current or package model.
+The Metal4 supply extensions follow [Ken Pettit's SRAM walkthrough](https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html). The power-grid adapter builds on [PRISM](https://github.com/kdp1965/ihp-um-janestreet-prism). After routing and fill, both supply nets were connected. A check of all 392 SRAM supply rectangles found no overlap with signal metal. The voltage drops in the timing record are estimates based on assumed sources, without measured current or a package model.
 
-[LibreLane exited 2](../evidence/flow-exits.json) after stages 66–76. Its only deferred error was 355,400 Magic DRC markers. Two independent checks placed every raw marker strictly inside one of seven SRAMs, at least 40 nm from its edge. The XML omitted 138 contact markers. Run `python3 evidence/check_markers.py` to reconstruct the raw report, verify its digest and repeat the containment check against the recorded placements. Under the [competition’s SRAM exception](https://blog.janestreet.com/protocol-emulator-asic-competition/), we reused stage 66 and repeated stages 67–76 with only `ERROR_ON_MAGIC_DRC=false`. That run exited 0 and still reported **DRC failed**. Netgen matched the DEF/LEF extraction to powered Verilog with abstract cells and SRAMs. This checks connectivity without comparing transistors. Both LibreLane runs skipped the KLayout DRC checker. The separate Tiny Tapeout precheck ran KLayout.
+### Magic DRC
 
-The stock Tiny Tapeout precheck ran on the exported layout. [All ten checks](../evidence/precheck.xml) passed, with three empty KLayout reports. Both memory masters match the PDK across 27 polygon layers, including the SRAM marker layer. The [precheck record](../evidence/precheck.json) identifies the exact GDS. See the [check summary](../evidence/checks.json) and the separate [pin tests](verification.md).
+Magic reported **355,400 markers**. Two independent checks placed every raw marker inside one of the seven SRAMs, at least 40 nm from its edge. The [XML report omitted 138 contact markers](../evidence/markers.json), so the containment check uses the raw report. Run `python3 -IB evidence/check_markers.py` to reconstruct it, verify its digest and repeat the check against the recorded placements.
+
+Magic DRC was the only deferred error when [LibreLane exited 2](../evidence/flow-exits.json) after stages 66–76. Under the [competition’s SRAM exception](https://blog.janestreet.com/protocol-emulator-asic-competition/), we reused stage 66 and repeated stages 67–76 with only `ERROR_ON_MAGIC_DRC=false` changed. LibreLane exited 0 and still reported **DRC failed**.
+
+### Connectivity and precheck
+
+Netgen matched the DEF/LEF extraction to powered Verilog using abstract cells and SRAMs. This checks connectivity without comparing transistors.
+
+Both LibreLane runs skipped KLayout DRC. The separate stock Tiny Tapeout precheck ran KLayout on the [original export](../evidence/precheck.json). [All ten checks](../evidence/precheck.xml) passed and all three KLayout reports were empty.
+
+A comparison outside the precheck matched both SRAM masters to the PDK, including the SRAM marker layer. Each master uses 27 layer/datatype pairs in the GDS. Of these, 22 contain geometry and five contain only text. See the [check summary](../evidence/checks.json) and the separate [pin tests](verification.md).
 
 [Reconstruct the flow inputs](hardening.md) · [Verification](verification.md)

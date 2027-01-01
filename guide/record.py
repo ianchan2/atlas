@@ -18,7 +18,7 @@ def segments():
     for center, title, detail in [
         (214342, 'Six edges', 'The peers start at different times. All six lanes change a pin on the marked clock.'),
         (237686, 'A bad stop bit', 'B refuses the damaged request. The UART line stays high. Five other transitions still land on the reference clock.'),
-        (261606, 'Change one bit', 'The SPI command changes from 76 to 56 hex. The reply now starts with a one. The other five lanes keep their appointments.'),
+        (261606, 'Change one bit', 'The SPI command changes from 76 to 56 hex. The reply now starts with a one. The other five pins still change at the marker.'),
         (319414, 'Replace B', 'The five active lanes change pins on the same tick as bit 24 of the memory echo. B stays paused.'),
     ]:
         yield 'mixed', title, detail, center - 360, center + 361, center, mixed

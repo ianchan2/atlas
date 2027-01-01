@@ -1,17 +1,21 @@
 # What appears on the pins?
 
-I reviewed the simulation results myself. One detail I looked for was whether a lane released its pin at the right time. A pull-up can make a released pin and a pin driven high look identical. The decoded byte can be correct in both cases, even though the second device may be unable to take over the bus.
+A pull-up can make a released pin and a pin driven high look identical. To check when another device could take over the bus, I inspected the output enables alongside the decoded bytes.
 
-Each test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data. The second byte lets us distinguish those two cases.
+Each test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes in order. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data.
 
 ## A comparison, then a counterexample
 
-In [the experiment that replaces F](inspect.html), all 23 nonserial output and enable bits match the host-idle run for 41,000 clocks. I wanted to rule out two ways the experiment could pass for the wrong reason. The other lanes might have ignored their inputs, or F might still be running its old program.
+In [the experiment that replaces F](inspect.html), all 23 nonserial output and enable bits match the host-idle run for 41,000 clocks. Two mistakes could give the same result. The other lanes might ignore their inputs, or F might still be running its old program. I checked for both and looked for ways the decoders could miss a fault.
 
-- Delay the five inputs by 17, 19, 21, 23 and 25 clocks. Each corresponding output edge moves by exactly the same amount as its input.
-- Give F the same input before and after replacement. Both the byte returned to the host and the bit stream on UIO5 change from `96` to `69`.
+| Observation | What could pass unnoticed? | How to check |
+|---|---|---|
+| A through E match the quiet run. | A fixed schedule could ignore every input. | Delay the five inputs by 17, 19, 21, 23 and 25 clocks. Each output edge moves by the corresponding amount. |
+| F completes a job after replacement. | The old program could still be running. | Give F the same input twice. Both the host result and the byte on UIO5 change from `96` to `69`. |
+| A [UART reply](peripherals.md) decodes correctly. | A lane could still be driving a line it should have released. | Compare the enable bit against the expected drive interval on every clock. |
+| A [USB host reply](#after-the-hardware-freeze) decodes correctly. | The parser could skip a field. | Flip a leading zero in the saved reply and require the checker to reject it. |
 
-Run `python3 -IB replay.py --details` to see the first failing sample for each deliberate error. The checker rejects a displaced edge, drift on an unrelated pin, an incorrect F bit, a changed memory echo and a missing acknowledgement. These tests alter the saved observations in memory to check the decoder.
+For the first two rows, run `python3 -IB replay.py --details` to check the replacement and see the first failing sample for each deliberate error. The checker rejects a displaced edge, drift on an unrelated pin, an incorrect F bit, a changed memory echo and a missing acknowledgement. These tests alter the saved observations in memory to check the decoder.
 
 ## What survives a reset?
 
@@ -36,19 +40,19 @@ The [capture index](../evidence/regression.json) records input and output digest
 | replace | 1,718,818 | Match | Distinguish refusal, acceptance and a bad echo after a successful close. |
 | crc | 204,360 | Match | Compare fixed and programmable polynomials, including widths 8, 12 and 16. |
 
-These eight core tests account for 5,155,951 clock samples. The five [serial port tests](peripherals.md) bring the total to 6,243,803 samples across 13 tests. One long test can repeat many states. The number measures the length of this workload, without implying exhaustive coverage.
+These eight core tests account for 5,155,951 clock samples. The five [serial port tests](peripherals.md) bring the total to 6,243,803 samples across 13 tests.
 
 ## After the hardware freeze
 
-The [19 additional experiments](protocols.md) use the same wrapper and routed netlist. The last four account for 1,752,240 clocks per model. Each replay regenerates the host inputs, checks both capture hashes and decodes the pins.
+The [19 additional experiments](protocols.md) use the same wrapper and routed netlist. Ethernet clock recovery, USB endpoint zero, the FSI tag relay and the competing deadlines test account for 1,752,240 clocks per model. Each replay regenerates the host inputs, checks both capture hashes and decodes the pins.
 
 For the [iBus and FSI trials](method.md#protocol-trials), the firmware and timing predictions were recorded before simulation. The iBus test withheld the polls. The FSI test supplied the requests in advance, so it also checks whether changing the incoming tag changes the outgoing data at the predicted time.
 
-A deliberate error in the USB test exposed a gap in the checker. Flipping a leading zero in a host reply at tick 197,118 left the decoded result unchanged. The parser read only the last 15 bits of the 18-bit frame. The [runner](../examples/extensions/run.py) now checks all three prefix bits on every ordinary reply.
+The USB test still passed after a leading zero in the host reply at tick 197,118 changed to a one. The parser read only the last 15 bits of the 18-bit frame. The [runner](../examples/extensions/run.py) now checks all three prefix bits on every ordinary reply.
 
 To examine a timeout that coincides with a transmission, run `python3 -IB examples/extensions/run.py stress`. At tick 457,657 the I²C lane releases the wire just as the UART starts a reply. The [test](../examples/extensions/stress/README.md) checks 23 bus windows and 29 UART attempts.
 
-Run `python3 -IB ci/verify.py --replay` in a clean checkout to verify the inventory, local links and saved experiments without a PDK. To run simulations from source, see the [individual examples](../examples/extensions/README.md) or the [full suite](#run-the-simulator).
+Run `python3 -IB ci/verify.py --replay` in a clean checkout before creating tutorial files. It verifies the inventory, local links and saved experiments without a PDK. Extra files cause an inventory mismatch. To run simulations from source, see the [individual examples](../examples/extensions/README.md) or the [full suite](#run-the-simulator).
 
 ## Formal checks and deliberate faults
 
@@ -88,9 +92,10 @@ Run `python3 -IB test/phase.py` to reproduce the [timing sweep](../test/phase.py
 
 ## Run the simulator
 
-Use Python 3.10 or newer and Icarus Verilog. Set `KIT` to `$PDK_ROOT/ihp-sg13cmos5l/libs.ref`. The tested IHP PDK revision is `e73adb4045731ddec21634146d536380057f6a26`. Each run takes a fresh output directory. The [input manifest](../evidence/design.json) lists the exact RTL, kit models and functional netlist expected by the runner.
+Use Python 3.10 or newer and Icarus Verilog. Set `PDK_ROOT` to the directory containing `ihp-sg13cmos5l`. The tested IHP PDK revision is `e73adb4045731ddec21634146d536380057f6a26`. Each run takes a fresh output directory. The [input manifest](../evidence/design.json) lists the exact RTL, kit models and functional netlist expected by the runner.
 
 ```sh
+export KIT="$PDK_ROOT/ihp-sg13cmos5l/libs.ref"
 python3 -IB ci/pins.py --kit "$KIT" --out /tmp/atlas-pins --jobs 4
 python3 -IB simulate.py cold /tmp/atlas-cold --kit "$KIT"
 python3 -IB simulate.py peers /tmp/atlas-peers --kit "$KIT" --model both

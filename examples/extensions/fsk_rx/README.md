@@ -10,10 +10,10 @@ From the repository root, review the saved trace with
 python3 -IB examples/extensions/run.py fsk_rx
 ```
 
-To rebuild and simulate both models, use a new output directory and the pinned kit.
+To rebuild and simulate both models, use a new output directory and the [pinned kit](../README.md#fresh-simulations).
 
 ```sh
-python3 -IB examples/extensions/run.py fsk_rx --model both --out fsk-run --kit "$IHP_LIBS_REF"
+python3 -IB examples/extensions/run.py fsk_rx --model both --out "/tmp/atlas-fsk_rx" --kit "$KIT"
 ```
 
 [Assembly](A.asm) uses 132 of 256 words. [The fixture and checker](case.py) schedule 545,312 clocks including cold boot. The checker reconstructs cells by accumulating full cycles and counting transitions, verifies codewords by polynomial division, reads the serial host receipt, and samples the emitted byte independently. It checks idle pins and enables throughout and requires an injected output bit flip to fail.

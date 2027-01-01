@@ -39,6 +39,7 @@ ol,ul{padding-left:1.45em}li::marker{color:var(--sea)}
 #intro h1+p+p{margin:1.3em 0 .4em}
 article{overflow-wrap:anywhere;display:none}
 article.current{display:block}
+.source-path{font: .85rem/1.5 var(--mono);color:var(--dim)}
 code,pre{font-family:var(--mono);font-size:.89em;letter-spacing:-.013em}
 code{background:#e8eeef;padding:.08em .29em;border-radius:2px}
 pre{background:#eef3f3;border-left:3px solid #80a4ab;padding:15px 18px;line-height:1.5;overflow:auto;tab-size:4}
@@ -156,7 +157,7 @@ $('frame').addEventListener('load',resize);window.addEventListener('resize',resi
 window.addEventListener('hashchange',()=>{show();requestAnimationFrame(resize)});
 $('toc').addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash)show()});
 let filter=$('filter');if(filter){
- function search(){let n=0,query=filter.value.toLowerCase().trim().split(/\s+/);document.querySelectorAll('#catalogue tbody tr').forEach(r=>{let t=r.textContent.toLowerCase();r.hidden=!query.every(q=>t.includes(q));if(!r.hidden)n++});$('cat-total').textContent=n+' matching examples'}
+ function search(){let n=0,query=filter.value.toLowerCase().trim().split(/\s+/);document.querySelectorAll('#catalogue tbody tr').forEach(r=>{let t=r.textContent.toLowerCase();r.hidden=!query.every(q=>t.includes(q));if(!r.hidden)n++});$('cat-total').textContent=n+' matching example'+(n===1?'':'s')}
  filter.addEventListener('input',search);search()
 }
 show();requestAnimationFrame(resize);

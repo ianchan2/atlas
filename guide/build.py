@@ -1,4 +1,5 @@
 """Build Atlas.html offline from the Markdown, diagrams and saved pin data."""
+from collections import deque
 from pathlib import Path
 import html,sys,re,json,base64
 root=Path(__file__).resolve().parents[1]
@@ -22,6 +23,15 @@ ids[root/'guide/signals.html.in']='signals'
 src={}
 esc=html.escape
 slug=lambda s:re.sub('[^a-z0-9 -]+','',s.lower()).replace(' ','-')
+# Queue each source once. Supporting Markdown can link back to a parent
+# document or forward to a file not yet referenced by the main guide.
+pending=deque()
+def source(p):
+    if p not in src:
+        src[p]='source-'+slug(p.relative_to(root).as_posix())
+        pending.append(p)
+    return src[p]
+
 def link(t):
     label,url=t.split('](',1)
     label=label.strip('![')
@@ -43,10 +53,11 @@ def link(t):
         figure_class='figure widths' if p.name=='live.svg' else 'figure'
         return '<span class="'+figure_class+'"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
-    else:
-        assert p.stat().st_size<550000, p
-        key='source-'+slug(str(p.relative_to(root)))
-        assert src.setdefault(p,key)==key
+    elif p.stat().st_size>=550000:
+        # Leave large artifacts such as the gate netlist in the extracted tree.
+        path=p.relative_to(root).as_posix()
+        return f'<a href="{esc(path)}" target="_blank" rel="noopener noreferrer">{inline(label)}</a>'
+    else:key=source(p)
     return f'<a href="#{key}'+('--'+sub if sub else '')+'">'+inline(label)+'</a>'
 def inline(s):
     bits=re.split(r'(!?\[[^\]\n]+\]\([^)\n]+\)|`[^`\n]+`|\*\*[^*]+\*\*|\*[A-Za-z]+\*)',s)
@@ -63,7 +74,12 @@ def render(text,i):
     while rows:
         a=rows.pop(0)
         if not a:continue
-        if a.startswith('```'):
+        if i=='intro' and a.startswith('[Download the ZIP]('):continue
+        if a.startswith('    '):
+            code=[a[4:]]
+            while rows and rows[0].startswith('    '):code.append(rows.pop(0)[4:])
+            add('<pre>'+esc('\n'.join(code))+'</pre>')
+        elif a.startswith('```'):
             code=[]
             while rows[0]!='```':code.append(rows.pop(0))
             rows.pop(0)
@@ -91,11 +107,15 @@ def render(text,i):
             tag='ol' if a[0].isdigit() else 'ul'
             add('<'+tag+'>')
             while True:
+                while rows and rows[0].startswith('  '):a+=' '+rows.pop(0).lstrip()
                 add('<li>'+inline(a.split(' ',1)[1])+'</li>')
                 if not rows or not re.match(r'(?:[-*]|\d+\.) ',rows[0]):break
                 a=rows.pop(0)
             add('</'+tag+'>')
-        else:add('<p>'+inline(a)+'</p>')
+        else:
+            while rows and rows[0] and not re.match(r'(?:#|[|]|```|    |[-*] |\d+\. )',rows[0]):
+                a+=' '+rows.pop(0)
+            add('<p>'+inline(a)+'</p>')
     return '\n'.join(result)
 nav=''.join('<b>'+title+'</b>'+''.join(f'<a href="#{i}">{label}</a>' for i,label in rows) for title,rows in tree)
 recordings=capture()
@@ -108,14 +128,21 @@ for page,i in ids.items():
         body='<iframe id="placed" title="Placed cells and routed nets" srcdoc="'+esc(page.read_text().replace('./gds_render.png','./guide/gds_render.png'))+'"></iframe>'
     elif i=='trace':
         trace=page.read_text().replace('href="../examples/before.asm"','target="_parent" href="#source-examplesbeforeasm"').replace('href="../examples/after.asm"','target="_parent" href="#source-examplesafterasm"').replace('href="host.md"','target="_parent" href="#host"')
-        for p in ['before','after']:src[root/f'examples/{p}.asm']='source-examples'+p+'asm'
+        for p in ['before','after']:source(root/f'examples/{p}.asm')
         body='<iframe title="Interactive digital trace" id="frame" srcdoc="'+esc(trace)+'"></iframe>'
     else:
         body=render(page.read_text(),i)
     arts.append(f'<article id="{i}">{body}</article>')
-for p,k in src.items():
-    name=esc(str(p.relative_to(root)))
-    arts.append(f'<article class="srcpage" id="{k}"><h1>{name}</h1><p>Use Back to return to the guide.</p><pre>'+esc(p.read_text())+'</pre></article>')
+while pending:
+    page=pending.popleft()
+    i=src[page]
+    name=esc(page.relative_to(root).as_posix())
+    if page.suffix=='.md':
+        body=(f'<p class="source-path"><a href="{name}" target="_blank" rel="noopener noreferrer">{name}</a> · Use Back to return.</p>'
+              +render(page.read_text(),i))
+    else:
+        body=f'<h1>{name}</h1><p>Use Back to return.</p><pre>'+esc(page.read_text())+'</pre>'
+    arts.append(f'<article class="srcpage" id="{i}">{body}</article>')
 s=(here/'reader.html.in').read_text().replace('NAV_HTML',nav).replace('STAGE_LABEL','6AD8 · '+('RTL PREVIEW' if (root/'DRAFT').exists() else 'GATE REPLAY')).replace('ARTICLE_HTML','\n'.join(arts))
 if (root/'evidence/waves.json').exists():
     waves=json.loads((root/'evidence/waves.json').read_bytes())

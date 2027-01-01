@@ -26,6 +26,6 @@ UO1 represents J high and K low. UO2 requests single-ended zero from a separate 
 
 Try trial 8 in the [catalogue](catalogue.md). Lane A returns its stuffing counter and checksum state, `06 00`. A software decoder reads address `3F` and endpoint `0A` from the captured pins. This case uses a single lane.
 
-The sweep tests the program model. [Catalogue measurements](catalogue.md) identify the cases run through the chip. This example does not implement a USB transceiver, a device's response, a transaction scheduler or enumeration.
+The sweep uses the instruction model. The [catalogue](catalogue.md) lists the cases also run in RTL and functional gate simulations. This example does not implement a USB transceiver, a device's response, a transaction scheduler or enumeration.
 
 [USB 2.0 specification](https://www.usb.org/document-library/usb-20-specification), sections 7.1 and 8 · [Codec instructions](isa.md) · [Return to the guide](guide.md)

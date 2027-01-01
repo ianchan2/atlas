@@ -1,6 +1,6 @@
 # Protocol experiments
 
-A device that always returns the same byte can pass a test that always asks the same question. The table below shows which input to change in each experiment and what to look for on the wire.
+Start with [the protocol switch](../examples/extensions/switch/README.md). The same pad carries UART, then Joybus ID, then UART again during a single boot. In the [pin viewer](../Atlas.html#signals), compare **After a bad tag**, **One wire, two owners** and **Back to UART**. Watch when B drives the pad and when it releases it.
 
 Run `python3 -IB examples/extensions/run.py --help` for the complete list. For example, `python3 -IB examples/extensions/run.py live_memory` checks the repeated START read from the repository root. The root inventory `SHA256SUMS` covers all the programs. The historical extension inventories cover the first eight and the next two separately.
 
@@ -8,8 +8,9 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 
 | Experiment | Change at the pins | Boundary |
 |---|---|---|
+| [Change protocols](../examples/extensions/switch/README.md) | Damage a replacement, try the original UART, install a Joybus ID responder and roll back to UART without rebooting. | Same pad, fixed map and scripted peers. ID only. |
 | [Ethernet clock recovery](../examples/extensions/ether_sync/README.md) | Reverse drift halfway through a request. Recover the frame and return the right address. Flip one FCS bit to suppress the reply. | Sliced Manchester with carrier, serial data out, restricted ARP. |
-| [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Lose the status ACK and damage its retry. The address changes only on the third ACK. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
+| [USB endpoint zero](../examples/extensions/usb_ep0/README.md) | Omit the first status ACK and damage the second. Only the third attempt gets a valid ACK and changes the address. | Fixed requests, addresses 0 and 5, ideal low-speed digital pair. |
 | [FSI tag relay](../examples/extensions/fsi/README.md) | Change the four-bit tag. Both edges of the clock carry reply data. | Established link, ping only. |
 | [Competing deadlines](../examples/extensions/stress/README.md) | Move an I²C edge one tick. The same byte can commit or time out while a UART shares the deadline. | Seeded schedule, ideal pull-ups. |
 | [Six at once](experiment.md) | Break a UART stop bit or change a command in a live SPI transfer. Only the addressed lane changes its reply. | Scheduled peers and distinct pins. |
@@ -17,7 +18,6 @@ The experiments below use the same RTL and routed netlist. Each row links to its
 | [PS/2 keyboard](../examples/extensions/ps2_host/README.md) | Send Identify and distinguish the physical ACK from the keyboard’s reply. Reject bad framing or parity and request a resend. | One command or reply byte per job. The host sequences retries. |
 | [Cassette receiver](../examples/extensions/fsk_rx/README.md) | Recover a file from digital crossings. A valid header and a damaged data CRC leave the output quiet. | A one-byte BBC Micro block. Compressed timing and a sliced digital input. |
 | [CAN arbitration](../examples/extensions/arbitration/README.md) | Lose arbitration, listen to the winner and decide whether to drive ACK. | Base identifiers and a modeled dominant wire. |
-| [Change protocols](../examples/extensions/switch/README.md) | Damage a replacement, try the original UART, install a Joybus ID responder and roll back to UART without a second boot. | Same pad, fixed map and scripted peers. ID only. |
 | [Replace B during a read](../examples/extensions/live_memory/README.md) | Compare a repeated START read after a failed write, with and without a simultaneous 512-byte replacement. | F stores a volatile page. A, C, D and E run pulse trains. |
 | [Service and recovery](../examples/extensions/recovery/README.md) | Force D to stop while linked, then try to detach, clear or discard. With no link, discard and clear can restore service. | The linked case needs a cold restart. |
 | [I²C page memory](../examples/extensions/eeprom/README.md) | Write past the end of a page and read across the wrap with a repeated START. Delay STOP after ACK and the previous page survives. | One volatile two-byte page, controller supplies all clocks. |
@@ -63,6 +63,6 @@ These are elapsed times for the automated programming sessions described in [Dev
 | [iBus sensor](challenge.md) | Withheld | 111 words | 133 s active |
 | [FSI relay](../examples/extensions/fsi/README.md) | Supplied in order | 47 words | 89 s |
 
-The iBus session took 287 seconds including a 154-second pause. These measurements give no estimate of human development time.
+The [iBus log](../examples/extensions/ibus/effort.md) records 287 seconds including a 154-second pause. The [trial chronology](../examples/extensions/ibus/README.md) uses local timestamps. The [FSI log](../examples/extensions/fsi/answer/effort.md) records the assembly and prediction steps. These times measure the automated sessions only.
 
 [Inspect the waves](inspection.md) · [Verify the results](verification.md) · [Smaller protocol examples](catalogue.md)

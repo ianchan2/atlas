@@ -2,11 +2,11 @@
 
 Can a host replace one lane without moving the ACK on another lane by even one clock? This example repeats the same external I²C read twice. The first time B is paused and the host is quiet. The second time the host transfers a new program to B. Four other lanes pulse throughout the read.
 
-Run from the project root with the [extension runner](../README.md). A fresh RTL run uses the kit described there.
+Run from the project root with the [extension runner](../README.md#fresh-simulations). A fresh RTL run uses the kit described there.
 
-    python3 -IB examples/extensions/run.py live_memory --model rtl --kit "$KIT" --out fresh-live
+    python3 -IB examples/extensions/run.py live_memory --model rtl --kit "$KIT" --out "/tmp/atlas-live_memory"
 
-For a separate review, use `python3 -IB examples/extensions/live_memory/case.py check fresh-live/input fresh-live/rtl/out.hex`. The full schedule takes **293,882 clocks** at 60 MHz, including one cold boot.
+For a separate review, use `python3 -IB examples/extensions/live_memory/case.py check /tmp/atlas-live_memory/input /tmp/atlas-live_memory/rtl/out.hex`. The full schedule takes **293,882 clocks** at 60 MHz, including one cold boot.
 
 ## What to look for
 

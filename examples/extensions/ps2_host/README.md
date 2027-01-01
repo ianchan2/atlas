@@ -5,8 +5,8 @@ Run the stored pin replay from the repository root.
     python3 -IB examples/extensions/run.py ps2_host
 
 For a fresh RTL and functional gate replay use the same command with
-`--model both --out NEW_DIR --kit PATH_TO_IHP_LIBS_REF` and Icarus on PATH.
-See [the extension runner](../README.md).
+`--model both --out "/tmp/atlas-ps2_host" --kit "$KIT"` and Icarus on PATH.
+See [the extension runner](../README.md#fresh-simulations).
 
 ## Exchange
 

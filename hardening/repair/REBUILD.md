@@ -67,7 +67,14 @@ lane "$E"
 repair check
 ```
 
-`--fresh` ignores only 14 elapsed-time values when comparing state fingerprints. It preserves the measured values in the actual states. The output Liberty generator also chose a different default capacitance index in our fresh run. All 288 tables per corner specify their own indexes. The driver requires all 288 overrides and the default must be one of the three explicit vectors. With the original default reinstated in memory, the whole file must hash to the archive. This applies to the three generated output libraries only. No timing input library is changed. All other metrics and design checks still apply. The driver checks 34,476 retained placements, recovers both original netlists and resumes at 47 with the four edited views in the state from 46. Stop on drift. Starting from another ODB or changing branch names requires a new repair.
+The driver checks 34,476 retained placements and recovers both original netlists. It resumes at step 47 with the four edited views in the state from step 46. Stop on drift. Starting from another ODB or changing branch names requires a new repair.
+
+The recipe uses `--fresh` for two differences between the archived run and a new reconstruction.
+
+- **Runtime.** The state comparison ignores only 14 elapsed-time values. The actual states retain their measured durations.
+- **Generated Liberty files.** In our fresh run, the generator chose a different default capacitance index. Each of the 288 tables per corner specifies its own index. The driver requires all 288 overrides and the default must be one of the three explicit vectors. After restoring the original default in memory, the driver requires the entire file to match the archived hash.
+
+This comparison applies to the three generated output libraries only. No timing input library is changed. All other metrics and design checks still apply.
 
 ## Repeat the six block timing cases
 
@@ -142,4 +149,6 @@ YAML
     --gds "$Q/tt_submission/$T.gds" --tech "$PDK" > "$Q/precheck.log" 2>&1)
 ```
 
-This reproduces the local geometry manifest's five values. Require all ten names in `evidence/precheck.xml` once each without skips, errors or failures in `reports/results.xml`. Require zero items in the three `reports/drc_*.xml` databases and an active SRAM rule in the log. The separate PDK master polygon comparison across 27 layers is outside stock precheck.
+This reproduces the local geometry manifest's five values. Require all ten names in `evidence/precheck.xml` once each without skips, errors or failures in `reports/results.xml`. Require zero items in the three `reports/drc_*.xml` databases and an active SRAM rule in the log.
+
+The [SRAM master comparison](../../docs/physical.md#connectivity-and-precheck) was a separate check against the PDK. Each SRAM hierarchy in the exported GDS uses 27 layer/datatype pairs. Geometry appears on 22 pairs and the other five contain only text.

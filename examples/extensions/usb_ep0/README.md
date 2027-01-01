@@ -22,14 +22,14 @@ The [checker](case.py) expects one probe and two complete 18-byte reads, includi
 
 ## Reproduce
 
-From the repository root with Python 3.10+ and assertions enabled, use fresh output directories.
+From the repository root, use Python 3.10 or later with assertions enabled. Follow the [kit setup](../README.md#fresh-simulations) and choose fresh output directories.
 
 ```sh
 python3 -IB examples/extensions/usb_ep0/review.py
-python3 -IB examples/extensions/usb_ep0/case.py make ep0-input
+python3 -IB examples/extensions/usb_ep0/case.py make /tmp/atlas-ep0-input
 python3 -IB examples/extensions/run.py usb_ep0 --model both \
-  --kit "$IHP_LIBS_REF" --bin "$ICARUS_BIN" --out ep0-run
-python3 -IB examples/extensions/usb_ep0/case.py check ep0-run/input ep0-run/gate/out.hex
+  --kit "$KIT" --out "/tmp/atlas-usb_ep0"
+python3 -IB examples/extensions/usb_ep0/case.py check /tmp/atlas-usb_ep0/input /tmp/atlas-usb_ep0/gate/out.hex
 ```
 
 The [software review](review.py) interprets assembled words from first issue, omitting fetch, wrapper and serial transport. It checks all 17 reachable states, ACK polling boundaries, 4,094 other IN targets at offset 8, 768 request values (lengths 0–255 and addresses 0–127 at both addresses) and 1,299 single-symbol substitutions. See the [runner guide](../README.md) for paired models and saved replay.

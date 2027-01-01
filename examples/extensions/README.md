@@ -6,14 +6,18 @@ Run from the repository root with Python 3.10 or newer. The saved replay uses th
 
 Use `--help` to list the experiments. A replay assembles the program, regenerates the host schedule, verifies the input hashes and both output digests, then runs the checker on the saved gate capture. Each sample contains three hexadecimal bytes per clock in the order UO, UIO enable, UIO data.
 
-To generate a new capture, use Icarus Verilog and the local IHP models listed in the [simulation profile](profile.json).
+## Fresh simulations
 
-    python3 -IB examples/extensions/run.py ibus --model both \
-        --kit "$PDK_ROOT/ihp-sg13cmos5l/libs.ref" --bin "$ICARUS_BIN" --out fresh-ibus
+Use Icarus Verilog and the pinned IHP models in the [simulation profile](profile.json). Set `PDK_ROOT` to the directory containing `ihp-sg13cmos5l`. Put `iverilog` and `vvp` on your path, or pass their directory to the runner with `--bin`. Run the commands from the repository root in one shell.
 
-Set PDK_ROOT to the directory containing ihp-sg13cmos5l and ICARUS_BIN to the directory containing iverilog and vvp. Use a new result directory. Omit `--bin` if Icarus and vvp share a directory on PATH. Use `--model rtl` for RTL only. Each run saves the regenerated input files, compiled model logs, traces, independent decisions and receipt. To check an individual capture, run the case script in the same fresh checkout.
+```sh
+export KIT="$PDK_ROOT/ihp-sg13cmos5l/libs.ref"
+work=$(mktemp -d)
+python3 -IB examples/extensions/run.py ibus --model both --kit "$KIT" --out "$work/ibus"
+python3 -IB examples/extensions/ibus/case.py check "$work/ibus/input" "$work/ibus/gate/out.hex"
+```
 
-    python3 -IB examples/extensions/ibus/case.py check fresh-ibus/input fresh-ibus/gate/out.hex
+Use a fresh output directory outside the checkout for each run. The inventory check rejects extra files. The runner saves the stimuli, compiler logs, pin captures, decoded results and receipt. The last command above checks the new gate capture separately. Use `--model rtl` to run RTL alone and read the trace from `rtl/out.hex`.
 
 The receipt includes the SHA-256 digest of the netlist and a digest for each complete trace. The checker verifies both valid replies and cases where the device must remain silent. The simulations use zero-delay digital models. They cannot establish board frequency, external timing margins or PHY conformance.
 

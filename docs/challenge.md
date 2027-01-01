@@ -2,7 +2,7 @@
 
 A FlySky iBus receiver polls a temperature sensor, then releases the wire. The sensor has to recognize its address, check the request and take over that same wire in time to reply.
 
-Could Atlas do this without a hardware change? The [task was chosen](../examples/extensions/ibus/selection.md) after the hardware, assembler, guide and earlier examples were frozen. In this [programming trial](method.md#protocol-trials), the program and its timing predictions were recorded before the test vectors were revealed.
+The hardware, assembler, guide and earlier examples were frozen before [iBus was chosen](../examples/extensions/ibus/selection.md). In this [programming trial](method.md#protocol-trials), the program and its timing predictions were recorded before the test vectors were revealed.
 
 ## Two temperatures, one carry
 
@@ -19,7 +19,7 @@ In [the pin viewer](../Atlas.html#signals), compare **Temperature sample** with 
 
 ## Does a second lane change the response time?
 
-The [program](../examples/extensions/ibus/A.asm) uses 111 words on lane A and one bidirectional pad. We replayed 15 polls twice, first with A alone and then with B sending 390 UART frames. In each pass A replied seven times and ignored eight polls. At 60 MHz, the replies began 5,948 to 6,048 clocks after the request ended. Every transition on A occurred at the same offset in both passes.
+The [program](../examples/extensions/ibus/A.asm) uses 111 words on lane A and one bidirectional pad. The test replays the same 15 polls twice, first with A alone and then with B sending 390 UART frames. In each pass A replied seven times and ignored eight polls. At 60 MHz, the replies began 5,948 to 6,048 clocks after the request ended. Every transition on A occurred at the same offset in both passes.
 
 ```sh
 python3 -IB examples/extensions/ibus/history.py
@@ -34,4 +34,4 @@ The experiment covers one addressed, host-armed sensor, with synthetic input and
 
 ## A second test with both clock edges
 
-The [FSI relay](../examples/extensions/fsi/README.md) forwards a four-bit tag using both clock edges. Changing the tag changes the outgoing data. The first outgoing edge still occurs 18 clocks after the last input edge, whether B is idle or sending UART data.
+The [FSI relay](../examples/extensions/fsi/README.md) forwards a four-bit tag using both clock edges. Changing a tag bit produces another valid ping with a different reply. A flipped bit in a fixed field suppresses the reply. The first outgoing edge still occurs 18 clocks after the last input edge, whether B is idle or sending UART data.
