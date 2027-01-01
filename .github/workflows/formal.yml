@@ -48,4 +48,5 @@ jobs:
           python3 -IB test/formal/run.py
           python3 -IB test/formal/progress.py
           python3 -IB test/isolation/run.py --all-lanes
+          python3 -IB test/equiv.py
           test -z "$(git status --porcelain)"
