@@ -1,0 +1,50 @@
+name: Solve Atlas properties
+'on':
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: atlas-formal
+  cancel-in-progress: false
+
+jobs:
+  solve:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'ianchan2/atlas' &&
+      github.event.repository.private == false && github.ref == 'refs/heads/main' &&
+      inputs.revision == github.sha
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify reviewed public main
+        env:
+          REVIEWED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ianchan2/atlas
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$REVIEWED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          test -z "$(git status --porcelain)"
+          python3 -IB ci/verify.py
+      - name: Fetch the same SHA-256-pinned ARM64 suite as the rebuild
+        run: bash ci/hosted/simulator.sh
+      - name: Solve on frozen sources
+        run: |
+          set -euo pipefail
+          export PATH="$IVL_BIN:$PATH"
+          test "$(command -v yosys)" = "$IVL_BIN/yosys"
+          yosys -V | tee "$RUNNER_TEMP/yosys.txt"
+          grep -Eq '^Yosys 0[.]72[+]120 .*792a22c39' "$RUNNER_TEMP/yosys.txt"
+          python3 -IB test/formal/run.py
+          python3 -IB test/isolation/run.py
+          test -z "$(git status --porcelain)"

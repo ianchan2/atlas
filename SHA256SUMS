@@ -1,4 +1,5 @@
 3ed68d3fb5c3590650e02e9356ad81f8095e3e86b6123f15dd48bf63772f15a9  .github/workflows/atlas-rebuild.yml
+8b21a51cdfbacbcd353f5ef8a2eb5160282b70a6e7dca140070490d5192f60cd  .github/workflows/formal.yml
 0fa36760fc7789ee82afbaa0bf0b470e88bc88041e8a87d390beaf9c13faacf0  .github/workflows/gds.yml
 d5abf4760c04e88b22f85d6f3ee6dd7b695e4d7ee17f1a755dca1015cf7299a6  .github/workflows/verify.yml
 be3d1fc43e71b53c368b4203efe5c29e1b4dfaa34370cc24b6dab3085152bcd2  Atlas.html
