@@ -1309,7 +1309,7 @@ python3 -IB wave.py ibus &quot;$waves/sensor.vcd&quot; --start 1319136 --stop 13
 <h2 id="hardening--what-runs-on-github">What runs on GitHub</h2>
 <p>The <a href="#source-githubworkflowsgdsyml">layout workflow</a> packages the checked-in GDS, LEF and gate netlist through Tiny Tapeout’s pinned <code>custom_gds</code> action. It runs the stock precheck, compares the three downloaded hashes, checks the recorded commit and requires all ten cases. This tests the export. It skips synthesis and routing.</p>
 <p>The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench. The custom export is a technical choice. A precheck result alone does not establish competition eligibility.</p>
-<p>The <a href="#source-githubworkflowsverifyyml">saved replay workflow</a> checks a clean checkout and replays saved simulations. Both manual workflows take an explicit revision. Neither submits a design.</p>
+<p>The <a href="#source-githubworkflowsverifyyml">saved replay workflow</a> checks a clean checkout and replays saved simulations. The layout and saved replay workflows take an explicit revision. Neither submits a design.</p>
 <h2 id="hardening--hosted-rebuild-result">Hosted rebuild result</h2>
 <p>All three jobs in <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473">run 53062527473</a> passed for <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/f019a1251a24068ae9058c37324567c0ce9a3913">commit f019a125</a>. The <a href="#source-evidencehostedjson">receipt</a> records that revision’s measurements and SHA-256 digests.</p>
 <p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164310704553">ARM64 route</a> started from eight RTL files and the pinned Tiny Tapeout inputs. The step 47 repair inserted 19 cells and retained all 34,476 prior placements. The new LEF and gate netlist matched exactly. Replacing just the 24-byte date fields in one GDS library record and 326 structure records reproduced the hosted GDS byte for byte.</p>
@@ -1317,7 +1317,7 @@ python3 -IB wave.py ibus &quot;$waves/sensor.vcd&quot; --start 1319136 --stop 13
 <p><strong>Magic DRC still failed.</strong> The stock run exited 2. Two independent checks placed all 355,400 raw markers strictly inside seven SRAMs, the exception described in the <a rel="noopener noreferrer" target="_blank" href="https://blog.janestreet.com/protocol-emulator-asic-competition/#faq">competition FAQ</a>. The conditional continuation exited 0 and retained the failure. Netgen matched DEF/LEF extraction against powered Verilog using SRAM stubs. This comparison does not cover the transistors inside the memories.</p>
 <p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012819">Tiny Tapeout precheck</a> passed all ten tests on the new package. The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012796">zero-delay gate replay</a> matched 622,838 pin samples and both decoded results. The <a href="#source-timedreadmemd--bus-turnaround">routed turnaround tests</a> are separate local experiments.</p>
 <h2 id="hardening--audit-the-separate-arm-rebuild">Audit the separate ARM rebuild</h2>
-<p>The <a href="#source-githubworkflowsatlas-rebuildyml">branch workflow</a> runs on pushes to <code>ci/atlas-hosted-rebuild</code> that change its workflow or hosted driver. It has read-only repository permissions. It cannot submit a design.</p>
+<p>The <a href="#source-githubworkflowsatlas-rebuildyml">ARM64 workflow</a> runs only by manual dispatch on the public repository’s <code>main</code> branch. Supply its full reviewed commit SHA as <code>revision</code>. Check that all three jobs ran. A mismatched revision skips the route. Pushes do not start a rebuild. It has read-only repository permissions. It cannot submit a design.</p>
 <p>Before routing, the <a href="#source-cihostedsimulatorsh">pinned simulator</a> runs the first 28 clocks of the mixed capture on the reference gates. At tick 12 the wrapper releases reset and exposes a flip-flop on UO0. The <a href="#source-cihostedobservesv">observer</a> prints the clock, data and reset at its ports and at the internal inputs used by the cell model. The original bench still rejects unknown outputs.</p>
 <ol>
 <li>Check the commit and tree against <code>commit-tree.txt</code> in <code>atlas-evidence</code>. Match <code>release.sha256</code> to the checkout&#x27;s <code>SHA256SUMS</code>, then run <code>python3 -IB ci/verify.py</code> there. The image digest, PDK and 15 staged input hashes are in <code>lock.json</code> and <code>inputs.json</code>. Run <code>sha256sum -c SHA256SUMS</code> inside the unpacked evidence directory. These are integrity checks. They do not authenticate a separate signer.</li>
@@ -42768,11 +42768,15 @@ jobs:
 </pre></article>
 <article class="srcpage" id="source-githubworkflowsatlas-rebuildyml"><h1>.github/workflows/atlas-rebuild.yml</h1><p>Use Back to return.</p><pre>name: Atlas ARM64 rebuild
 &#x27;on&#x27;:
-  push:
-    branches: [&#x27;ci/atlas-hosted-rebuild&#x27;]
-    paths:
-      - &#x27;.github/workflows/atlas-rebuild.yml&#x27;
-      - &#x27;ci/hosted/**&#x27;
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+
+env:
+  REVIEWED: ${{ inputs.revision }}
 
 permissions:
   contents: read
@@ -42782,13 +42786,16 @@ concurrency:
 
 jobs:
   route:
-    if: github.repository == &#x27;ianchan2/jane-street-asic&#x27; &amp;&amp; github.event.repository.private == false &amp;&amp; !github.event.deleted
+    if: &gt;-
+      github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; github.repository == &#x27;ianchan2/jane-street-asic&#x27; &amp;&amp;
+      github.event.repository.private == false &amp;&amp; github.ref == &#x27;refs/heads/main&#x27; &amp;&amp;
+      inputs.revision == github.sha
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 340
     outputs:
       digests: ${{ steps.pack.outputs.digests }}
     steps:
-      - name: Check out this push
+      - name: Check out the reviewed commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: atlas
@@ -42851,7 +42858,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
-      - name: Check out this push
+      - name: Check out the reviewed commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: atlas

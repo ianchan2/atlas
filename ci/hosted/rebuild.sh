@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # This job has no publishing step. Keep every stage separate on the ephemeral disk.
 set -euo pipefail
-test "$GITHUB_REF" = refs/heads/ci/atlas-hosted-rebuild
+test "$GITHUB_EVENT_NAME" = workflow_dispatch
+test "$GITHUB_REF" = refs/heads/main
+test "$REVIEWED" = "$GITHUB_SHA"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 T=tt_um_ianchan2_proto
 W="$PWD/hardening/portability"

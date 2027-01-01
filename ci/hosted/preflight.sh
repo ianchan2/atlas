@@ -2,7 +2,9 @@
 # Fetch public, fixed inputs on an ephemeral ARM runner. CAD has no network.
 set -euo pipefail
 test "$GITHUB_REPOSITORY" = ianchan2/jane-street-asic
-test "$GITHUB_REF" = refs/heads/ci/atlas-hosted-rebuild
+test "$GITHUB_EVENT_NAME" = workflow_dispatch
+test "$GITHUB_REF" = refs/heads/main
+test "$REVIEWED" = "$GITHUB_SHA"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 test "$(uname -m)" = aarch64
 test "$RUNNER_ARCH" = ARM64

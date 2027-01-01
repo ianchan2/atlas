@@ -14,7 +14,7 @@ In the [90 MHz gate simulation](docs/experiment.md), all six pins change at tick
 
 ## Compare the three traces
 
-[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/ci/atlas-hosted-rebuild.zip), extract it and open **Atlas.html** in a browser. The guide runs offline.
+[Download the ZIP](https://github.com/ianchan2/jane-street-asic/archive/refs/heads/main.zip), extract it and open **Atlas.html** in a browser. The guide runs offline.
 
 In [Interactive → Protocols](Atlas.html#signals), find **Six lanes** in the **Capture** menu. Select a trace and press **−1** and **+1** to step across the marked clock. The programs are identical in all three trials.
 

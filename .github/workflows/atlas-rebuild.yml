@@ -1,10 +1,14 @@
 name: Atlas ARM64 rebuild
 'on':
-  push:
-    branches: ['ci/atlas-hosted-rebuild']
-    paths:
-      - '.github/workflows/atlas-rebuild.yml'
-      - 'ci/hosted/**'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+
+env:
+  REVIEWED: ${{ inputs.revision }}
 
 permissions:
   contents: read
@@ -14,13 +18,16 @@ concurrency:
 
 jobs:
   route:
-    if: github.repository == 'ianchan2/jane-street-asic' && github.event.repository.private == false && !github.event.deleted
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'ianchan2/jane-street-asic' &&
+      github.event.repository.private == false && github.ref == 'refs/heads/main' &&
+      inputs.revision == github.sha
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 340
     outputs:
       digests: ${{ steps.pack.outputs.digests }}
     steps:
-      - name: Check out this push
+      - name: Check out the reviewed commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: atlas
@@ -83,7 +90,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
-      - name: Check out this push
+      - name: Check out the reviewed commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: atlas

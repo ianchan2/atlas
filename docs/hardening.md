@@ -40,7 +40,7 @@ The [layout workflow](../.github/workflows/gds.yml) packages the checked-in GDS,
 
 The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench. The custom export is a technical choice. A precheck result alone does not establish competition eligibility.
 
-The [saved replay workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. Both manual workflows take an explicit revision. Neither submits a design.
+The [saved replay workflow](../.github/workflows/verify.yml) checks a clean checkout and replays saved simulations. The layout and saved replay workflows take an explicit revision. Neither submits a design.
 
 ## Hosted rebuild result
 
@@ -56,7 +56,7 @@ The [Tiny Tapeout precheck](https://github.com/ianchan2/jane-street-asic/actions
 
 ## Audit the separate ARM rebuild
 
-The [branch workflow](../.github/workflows/atlas-rebuild.yml) runs on pushes to `ci/atlas-hosted-rebuild` that change its workflow or hosted driver. It has read-only repository permissions. It cannot submit a design.
+The [ARM64 workflow](../.github/workflows/atlas-rebuild.yml) runs only by manual dispatch on the public repository’s `main` branch. Supply its full reviewed commit SHA as `revision`. Check that all three jobs ran. A mismatched revision skips the route. Pushes do not start a rebuild. It has read-only repository permissions. It cannot submit a design.
 
 Before routing, the [pinned simulator](../ci/hosted/simulator.sh) runs the first 28 clocks of the mixed capture on the reference gates. At tick 12 the wrapper releases reset and exposes a flip-flop on UO0. The [observer](../ci/hosted/observe.sv) prints the clock, data and reset at its ports and at the internal inputs used by the cell model. The original bench still rejects unknown outputs.
 
