@@ -10,7 +10,7 @@ G="$W/guide"; B="$W/before"; E="$W/edit"; S="$W/screens"
 X="$W/export"; M="$W/magic"; C="$W/conditional"
 D="$RUNNER_TEMP/proof"
 mkdir "$D"
-cp "$G/inputs.json" "$D/"
+cp "$G/inputs.json" "$W/flow-eco1/lock.json" "$H/reports.sha256" "$D/"
 # Reproduce six OpenROAD threads even on a four-core host. Only the current
 # run directory and the read-only kit are visible to the design tools.
 cad=(docker run --rm --network=none --pull=never --platform=linux/arm64
@@ -43,6 +43,7 @@ repair() { python3 -IB "$H/repair.py" "$1" "$B" "$E" "$PDK_ROOT" --fresh; }
 printf '%s\n' --pdk-root "$PDK_ROOT" --pdk "$PDK" --run-tag compare \
     --to OpenROAD.GlobalRouting src/config_merged.json > "$G/args"
 lane "$G"
+bash ci/hosted/rails.sh guide "$G"
 grep -m1 'OpenROAD will use 6 threads' "$G/route.log"
 handoff finish "$G" "$B"
 lane "$B"
@@ -54,6 +55,7 @@ repair prepare
 repair resume
 lane "$E"
 repair check
+bash ci/hosted/rails.sh edit "$E"
 python3 -IB "$H/screens.py" "$E" "$S" "$PDK_ROOT"
 for d in "$S"/atlas_nom_*; do
     "${cad[@]}" -v "$E:$E:ro" -v "$d:$d" -w "$d" -e HOME="$d" \

@@ -1310,13 +1310,15 @@ python3 -IB wave.py ibus &quot;$waves/sensor.vcd&quot; --start 1319136 --stop 13
 <p>The <a href="#source-githubworkflowsverifyyml">saved replay workflow</a> checks a clean checkout and replays saved simulations. Both manual workflows take an explicit revision. Neither submits a design.</p>
 <h2 id="hardening--audit-the-separate-arm-rebuild">Audit the separate ARM rebuild</h2>
 <p>The <a href="#source-githubworkflowsatlas-rebuildyml">branch workflow</a> runs on pushes to <code>ci/atlas-hosted-rebuild</code> that change its workflow or hosted driver. It has read-only repository permissions. It cannot submit a design.</p>
+<p>Before routing, the <a href="#source-cihostedsimulatorsh">pinned simulator</a> runs the first 28 clocks of the mixed capture on the reference gates. At tick 12 the wrapper releases reset and exposes a flip-flop on UO0. The <a href="#source-cihostedobservesv">observer</a> prints the clock, data and reset at its ports and at the internal inputs used by the cell model. The original bench still rejects unknown outputs.</p>
 <ol>
 <li>Check the commit and tree against <code>commit-tree.txt</code> in <code>atlas-evidence</code>. Match <code>release.sha256</code> to the checkout&#x27;s <code>SHA256SUMS</code>, then run <code>python3 -IB ci/verify.py</code> there. The image digest, PDK and 15 staged input hashes are in <code>lock.json</code> and <code>inputs.json</code>. Run <code>sha256sum -c SHA256SUMS</code> inside the unpacked evidence directory. These are integrity checks. They do not authenticate a separate signer.</li>
 <li>In <code>timing.json</code>, look for the original failure before the edit and six positive slack pairs afterwards. Compare each raw report digest to <a href="#source-hardeningrepairreportssha256">the pinned six</a>. <code>stream.json</code> compares the new GDS with the release, allowing only dates to differ.</li>
-<li>Read <code>stock.json</code> before <code>conditional.json</code>. Both retain <strong>355,400 Magic errors</strong>. The <a href="#source-cihostedqualifymd">containment and LVS tests</a> require the original failure and check which abstract devices Netgen compared. <code>gates.json</code> records 622,838 zero-delay samples against the newly generated netlist.</li>
-<li>Compare <code>package.json</code> with the GDS, LEF and Verilog in <code>tt_submission</code>. The separate Tiny Tapeout job checks that transfer and requires all ten test cases and three empty KLayout databases. The two build artifacts have one-day retention. The official precheck manages its own report archive.</li>
+<li>Read <code>stock.json</code> before <code>conditional.json</code>. Both retain <strong>355,400 Magic errors</strong>. The <a href="#source-cihostedqualifymd">containment and LVS tests</a> require the original failure and check which abstract devices Netgen compared.</li>
+<li>Check <code>readings.json</code> and <code>psm.log</code> after the SRAM stripe extension. Both rails must be connected. At step 60, <a href="#source-cirailspy">the rail check</a> requires 81,979 ordinary terminals per rail, 14 SRAM power pins and seven SRAM ground pins. Compare <code>rails.json</code> with <code>irdrop.rpt</code> and <code>or_metrics_out.json</code>. The local reconstruction gave worst modeled drops of 575 µV on VPWR and 396 µV on VGND with assumed sources.</li>
+<li>Compare <code>package.json</code> with the fresh GDS, LEF and Verilog in <code>tt_submission</code>. The Tiny Tapeout job requires all ten tests and three empty KLayout databases. A separate gate job verifies the same package and compiles its netlist. Check <code>atlas-gates/gates.json</code> for all 360,000 mixed and 262,838 arbitration samples. The two independent decoders and both full pin streams must match the stored functional results.</li>
 </ol>
-<p>For a separate local check on the repaired run, run <code>python3 -IB ci/rails.py &quot;$E/src/runs/compare/60-openroad-irdropreport&quot;</code> with <code>E</code> from the rebuild recipe. This checks both OpenROAD connectivity messages and both terminal tables, including 21 SRAM supply pins. The local reconstruction gave worst modeled drops of 575 µV on VPWR and 396 µV on VGND. These estimates depend on assumed sources.</p></article>
+<p>The package and the two evidence archives have one-day retention. The official precheck manages its own report archive. A failed run can leave partial evidence. Check all three job results before accepting a build.</p></article>
 <article id="history"><h1 id="history--why-the-engine-changed">Why the engine changed</h1>
 <p>The first prototype had three lanes and 192 words of program storage. An early six-lane version had just 176 words in total. Adding execution units was easier than finding room for their instructions.</p>
 <h2 id="history--three-lanes-then-six">Three lanes, then six</h2>
@@ -42694,20 +42696,17 @@ jobs:
       - name: Verify platform, toolchain and source inputs
         working-directory: atlas
         run: bash ci/hosted/preflight.sh
-      - name: Install runner-side functional simulator
-        run: |
-          sudo apt-get -q update
-          sudo apt-get install -y --no-install-recommends iverilog
-          dpkg-query -W iverilog
-      - name: Route, repair, extract, match and qualify the Magic exception
+      - name: Check the pinned Linux ARM64 simulator
         working-directory: atlas
-        run: bash ci/hosted/rebuild.sh
-      - name: Replay mixed traffic and arbitration on the generated netlist
+        run: bash ci/hosted/simulator.sh
+      - name: Observe reset release with the pinned simulator
         working-directory: atlas
         run: |
           set -eo pipefail
-          python3 -IB ci/hosted/gate.py &quot;$FINAL_DIR/nl/tt_um_ianchan2_proto.nl.v&quot; \
-            &quot;$PDK_ROOT/$PDK/libs.ref&quot; &quot;$RUNNER_TEMP/gates&quot; | tee &quot;$RUNNER_TEMP/proof/gates.json&quot;
+          python3 -IB ci/hosted/gate.py --probe &quot;$PDK_ROOT/$PDK/libs.ref&quot; &quot;$RUNNER_TEMP/probe&quot; | tee &quot;$RUNNER_TEMP/probe.txt&quot;
+      - name: Route, repair, extract, match and qualify the Magic exception
+        working-directory: atlas
+        run: bash ci/hosted/rebuild.sh
       - name: Stage the actual output for Tiny Tapeout checks
         id: pack
         working-directory: atlas
@@ -42717,25 +42716,75 @@ jobs:
           echo &quot;digests=$digests&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
           D=&quot;$RUNNER_TEMP/proof&quot;
           echo &quot;$digests&quot; | tee &quot;$D/package.json&quot;
-          git show -s --format=&#x27;%H %T&#x27; HEAD &gt; &quot;$D/commit-tree.txt&quot;
-          cp hardening/portability/flow-eco1/lock.json &quot;$D/&quot;
-          cp hardening/repair/reports.sha256 &quot;$D/&quot;
-          sha256sum SHA256SUMS &gt; &quot;$D/release.sha256&quot;
-          dpkg-query -W iverilog &gt; &quot;$D/simulator.txt&quot;
           git diff --exit-code --quiet
-          (cd &quot;$D&quot;; sha256sum -- * &gt; ../digest; mv ../digest SHA256SUMS)
+      - name: Transfer fresh layout, abstract and netlist
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tt_submission
+          path: ${{ runner.temp }}/pack/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Seal available evidence and record job status
+        if: ${{ !cancelled() }}
+        working-directory: atlas
+        env:
+          STATUS: ${{ job.status }}
+        run: bash ci/hosted/seal.sh &quot;$STATUS&quot;
       - name: Save compact reports
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: atlas-evidence
           path: ${{ runner.temp }}/proof/
           retention-days: 1
           if-no-files-found: error
-      - name: Transfer fresh layout, abstract and netlist
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+
+  gates:
+    needs: route
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - name: Check out this push
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: atlas
+          persist-credentials: false
+      - name: Get the same verified kit without pulling the layout tools
+        working-directory: atlas
+        run: bash ci/hosted/preflight.sh --gates
+      - name: Check the pinned Linux ARM64 simulator
+        working-directory: atlas
+        run: bash ci/hosted/simulator.sh
+      - name: Download this run&#x27;s generated package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: tt_submission
-          path: ${{ runner.temp }}/pack/
+          path: ${{ runner.temp }}/pack
+      - name: Check the transfer and replay both complete captures on the fresh gates
+        working-directory: atlas
+        env:
+          DIGESTS: ${{ needs.route.outputs.digests }}
+        run: |
+          set -euo pipefail
+          D=&quot;$RUNNER_TEMP/proof&quot;
+          mkdir &quot;$D&quot;
+          echo &quot;$DIGESTS&quot; &gt; &quot;$D/package.json&quot;
+          pkg=&quot;$RUNNER_TEMP/pack/tt_submission&quot;
+          python3 -IB ci/hosted/package.py --verify &quot;$pkg&quot;
+          python3 -IB ci/hosted/gate.py &quot;$pkg/tt_um_ianchan2_proto.v&quot; &quot;$PDK_ROOT/$PDK/libs.ref&quot; \
+            &quot;$RUNNER_TEMP/gates&quot; 2&gt; &gt;(tee &quot;$D/gates.log&quot; &gt;&amp;2) | tee &quot;$D/gates.json&quot;
+      - name: Seal available evidence and record job status
+        if: ${{ !cancelled() }}
+        working-directory: atlas
+        env:
+          STATUS: ${{ job.status }}
+        run: bash ci/hosted/seal.sh &quot;$STATUS&quot;
+      - name: Save compact reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: atlas-gates
+          path: ${{ runner.temp }}/proof/
           retention-days: 1
           if-no-files-found: error
 
@@ -42788,6 +42837,44 @@ jobs:
           print(&#x27;All ten TT checks passed on the generated package. Stock Magic DRC still fails.&#x27;)
           PY
 </pre></article>
+<article class="srcpage" id="source-cihostedsimulatorsh"><h1>ci/hosted/simulator.sh</h1><p>Use Back to return.</p><pre>#!/usr/bin/env bash
+# Companion Linux ARM64 build of the release used for the saved captures.
+set -euo pipefail
+test &quot;$(uname -m)&quot; = aarch64
+cd &quot;$RUNNER_TEMP&quot;
+archive=oss-cad-suite-linux-arm64-20261226.tgz
+digest=daa1de49fd10e26443f07330f6ff6f0e6390a03ec27282536e528332f3be62b8
+curl --fail --location --silent --show-error --retry 3 --max-time 360 \
+    -o &quot;$archive&quot; &quot;https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-26/$archive&quot;
+printf &#x27;%s  %s\n&#x27; &quot;$digest&quot; &quot;$archive&quot; | sha256sum --check -
+test ! -e oss-cad-suite
+tar -xzf &quot;$archive&quot;
+bin=&quot;$PWD/oss-cad-suite/bin&quot;
+test &quot;$(cat oss-cad-suite/VERSION)&quot; = 20261226
+printf &#x27;%s  %s\n&#x27; &quot;$digest&quot; &quot;$archive&quot; &gt; simulator.txt
+for t in iverilog vvp; do
+    &quot;$bin/$t&quot; -V &gt; &quot;$t.version&quot; 2&gt;&amp;1
+    head -1 &quot;$t.version&quot; | tee -a simulator.txt
+    head -1 &quot;$t.version&quot; | grep -Eq &#x27;version 14[.]0 .*g2ddf7887&#x27;
+done
+echo &quot;IVL_BIN=$bin&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+</pre></article>
+<article class="srcpage" id="source-cihostedobservesv"><h1>ci/hosted/observe.sv</h1><p>Use Back to return.</p><pre>// Read-only. The UO0 path opens when enable and reset are released at tick 12.
+`timescale 1ps/1ps
+module observe;
+  `define FF cold.chip._38695_
+  integer i;
+  initial for (i=0; i&lt;14; i=i+1) begin
+    @(posedge cold.clk);
+    #1000;
+    if (i==0 || i&gt;=11)
+      $display(&quot;tick=%0d CK,D,RB=%b%b%b delayed=%b%b%b Q=%b pass=%b UO0=%b&quot;,
+               i, `FF.CLK, `FF.D, `FF.RESET_B, `FF.delayed_CLK, `FF.delayed_D,
+               `FF.delayed_RESET_B, `FF.Q, cold.chip.net3929, cold.uo_out[0]);
+  end
+  `undef FF
+endmodule
+</pre></article>
 <article class="srcpage" id="source-cihostedqualifymd"><p class="source-path"><a href="ci/hosted/QUALIFY.md" target="_blank" rel="noopener noreferrer">ci/hosted/QUALIFY.md</a> · Use Back to return.</p><h1 id="source-cihostedqualifymd--inspecting-the-conditional-magic-result">Inspecting the conditional Magic result</h1>
 <p>Use the two fresh sibling run directories created by <a href="#source-hardeningrepairhandoffpy">handoff.py</a>. Keep the original directories and PDK mounted at their exact absolute paths. Record each uncolored LibreLane log as <code>route.log</code> and its decimal exit code with a newline as <code>route.exit</code>.</p>
 <pre># Immediately after stock stages 66–76, before staging the continuation.
@@ -42799,6 +42886,89 @@ python3 -IB ci/hosted/test_qualify.py &quot;$M&quot; &quot;$C&quot;</pre>
 <p>The second command rechecks the first run, then verifies the copied failure, state transitions, final views and sole configuration change <code>ERROR_ON_MAGIC_DRC=false</code>. Normalized configurations, invocations and environments bind the qualified deck and Netgen scope. The input comparison omits only the same 14 elapsed durations as <a href="#source-hardeningrepairrepairpy">repair.py</a>. Only GDS date payloads may differ from the release, and no bytes may change in transit.</p>
 <p>Netgen must match 34,612 nets and 34,510 reduced devices using DEF/LEF extraction and powered Verilog. The seven SRAMs have abstract stubs. No transistor-level SRAM comparison is implied. KLayout DRC is unreported in this flow. <a href="#source-hardeningrepairrebuildmd--stock-digital-precheck">Tiny Tapeout precheck</a> remains separate.</p>
 <p>The last command injects 16 in-memory errors, including a boundary-touching rectangle, a lost failure, a wrong extraction environment and a truncated XML report. None may pass.</p></article>
+<article class="srcpage" id="source-cirailspy"><h1>ci/rails.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Check both nominal post-repair rails against the frozen Atlas replay.&quot;&quot;&quot;
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+
+CORNER = &#x27;nom_typ_1p20V_25C&#x27;
+MACROS = {&#x27;trace.events&#x27;} | {rf&#x27;bank\[{i}\].program_store&#x27; for i in range(6)}
+# Ordinary pin, macro pins, source voltage and worst drop in volts.
+RAILS = {&#x27;VPWR&#x27;: (&#x27;VDD&#x27;, (&#x27;VDD!&#x27;, &#x27;VDDARRAY!&#x27;), 1.2, 0.000574666),
+         &#x27;VGND&#x27;: (&#x27;VSS&#x27;, (&#x27;VSS!&#x27;,), 0.0, 0.000396251)}
+
+
+def require(test, what):
+    if not test:
+        raise ValueError(what)
+
+
+def terminals(rows, rail):
+    pin, pins, supply, worst = RAILS[rail]
+    require(next(rows) == &#x27;Instance,Terminal,Layer,X location,Y location,Voltage&#x27;.split(&#x27;,&#x27;),
+            rail + &#x27; header&#x27;)
+    remaining = {(name, p) for name in MACROS for p in pins}
+    ordinary = set()
+    peak = 0.0
+    for name, term, layer, x, y, v in rows:
+        voltage = float(v)
+        require(name and layer == &#x27;Metal1&#x27; and re.fullmatch(r&#x27;\d\.\d{6}&#x27;, v)
+                and 0 &lt;= voltage &lt;= 1.2 and
+                all(re.fullmatch(r&#x27;\d+\.\d{4}&#x27;, c) for c in (x, y)), rail + &#x27; row&#x27;)
+        if name in MACROS:
+            require((name, term) in remaining, rail + &#x27; invalid or duplicate SRAM terminal&#x27;)
+            remaining.remove((name, term))
+        else:
+            require(term == pin and name not in ordinary, rail + &#x27; invalid or duplicate cell&#x27;)
+            ordinary.add(name)
+        peak = max(peak, abs(voltage - supply))
+    require(not remaining and len(ordinary) == 81979, rail + &#x27; inventory&#x27;)
+    require(round(peak, 6) == round(worst, 6), rail + &#x27; terminal worst drop&#x27;)
+    return ordinary
+
+
+def check(report, metrics, tables):
+    blocks = report.split(&#x27;+ analyze_power_grid -net &#x27;)
+    require(len(blocks) == 3 and not blocks[0] and report.count(&#x27;PSM-0040&#x27;) == 2,
+            &#x27;expected two rail analyses&#x27;)
+    result = {}
+    cells = None
+    for block, rail in zip(blocks[1:], RAILS):
+        _, pins, supply, expected = RAILS[rail]
+        drop = metrics[f&#x27;design_powergrid__drop__worst__net:{rail}__corner:{CORNER}&#x27;]
+        require(drop == expected, rail + &#x27; worst drop changed&#x27;)
+        cmd, info, banner, *lines, footer = block.splitlines()
+        require(cmd.startswith(rail + &#x27; -voltage_file &#x27;) and cmd.endswith(&#x27;/net-&#x27; + rail + &#x27;.csv&#x27;)
+                and info == f&#x27;[INFO PSM-0040] All shapes on net {rail} are connected.&#x27;
+                and banner == &#x27;########## IR report #################&#x27; and footer == &#x27;#&#x27; * 38,
+                rail + &#x27; connectivity&#x27;)
+        fields = dict(line.split(&#x27;:&#x27;, 1) for line in lines)
+        require(len(fields) == len(lines) == 9, rail + &#x27; report structure&#x27;)
+        values = {k.strip(): v.strip() for k, v in fields.items()}
+        require(values == {&#x27;Net&#x27;: rail, &#x27;Corner&#x27;: CORNER, &#x27;Total power&#x27;: &#x27;2.54e-02 W&#x27;,
+                           &#x27;Supply voltage&#x27;: f&#x27;{supply:.2e} V&#x27;,
+                           &#x27;Worstcase voltage&#x27;: f&#x27;{abs(supply-drop):.2e} V&#x27;,
+                           &#x27;Average voltage&#x27;: &#x27;1.20e+00 V&#x27; if supply else &#x27;7.86e-05 V&#x27;,
+                           &#x27;Average IR drop&#x27;: &#x27;1.15e-04 V&#x27; if supply else &#x27;7.86e-05 V&#x27;,
+                           &#x27;Worstcase IR drop&#x27;: f&#x27;{drop:.2e} V&#x27;,
+                           &#x27;Percentage drop&#x27;: f&#x27;{100*drop/1.2:.2f} %&#x27;}, rail + &#x27; report values&#x27;)
+        names = terminals(csv.reader(tables[rail], strict=True), rail)
+        require(cells is None or cells == names, &#x27;ordinary cell sets differ&#x27;)
+        cells = names
+        result[rail] = dict(connected=True, worst_drop_V=drop, cell_terminals=len(cells),
+                            sram_terminals=len(MACROS)*len(pins), sram_pins=pins)
+    return dict(corner=CORNER, srams=sorted(MACROS), rails=result)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    root = Path(sys.argv[1])
+    with (root/&#x27;net-VPWR.csv&#x27;).open() as p, (root/&#x27;net-VGND.csv&#x27;).open() as g:
+        print(json.dumps(check((root/&#x27;irdrop.rpt&#x27;).read_text(),
+                               json.loads((root/&#x27;or_metrics_out.json&#x27;).read_bytes()),
+                               dict(VPWR=p, VGND=g)), indent=2))
+</pre></article>
 <article class="srcpage" id="source-timedcapturemixedjson"><h1>timed/capture/mixed.json</h1><p>Use Back to return.</p><pre>{
   &quot;bit_transitions&quot;: 3176,
   &quot;changed_ticks&quot;: 2848,

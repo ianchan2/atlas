@@ -57,7 +57,22 @@ def package(final, dest):
     return digests
 
 
+def verify(root):
+    expected = json.loads(os.environ['DIGESTS'])
+    assert set(expected) == {'gds', 'lef', 'v'}
+    meta = json.loads((root / 'commit_id.json').read_bytes())
+    assert meta['commit'] == os.environ['GITHUB_SHA']
+    assert meta['workflow_url'].endswith('/actions/runs/' + os.environ['GITHUB_RUN_ID'])
+    assert json.loads((root / 'pdk.json').read_bytes())['PDK'] == PDK
+    for ext, digest in expected.items():
+        target = root / f'{TOP}.{ext}'
+        assert hashlib.sha256(target.read_bytes()).hexdigest() == digest, target
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        sys.exit('usage: package.py FINAL_DIR NEW_PACK_DIR')
-    print(json.dumps(package(Path(sys.argv[1]), Path(sys.argv[2])), separators=(',', ':')))
+    if len(sys.argv) != 3 or not __debug__:
+        sys.exit('usage: package.py FINAL_DIR NEW_PACK_DIR or package.py --verify TT_SUBMISSION_DIR')
+    if sys.argv[1] == '--verify':
+        verify(Path(sys.argv[2]))
+    else:
+        print(json.dumps(package(Path(sys.argv[1]), Path(sys.argv[2])), separators=(',', ':')))

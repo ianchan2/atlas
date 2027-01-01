@@ -44,8 +44,20 @@ def run_case(name, tmp, sim):
     replay.verify(work, record['inputs'])
     ticks = sum(int(line.split()[0]) for line in (work / 'stim.txt').read_text().splitlines())
     assert ticks == record['clocks'] == json.loads((work / 'calls.json').read_bytes())['clocks']
-    subprocess.run([BIN / 'vvp', '-N', sim], cwd=work, stdout=sys.stderr, check=True)
-    return compare(case, work, record)
+    print(f'{name}: checking all {ticks} samples', file=sys.stderr, flush=True)
+    try:
+        subprocess.run([BIN / 'vvp', '-N', sim], cwd=work, stdout=sys.stderr, check=True)
+        return compare(case, work, record)
+    except Exception:
+        pins = work / 'out.hex'
+        actual = pins.read_bytes() if pins.exists() else b''
+        saved = gzip.decompress((case / 'capture/pins.hex.gz').read_bytes())
+        i = next((n for n, (a, b) in enumerate(zip(actual, saved)) if a != b),
+                 min(len(actual), len(saved))) // 7
+        if actual != saved:
+            print(f'{name}: first differing or missing tick {i}, '
+                  f'expected {saved[7*i:7*i+6]!r}, got {actual[7*i:7*i+6]!r}', file=sys.stderr)
+        raise
 
 
 def probe(tmp, sim, negative):
