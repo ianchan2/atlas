@@ -146,6 +146,7 @@ body:not(.in-lab) main{padding-top:12px}
 <p>Look for <code>mixed saved 360000</code>. Under <code>windows</code>, the <code>lanes</code> entries for <code>control</code>, <code>bad_stop</code> and <code>one_bit</code> should be <code>ABCDEF</code>, <code>ACDEF</code> and <code>BCDEF</code>.</p>
 <p>To <a href="#source-examplesextensionsswitchreadmemd">change protocols on the same pin</a>, run <code>python3 -IB examples/extensions/run.py switch</code>. B rejects a damaged update and continues answering UART requests. A valid 31-word program turns B into a Joybus ID responder. The host then restores UART without rebooting. In the <a href="#source-timedreadmemd">routed comparison</a>, all 218 nonserial transitions in each case match the quiet run to the picosecond.</p>
 <p>Run <code>python3 -IB ci/verify.py --replay</code> in a clean checkout. Use a separate copy for exercises. The inventory check rejects extra files.</p>
+<p>The <a href="#hardening--hosted-rebuild-result">hosted rebuild of f019a125</a> reproduced the layout from RTL and passed all ten Tiny Tapeout checks. The remaining Magic markers lie inside the SRAMs.</p>
 <h2 id="intro--further-reading">Further reading</h2>
 <ul>
 <li><a href="#guide">Follow a byte through a lane</a> or try <a href="#peripherals">UART, SPI and I²C</a>.</li>
@@ -1309,6 +1310,12 @@ python3 -IB wave.py ibus &quot;$waves/sensor.vcd&quot; --start 1319136 --stop 13
 <p>The <a href="#source-githubworkflowsgdsyml">layout workflow</a> packages the checked-in GDS, LEF and gate netlist through Tiny Tapeout’s pinned <code>custom_gds</code> action. It runs the stock precheck, compares the three downloaded hashes, checks the recorded commit and requires all ten cases. This tests the export. It skips synthesis and routing.</p>
 <p>The standard RTL flow cannot reconstruct this release from the eight sources alone. It expects a stock configuration and automatic sequence. Here the merged configuration uses a different source order, a custom power-grid step and an explicit stop and edit at step 47. The template simulation also expects a different testbench. The custom export is a technical choice. A precheck result alone does not establish competition eligibility.</p>
 <p>The <a href="#source-githubworkflowsverifyyml">saved replay workflow</a> checks a clean checkout and replays saved simulations. Both manual workflows take an explicit revision. Neither submits a design.</p>
+<h2 id="hardening--hosted-rebuild-result">Hosted rebuild result</h2>
+<p>All three jobs in <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473">run 53062527473</a> passed for <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/commit/f019a1251a24068ae9058c37324567c0ce9a3913">commit f019a125</a>. The <a href="#source-evidencehostedjson">receipt</a> records that revision’s measurements and SHA-256 digests.</p>
+<p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164310704553">ARM64 route</a> started from eight RTL files and the pinned Tiny Tapeout inputs. The step 47 repair inserted 19 cells and retained all 34,476 prior placements. The new LEF and gate netlist matched exactly. Replacing just the 24-byte date fields in one GDS library record and 326 structure records reproduced the hosted GDS byte for byte.</p>
+<p>All <a href="#physical--at-90-mhz">six 90 MHz reports</a> matched their recorded hashes. Minimum setup and hold slack were +0.240179 ns and +0.033536 ns. Both rails connected after stripe extension. With assumed sources, worst nominal drops were 575 µV on VPWR and 396 µV on VGND.</p>
+<p><strong>Magic DRC still failed.</strong> The stock run exited 2. Two independent checks placed all 355,400 raw markers strictly inside seven SRAMs, the exception described in the <a rel="noopener noreferrer" target="_blank" href="https://blog.janestreet.com/protocol-emulator-asic-competition/#faq">competition FAQ</a>. The conditional continuation exited 0 and retained the failure. Netgen matched DEF/LEF extraction against powered Verilog using SRAM stubs. This comparison does not cover the transistors inside the memories.</p>
+<p>The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012819">Tiny Tapeout precheck</a> passed all ten tests on the new package. The <a rel="noopener noreferrer" target="_blank" href="https://github.com/ianchan2/jane-street-asic/actions/runs/53062527473/job/164367012796">zero-delay gate replay</a> matched 622,838 pin samples and both decoded results. The <a href="#source-timedreadmemd--bus-turnaround">routed turnaround tests</a> are separate local experiments.</p>
 <h2 id="hardening--audit-the-separate-arm-rebuild">Audit the separate ARM rebuild</h2>
 <p>The <a href="#source-githubworkflowsatlas-rebuildyml">branch workflow</a> runs on pushes to <code>ci/atlas-hosted-rebuild</code> that change its workflow or hosted driver. It has read-only repository permissions. It cannot submit a design.</p>
 <p>Before routing, the <a href="#source-cihostedsimulatorsh">pinned simulator</a> runs the first 28 clocks of the mixed capture on the reference gates. At tick 12 the wrapper releases reset and exposes a flip-flop on UO0. The <a href="#source-cihostedobservesv">observer</a> prints the clock, data and reset at its ports and at the internal inputs used by the cell model. The original bench still rejects unknown outputs.</p>
@@ -42667,6 +42674,97 @@ jobs:
         run: |
           git diff --exit-code --quiet HEAD --
           test -z &quot;$(git status --porcelain --untracked-files=all)&quot;
+</pre></article>
+<article class="srcpage" id="source-evidencehostedjson"><h1>evidence/hosted.json</h1><p>Use Back to return.</p><pre>{
+  &quot;commit&quot;: &quot;f019a1251a24068ae9058c37324567c0ce9a3913&quot;,
+  &quot;tree&quot;: &quot;5220df8d33971c0d5dc3dd175c6b89c0e382d809&quot;,
+  &quot;run&quot;: 53062527473,
+  &quot;attempt&quot;: 1,
+  &quot;jobs&quot;: {
+    &quot;route&quot;: 164310704553,
+    &quot;gates&quot;: 164367012796,
+    &quot;precheck&quot;: 164367012819
+  },
+  &quot;archive_sha256&quot;: {
+    &quot;precheck_reports&quot;: &quot;c4b484fd9b9721c2412c519bdd08104cd542ca69e87aeeec22c19f3170fec71a&quot;,
+    &quot;atlas-gates&quot;: &quot;2c461af20b30779147e7afd9d7d02b30e85baa6bccb468db4eb96dc42aaa2afc&quot;,
+    &quot;tt_submission&quot;: &quot;d2d855cd430c295fb9cc6a47fb63c9ed0fcb6a5648bca3a752a401d78172ebb3&quot;,
+    &quot;atlas-evidence&quot;: &quot;807eb2c9375a7a5e1b3351076305347b483b831fbee404bb9ff071394e1fbfa4&quot;
+  },
+  &quot;release_manifest_sha256&quot;: &quot;9a75f4106f3e12b73678c9462655cb56b3b6fef0fbd4369a7e7c421259a0876c&quot;,
+  &quot;package_sha256&quot;: {
+    &quot;gds&quot;: &quot;2d5ec9d55f6076813cb151e9fd3c1d162cb0093d070e87cc581d5cc7d2358a6b&quot;,
+    &quot;lef&quot;: &quot;2cb36125936d32b6618c673a2f3fa878ed7ed2cc8aceb956a571395014bf2c6c&quot;,
+    &quot;v&quot;: &quot;76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085&quot;
+  },
+  &quot;gds&quot;: {
+    &quot;changed_24_byte_dates&quot;: 327,
+    &quot;date_payload_hex&quot;: &quot;07eb000100010001001c001507eb000100010001001c0015&quot;,
+    &quot;zeroed_dates_sha256&quot;: &quot;20336fc5d8a920685307fd06c5ba79166964ce35785e4a733844d1b5b9e0df22&quot;
+  },
+  &quot;timing&quot;: {
+    &quot;reports_manifest_sha256&quot;: &quot;c91543b4bd5a9c2ff17ad997d3f5ad69b69761abfe94d3b9ff9163942f1ee7c6&quot;,
+    &quot;setup_hold_ns&quot;: {
+      &quot;fast_fixed90&quot;: [
+        3.326993,
+        0.033536
+      ],
+      &quot;fast_main90&quot;: [
+        4.596832,
+        0.033536
+      ],
+      &quot;slow_fixed90&quot;: [
+        0.240179,
+        0.459948
+      ],
+      &quot;slow_main90&quot;: [
+        0.240179,
+        0.203927
+      ],
+      &quot;typ_fixed90&quot;: [
+        2.327197,
+        0.19932
+      ],
+      &quot;typ_main90&quot;: [
+        3.597038,
+        0.19932
+      ]
+    }
+  },
+  &quot;power&quot;: {
+    &quot;nominal_drop_V&quot;: {
+      &quot;VPWR&quot;: 0.000574666,
+      &quot;VGND&quot;: 0.000396251
+    },
+    &quot;connected&quot;: [
+      &quot;VPWR&quot;,
+      &quot;VGND&quot;
+    ]
+  },
+  &quot;magic&quot;: {
+    &quot;stock_exit&quot;: 2,
+    &quot;conditional_exit&quot;: 0,
+    &quot;drc_both&quot;: &quot;FAIL&quot;,
+    &quot;sram_only_raw_markers&quot;: 355400,
+    &quot;minimum_inset_nm&quot;: 40,
+    &quot;raw_sha256&quot;: &quot;5489d161619d0beb5a2fbb5fd474a78aabcb83d4564296f78d18377cfbb97143&quot;
+  },
+  &quot;abstract_lvs&quot;: {
+    &quot;nets&quot;: 34612,
+    &quot;reduced_devices&quot;: 34510,
+    &quot;report_sha256&quot;: &quot;be1a46075b67301b14aa000b22cdd108225c28444291491aed3d6ad128468700&quot;
+  },
+  &quot;functional_gate_clocks&quot;: {
+    &quot;arbitration&quot;: 262838,
+    &quot;mixed&quot;: 360000
+  },
+  &quot;gates_json_sha256&quot;: &quot;3de715d930559c2f0515c98893d4e6e956495f8043105401c2e4f9dfa9d11f55&quot;,
+  &quot;precheck&quot;: {
+    &quot;passed&quot;: 10,
+    &quot;empty_drc_databases&quot;: 3,
+    &quot;results_xml_sha256&quot;: &quot;a0aa2bc3fa44ce183ac3db9200e737874d0c938101fb66700b63c3d671c06d13&quot;
+  }
+}
 </pre></article>
 <article class="srcpage" id="source-githubworkflowsatlas-rebuildyml"><h1>.github/workflows/atlas-rebuild.yml</h1><p>Use Back to return.</p><pre>name: Atlas ARM64 rebuild
 &#x27;on&#x27;:

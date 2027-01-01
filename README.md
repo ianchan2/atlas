@@ -40,6 +40,8 @@ To [change protocols on the same pin](examples/extensions/switch/README.md), run
 
 Run `python3 -IB ci/verify.py --replay` in a clean checkout. Use a separate copy for exercises. The inventory check rejects extra files.
 
+The [hosted rebuild of f019a125](docs/hardening.md#hosted-rebuild-result) reproduced the layout from RTL and passed all ten Tiny Tapeout checks. The remaining Magic markers lie inside the SRAMs.
+
 ## Further reading
 
 - [Follow a byte through a lane](docs/guide.md) or try [UART, SPI and I²C](docs/peripherals.md).

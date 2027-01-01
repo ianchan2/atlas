@@ -1,0 +1,90 @@
+{
+  "commit": "f019a1251a24068ae9058c37324567c0ce9a3913",
+  "tree": "5220df8d33971c0d5dc3dd175c6b89c0e382d809",
+  "run": 53062527473,
+  "attempt": 1,
+  "jobs": {
+    "route": 164310704553,
+    "gates": 164367012796,
+    "precheck": 164367012819
+  },
+  "archive_sha256": {
+    "precheck_reports": "c4b484fd9b9721c2412c519bdd08104cd542ca69e87aeeec22c19f3170fec71a",
+    "atlas-gates": "2c461af20b30779147e7afd9d7d02b30e85baa6bccb468db4eb96dc42aaa2afc",
+    "tt_submission": "d2d855cd430c295fb9cc6a47fb63c9ed0fcb6a5648bca3a752a401d78172ebb3",
+    "atlas-evidence": "807eb2c9375a7a5e1b3351076305347b483b831fbee404bb9ff071394e1fbfa4"
+  },
+  "release_manifest_sha256": "9a75f4106f3e12b73678c9462655cb56b3b6fef0fbd4369a7e7c421259a0876c",
+  "package_sha256": {
+    "gds": "2d5ec9d55f6076813cb151e9fd3c1d162cb0093d070e87cc581d5cc7d2358a6b",
+    "lef": "2cb36125936d32b6618c673a2f3fa878ed7ed2cc8aceb956a571395014bf2c6c",
+    "v": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085"
+  },
+  "gds": {
+    "changed_24_byte_dates": 327,
+    "date_payload_hex": "07eb000100010001001c001507eb000100010001001c0015",
+    "zeroed_dates_sha256": "20336fc5d8a920685307fd06c5ba79166964ce35785e4a733844d1b5b9e0df22"
+  },
+  "timing": {
+    "reports_manifest_sha256": "c91543b4bd5a9c2ff17ad997d3f5ad69b69761abfe94d3b9ff9163942f1ee7c6",
+    "setup_hold_ns": {
+      "fast_fixed90": [
+        3.326993,
+        0.033536
+      ],
+      "fast_main90": [
+        4.596832,
+        0.033536
+      ],
+      "slow_fixed90": [
+        0.240179,
+        0.459948
+      ],
+      "slow_main90": [
+        0.240179,
+        0.203927
+      ],
+      "typ_fixed90": [
+        2.327197,
+        0.19932
+      ],
+      "typ_main90": [
+        3.597038,
+        0.19932
+      ]
+    }
+  },
+  "power": {
+    "nominal_drop_V": {
+      "VPWR": 0.000574666,
+      "VGND": 0.000396251
+    },
+    "connected": [
+      "VPWR",
+      "VGND"
+    ]
+  },
+  "magic": {
+    "stock_exit": 2,
+    "conditional_exit": 0,
+    "drc_both": "FAIL",
+    "sram_only_raw_markers": 355400,
+    "minimum_inset_nm": 40,
+    "raw_sha256": "5489d161619d0beb5a2fbb5fd474a78aabcb83d4564296f78d18377cfbb97143"
+  },
+  "abstract_lvs": {
+    "nets": 34612,
+    "reduced_devices": 34510,
+    "report_sha256": "be1a46075b67301b14aa000b22cdd108225c28444291491aed3d6ad128468700"
+  },
+  "functional_gate_clocks": {
+    "arbitration": 262838,
+    "mixed": 360000
+  },
+  "gates_json_sha256": "3de715d930559c2f0515c98893d4e6e956495f8043105401c2e4f9dfa9d11f55",
+  "precheck": {
+    "passed": 10,
+    "empty_drc_databases": 3,
+    "results_xml_sha256": "a0aa2bc3fa44ce183ac3db9200e737874d0c938101fb66700b63c3d671c06d13"
+  }
+}
