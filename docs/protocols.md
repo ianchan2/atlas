@@ -67,6 +67,7 @@ These are elapsed times for the automated programming sessions described in [Dev
 | [FSI relay](../examples/extensions/fsi/README.md) | Supplied in order | 47 words | 89 s |
 | [Retry ledger](../examples/extensions/ledger/README.md) | Supplied in order | 103 words | 109 s |
 | [Curtain Call](../examples/extensions/curtain/README.md) | Withheld | A 37 words, B 17 words | Not measured |
+| [Delta strobe](../test/delta/README.md) | Withheld | F 29 words | 74 s |
 
 The [iBus log](../examples/extensions/ibus/effort.md) records 287 seconds including a 154-second pause. The [trial chronology](../examples/extensions/ibus/README.md) uses local timestamps. The [FSI log](../examples/extensions/fsi/answer/effort.md) records the assembly and prediction steps. These times measure the automated sessions only.
 

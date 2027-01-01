@@ -414,9 +414,16 @@ python3 -IB examples/extensions/ibus/observe.py</pre>
 <p>Run <code>python3 -IB test/formal/run.py</code> with Yosys and <code>python3 -IB test/mutation/run.py</code> with Icarus Verilog. Neither uses the PDK. The <a href="#source-evidenceunitstxt">unit results</a> list the outcomes for those two suites and the values observed on each edited copy.</p>
 <ul>
 <li><a href="#source-testformalreadmemd">Module safety</a> covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.</li>
-<li><a href="#source-testisolationreadmemd">Two copies of the wrapper</a> agree on five neighbors’ outputs and enables throughout B-only management under explicit wiring, state and SRAM assumptions. Five deliberate RTL faults break this guarantee. A parity-preserving change that addresses A shows why the received command matters.</li>
+<li><a href="#source-testformallimitsmd">Completion and recovery</a> bound a running job with a fixed deadline setting and show how to drain an unlinked stopped queue in at most ten accepted actions. They also check for missing loader writes.</li>
+<li><a href="#source-testisolationreadmemd">Two copies of the wrapper</a> agree on the other five lanes’ outputs and enables during management of any one unlinked lane on all eight maps, under stated wiring, state and SRAM assumptions. Six edited faults break the checks. The separate boot-to-replacement replay exercises B. A parity-preserving change that addresses A shows why the received command matters.</li>
+<li><a href="#source-testequivalencemd">RTL and routed gates</a> agree at 3,715 comparisons for one step with matched state and equal SRAM returns. This leaves independent power-up, memory behavior and timing outside the proof.</li>
 <li><a href="#source-testmutationreadmemd">Directed mutations</a> change one RTL operator at a time. The four pristine benches passed 166 checks. Each of the 13 edits triggered the intended assertion. A compile error or simulator failure did not count as a detection. These targeted checks give no estimate of overall mutation coverage.</li>
 </ul>
+<p>To solve the four SAT suites locally, put Yosys on PATH and run these commands. The <a href="#source-githubworkflowsformalyml">manual workflow</a> pins a tool release and requires the full main commit ID. Offline replay uses <code>--check</code> to prepare the unit tasks only. It does not run a solver.</p>
+<pre>python3 -IB test/formal/run.py
+python3 -IB test/formal/progress.py
+python3 -IB test/isolation/run.py --all-lanes
+python3 -IB test/equiv.py</pre>
 <h2 id="verification--between-samples">Between samples</h2>
 <p>We repeated the six-lane experiment, a live EEPROM read, a UART to Joybus change and a fault recovery test with <a href="#source-timedreadmemd">routed delays</a>. All 1,661,294 falling samples matched the functional captures. Late sampling exposed five reply clears, one at each reset with deselection. Each occurred 2,433 ps after the falling edge. The first two exposed an incorrect assumption in our checker. We predicted the remaining three before starting the new simulations. Rejecting, installing and rolling back B each matched a quiet comparison over 32,928 clocks, including 218 transitions with no change in modeled delay.</p>
 <p>Run <code>python3 -IB timed/extend.py both --saved</code> for the switch and recovery, and <code>python3 -IB timed/pairs.py</code> for the earlier mixed experiment. These checks inspect recorded transitions and regenerate expected samples. The model uses typical interconnect and cell delays. Inertial filtering can suppress narrow pulses. Use <a href="#physical">static timing</a> for setup and hold.</p>
@@ -435,6 +442,7 @@ python3 -IB examples/extensions/ibus/observe.py</pre>
 </tbody></table></div>
 <p>The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.</p>
 <p>The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 72,282,987 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the <a href="#source-cipinspy">pin runner</a> rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use <code>--list</code> to see the 36 cases without running them.</p>
+<p>A separate <a href="#source-testdeltareadmemd">Delta strobe trial</a> adds three 311,491-clock pairs outside this table. One replaces F, one leaves it idle during the transfer window and one probes job completion earlier. All use the same 20 requests. Run <code>python3 -IB test/delta/case.py</code> for the saved checks.</p>
 <h2 id="verification--a-limit-worth-reproducing">A limit worth reproducing</h2>
 <p>The <a href="#source-examplesreceiverasm">Manchester receiver</a> assumes a 24-clock symbol. It samples the first half 18 clocks after the last center and waits for the next center transition. An adjacent STAMP records the observed time. Each symbol supplies a fresh phase reference.</p>
 <p>Run <code>python3 -IB test/phase.py</code> to reproduce the <a href="#source-testphasepy">timing sweep</a>. The instruction model tries all 256 bytes, symbol periods of 23 to 25 clocks in half-clock steps, eight initial phases and five deterministic jitter patterns. Resynchronizing at the center decoded all 51,200 cases. Sampling at a fixed cadence after the same initial sync gave 16,576 payload errors. The sweep is larger than the pin test. It assumes ordered edges, a known symbol rate and bounded jitter. At a period of 20, one clean input byte <code>07</code> decoded as <code>06</code> with no fault. Check frame integrity separately.</p>
@@ -705,6 +713,7 @@ With stuffed zeros   1111110 00101111110</pre>
 <tr><td><a href="#source-examplesextensionsfsireadmemd">FSI relay</a></td><td>Supplied in order</td><td>47 words</td><td>89 s</td></tr>
 <tr><td><a href="#source-examplesextensionsledgerreadmemd">Retry ledger</a></td><td>Supplied in order</td><td>103 words</td><td>109 s</td></tr>
 <tr><td><a href="#source-examplesextensionscurtainreadmemd">Curtain Call</a></td><td>Withheld</td><td>A 37 words, B 17 words</td><td>Not measured</td></tr>
+<tr><td><a href="#source-testdeltareadmemd">Delta strobe</a></td><td>Withheld</td><td>F 29 words</td><td>74 s</td></tr>
 </tbody></table></div>
 <p>The <a href="#source-examplesextensionsibuseffortmd">iBus log</a> records 287 seconds including a 154-second pause. The <a href="#source-examplesextensionsibusreadmemd">trial chronology</a> uses local timestamps. The <a href="#source-examplesextensionsfsianswereffortmd">FSI log</a> records the assembly and prediction steps. These times measure the automated sessions only.</p>
 <p><a href="#inspection">Inspect the waves</a> · <a href="#verification">Verify the results</a> · <a href="#catalogue">Smaller protocol examples</a></p></article>
@@ -2652,8 +2661,8 @@ cmp /tmp/atlas-next/recovery/summary.json timed/capture/recovery.json</pre>
 </ul>
 <h2 id="source-testisolationreadmemd--what-the-solver-checks">What the solver checks</h2>
 <p><a href="#source-testisolationrunpy">The driver</a> hashes the RTL, flattens the wrapper and exposes all 3,462 flop bits and seven memory interfaces. It ties shared current state across two copies and checks <strong>next</strong> state. Three proofs per target cover pending-event preservation, peer isolation and management, and the idle case. These one-edge implications repeat for any number of clocks from a related binary state. They do not establish convergence from cold boot, progress, CRC accumulation, macro internals, trace or host equality, or timing between clocks.</p>
-<p>The checks also predict tag acceptance, inactive half selection, close ACK and bank changes. Each target has eight single-edge witnesses, one per map. They exercise a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the last witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.</p>
-<p>Five <a href="#source-testisolationmutantspy">RTL edits</a> applied to both copies during B management must expose an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.</p>
+<p>The checks also predict marker entry or refusal, tag acceptance, inactive half selection, close ACK and bank changes. Each target has nine single-edge witnesses across all eight maps. They exercise marker entry, a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the busy installation witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.</p>
+<p>Six <a href="#source-testisolationmutantspy">RTL edits</a> applied to both copies during B management must expose a disabled replacement marker, an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.</p>
 <h2 id="source-testisolationreadmemd--a-reachable-check">A reachable check</h2>
 <p>With the <a href="#source-examplesextensionsswitchreadmemd">switch</a> models and Icarus installed, set <code>KIT</code> to the matching IHP <code>libs.ref</code> and use a new output directory.</p>
 <pre>python3 -IB test/isolation/fork.py /tmp/atlas-forks --kit &quot;$KIT&quot; --bin &quot;$(dirname &quot;$(command -v iverilog)&quot;)&quot;</pre>
@@ -6584,6 +6593,31 @@ python3 -IB test/formal/run.py --only bridge --verbose</pre>
 <p>Bridge, queue, engine and both cold profiles start with clear. Immediately after bit 16, 6AD9 returns to IDLE and 6AD8 stays in LOAD. Neither can boot when deselected without a payload. The four short live link examples <strong>assume a boundary state</strong> that satisfies the invariant. Three begin at the final correct GO bit for A, with no backup, image zero, phase zero and a chosen mismatch flag. They exercise a successful install, a prelatched mismatch and a permission revoked at close. The fourth begins at the final bit of PUSH 04155 with a frozen TX grant. These examples show local transitions. They do not demonstrate reachability from power-up. No such boundary is forced in induction.</p>
 <p>The checks are unit safety properties. They leave progress, top-level wiring, analog behavior and end-to-end boot to other evidence. See the <a href="#host">host contract</a> and <a href="#verification">pin regressions</a>.</p>
 <p><a href="#source-testformallimitsmd">Execution and queue bounds</a> cover the watchdog, recovery steps and mandatory cold writes.</p></article>
+<article class="srcpage" id="source-testformallimitsmd"><p class="source-path"><a href="test/formal/limits.md" target="_blank" rel="noopener noreferrer">test/formal/limits.md</a> · Use Back to return.</p><h1 id="source-testformallimitsmd--what-stops-a-busy-lane">What stops a busy lane?</h1>
+<p>From the checkout root, run <code>python3 -IB test/formal/progress.py --verbose</code> with Yosys on PATH. This uses the same <a href="#source-testformalrunpy">source checks and SAT runner</a> as the unit suite. It requires seven proofs, three reset-based witnesses and three counterexamples. The original engine monitor checks watchdog priority, but still passed when an edited copy incremented age by two, skipping the odd terminal value. Equally, checking that every write was legal did not detect a loader that never wrote during cold boot.</p>
+<ul>
+<li><strong>Time bound.</strong> At launch, <a href="#source-testformallimitsvh">a separate counter</a> gets 65,536 credits with the deadline disabled, or D + 1 credits for D = 8 × (code + 1). While busy, its sum with the engine age stays constant. Each active edge consumes one credit. The last one forces watchdog fault 3 or deadline fault 5 and blocks instruction effects. An earlier terminal, fault or clear also ends the job and releases its enables. The clock must advance and the deadline code must stay fixed through that job. The check covers all five engine configurations, arbitrary instructions and pin inputs, including stalls. It bounds execution from launch, not time spent waiting in a queue. On A, a witness holds a low through tick 8, faults on tick 9 and releases. The two-step age edit now fails.</li>
+<li><strong>Stopped queue.</strong> Count one action per published result, one if any input remains, and one for recovery. With no new work, clear or engine activity, <a href="#source-testformaldrainsvh">the count</a> drops by one on each prescribed action. Pop all results, explicitly discard remaining inputs if necessary and recover. At most ten queue actions are needed. This assumes an unlinked, unowned queue and accepted requests, with no service producer or listener. It does not bound host or wire time. A witness reaches seven results plus a fault and one queued byte from clear, drains all eight, discards, recovers, pushes and launches again. Blocking discard fails. A <a href="#source-examplesextensionsrecoveryreadmemd">linked fault</a> can still require cold reload.</li>
+<li><strong>Loader.</strong> The <a href="#source-testformalloadsvh">link check</a> requires a write if and only if the eligible last bit arrives. It checks the word address and all 16 data bits, including DIN. It proves every live count is 1–8 by tracking header validation across the two count words. A serial witness writes A55A at address zero following a valid header. Suppressing cold writes now fails. This covers the link interface and does not prove SRAM retention or the rest of a complete boot.</li>
+</ul>
+<p>Each universal check is a two-sample transition query. The time and count invariants include establishment. The queue proof starts in a stopped state with legal occupancies and proves the rank step under the stated policy. Witnesses start with clear. They are distinct from the induction premises and each edited copy is temporary.</p></article>
+<article class="srcpage" id="source-testequivalencemd"><p class="source-path"><a href="test/equivalence.md" target="_blank" rel="noopener noreferrer">test/equivalence.md</a> · Use Back to return.</p><h1 id="source-testequivalencemd--does-the-routed-logic-take-the-same-next-step">Does the routed logic take the same next step?</h1>
+<p>Run with Python 3.10+ and Yosys on PATH. The optional second check uses the <a href="#source-examplesextensionsreadmemd--fresh-simulations">pinned IHP models</a>. Choose a new directory under the temporary folder.</p>
+<pre>work=$(mktemp -d &quot;${TMPDIR:-/tmp}/atlas-step.XXXXXX&quot;)
+python3 -IB test/equiv.py --logs &quot;$work/full&quot;
+python3 -IB test/cells.py &quot;$KIT&quot; &quot;$work/full&quot;</pre>
+<p><a href="#source-testequivpy">The first check</a> reads the eight RTL files and the <a href="physical/gates.v" target="_blank" rel="noopener noreferrer">repaired gate netlist</a> directly. It turns the clocked registers and SRAM returns into inputs for one step. Both sides get the same binary input pins, paired current state and 112 arbitrary, shared SRAM output bits. The solver must find <strong>no difference</strong> in 3,715 comparisons.</p>
+<div class="table"><table class=""><thead><tr><th>Compared</th><th>Bits</th></tr></thead><tbody>
+<tr><td>Wrapper outputs, including enables</td><td>24</td></tr>
+<tr><td>Address, data in and controls of all seven SRAMs, even while idle</td><td>193</td></tr>
+<tr><td>Next values at every routed D pin</td><td>3,420</td></tr>
+<tr><td>Next values of omitted RTL bits, required to stay zero</td><td>78</td></tr>
+</tbody></table></div>
+<p>The RTL exposes 3,462 state bits. Of these, 3,383 match by name and <code>trace.valid</code> corresponds to <code>diag_hi[8]</code>. The implementation duplicates 36 bits of instruction and queue address state. Each pair shares one input and must agree again after the step. The checker verifies the matching D logic, clock connectivity, inactive asynchronous resets, memory ties and 19 noninverting repairs.</p>
+<p>The relation requires masked outputs, modes and status bits omitted by synthesis to be zero. Trace lane must be below six, and the serial index at most 17 in FRAME. Two more solver checks establish these RTL conditions after synchronous clear and preserve them on every allowed step. They do <strong>not</strong> establish convergence of two independently powered-up machines. Storage such as unused queue bytes can start arbitrary. Assuming corresponding state and identical memory responses, the comparison can be repeated on each clock.</p>
+<p>The single expected counterexample compares C’s required write enable with B’s implemented enable during a live C write while pad 5 is enabled. This deliberately wrong connection must fail. The witness is local. Its complete history may be unreachable. Look for three successes and that one deliberate failure in <code>solver.log</code>. The smaller <code>--boundary</code> diagnostic compares only 459 bits.</p>
+<p><a href="#source-testcellspy">The second check</a> reads the pinned cell Verilog and primitive tables. It checks 418 binary cases across 53 masters, independently reconstructs 17,146 equations and the 3,715 comparison pairs, and checks the state restrictions. This checks the translation into logic. It does not rerun SAT.</p>
+<p>These checks cover the specific routed export. They leave memory implementation and latency, independently arbitrary reset histories, electrical behavior, delays, layout correspondence and any intermediate synthesis export outside the claim.</p></article>
 <article class="srcpage" id="source-testmutationreadmemd"><p class="source-path"><a href="test/mutation/README.md" target="_blank" rel="noopener noreferrer">test/mutation/README.md</a> · Use Back to return.</p><h1 id="source-testmutationreadmemd--which-rtl-faults-do-these-checks-catch">Which RTL faults do these checks catch?</h1>
 <p>A store on tick 8 is legal. Move it to tick 9 with the same deadline. Fault 5 must appear, and a later load must still return the first value. The second check can catch a write that leaked through even when the fault code was correct.</p>
 <p>Run from the Atlas root with Python 3.10+ and Icarus Verilog on PATH.</p>
@@ -6610,6 +6644,59 @@ python3 -IB test/formal/run.py --only bridge --verbose</pre>
 <tr><td>Codec</td><td><code>stuff_pair</code></td><td>Five ones from a high line produce a high then a low on the fifth step. The next one holds low.</td></tr>
 </tbody></table></div>
 <p>These are selected module-level examples. Their detection count cannot estimate fault coverage across the chip, validate the wrapper or establish that an existing pin regression would catch the same edits.</p></article>
+<article class="srcpage" id="source-githubworkflowsformalyml"><h1>.github/workflows/formal.yml</h1><p>Use Back to return.</p><pre>name: Solve Atlas properties
+&#x27;on&#x27;:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: atlas-formal
+  cancel-in-progress: false
+
+jobs:
+  solve:
+    if: &gt;-
+      github.event_name == &#x27;workflow_dispatch&#x27; &amp;&amp; github.repository == &#x27;ianchan2/atlas&#x27; &amp;&amp;
+      github.event.repository.private == false &amp;&amp; github.ref == &#x27;refs/heads/main&#x27; &amp;&amp;
+      inputs.revision == github.sha
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify reviewed public main
+        env:
+          REVIEWED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test &quot;$GITHUB_REPOSITORY&quot; = ianchan2/atlas
+          test &quot;$GITHUB_EVENT_NAME&quot; = workflow_dispatch
+          test &quot;$GITHUB_REF&quot; = refs/heads/main
+          test &quot;$REVIEWED&quot; = &quot;$GITHUB_SHA&quot;
+          test &quot;$(git rev-parse HEAD)&quot; = &quot;$REVIEWED&quot;
+          test -z &quot;$(git status --porcelain)&quot;
+          python3 -IB ci/verify.py
+      - name: Fetch the same SHA-256-pinned ARM64 suite as the rebuild
+        run: bash ci/hosted/simulator.sh
+      - name: Solve on frozen sources
+        run: |
+          set -euo pipefail
+          export PATH=&quot;$IVL_BIN:$PATH&quot;
+          test &quot;$(command -v yosys)&quot; = &quot;$IVL_BIN/yosys&quot;
+          yosys -V | tee &quot;$RUNNER_TEMP/yosys.txt&quot;
+          grep -Eq &#x27;^Yosys 0[.]72[+]120 .*792a22c39&#x27; &quot;$RUNNER_TEMP/yosys.txt&quot;
+          python3 -IB test/formal/run.py
+          python3 -IB test/formal/progress.py
+          python3 -IB test/isolation/run.py --all-lanes
+          python3 -IB test/equiv.py
+          test -z &quot;$(git status --porcelain)&quot;
+</pre></article>
 <article class="srcpage" id="source-cipinspy"><h1>ci/pins.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Recompile the wrapper twice for each saved regression and protocol experiment.&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -6712,6 +6799,24 @@ if __name__ == &#x27;__main__&#x27;:
         raise SystemExit(&#x27;Enable Python assertions.&#x27;)
     main()
 </pre></article>
+<article class="srcpage" id="source-testdeltareadmemd"><p class="source-path"><a href="test/delta/README.md" target="_blank" rel="noopener noreferrer">test/delta/README.md</a> · Use Back to return.</p><h1 id="source-testdeltareadmemd--a-contact-bank-that-reports-only-changes">A contact bank that reports only changes</h1>
+<p>Load <a href="#source-testdeltafasm">29 new words</a> into F while A–E send fifteen UART frames. A contact sends a strobe followed by an eight-bit snapshot. Only a 256-clock strobe counts. If a valid snapshot changes, F sends the station label and a mask of the changed bits on an open-drain wire. Silence can mean either a repeated byte or an invalid strobe. The host reads the retained value after <strong>every</strong> job.</p>
+<h2 id="source-testdeltareadmemd--replay">Replay</h2>
+<p>From the root use Python 3.10 or later. The first command regenerates both program images, all peer inputs and the expected results, then checks three saved wrapper traces. The second command repeats each run on RTL and functional gates. It needs <a href="#source-examplesextensionsreadmemd--fresh-simulations">Icarus and the matching models</a> and a fresh output path.</p>
+<pre>python3 -IB test/delta/case.py
+work=$(mktemp -d &quot;${TMPDIR:-/tmp}/atlas-delta.XXXXXX&quot;)
+python3 -IB test/delta/case.py --kit &quot;$KIT&quot; --bin &quot;$(dirname &quot;$(command -v iverilog)&quot;)&quot; --out &quot;$work/run&quot;</pre>
+<h2 id="source-testdeltareadmemd--an-observable-difference">An observable difference</h2>
+<p>Each run starts with the same cold load and three jobs per UART. The live run replaces the idle F program. The control leaves the host quiet for the same 32,928 clocks. Both then see the same 20 requests. For example, a 255-clock strobe carrying FA leaves the value at zero. The next FA, now qualified, produces label 97 and mask FA. After a rejected 4D, a valid 4D returns label 00 and mask B7. The control always returns 00 and never drives.</p>
+<ul>
+<li>The <a href="#source-testdeltaextractpy">peer decoder</a> measured nine replies, four suppressed repeats and seven rejected widths. All 1,120 low clocks matched. It rejects six altered recordings, including a forbidden second sink that leaves the wire level unchanged.</li>
+<li>The <a href="#source-testdeltauartpy">UART decoder</a> checks start, data, stop, gaps and driver enables. All 19 other-lane output and enable bits matched at every tick. Dropping one enable during the update fails the test.</li>
+<li>The original host poll is too late to establish the 700-clock completion bound. A separate run adds an earlier POP after each possible reply. It obtains all 20 correct results with ACK at rise + 693, and the original polls now find the queue empty. All 23 nonserial bits agree with the live trace. This measures availability under the probe schedule. Exact internal retirement ticks in the <a href="#source-testdeltapredictionmd">prediction</a> are inferred.</li>
+</ul>
+<p>Each <a href="#source-testdeltareceiptjson">capture</a> matched between RTL and gates over 311,491 clocks at nominal 60 MHz. These are digital, zero-delay tests of one map and one set of <a href="#source-testdeltavectorscsv">inputs</a>, with seven distinct widths. Wider pulses can alias modulo 256. There is no noise or data integrity check.</p>
+<h2 id="source-testdeltareadmemd--what-the-programmer-knew">What the programmer knew</h2>
+<p>Separate AI sessions selected a <a href="#source-testdeltaspecmd">new exercise</a> and programmed it after the hardware freeze. The specification, vectors and <a href="#source-testdeltapredictionscsv">expected results</a> were recorded on 2027-01-01 at 09:23:49, 09:24:23 and 09:24:42 UTC. The programmer received the specification, programming references and assembler. The requests, checker and hardware sources were withheld. The first assembled bank ran unchanged. The integration driver initially counted the prelude phase incorrectly. Correcting the count to 18 accepted operations required no change to the firmware, captures or peer decoder.</p>
+<p>The 74 seconds from 09:25:37 to 09:26:51 cover automated programming and prediction only. These are local timestamps. For the original programmer-side arithmetic checks, enter <code>test/delta</code>, set <code>export PYTHONPATH=../../tools</code> and run the two commands in the prediction. These model checks use no hardware.</p></article>
 <article class="srcpage" id="source-examplesreceiverasm"><h1>examples/receiver.asm</h1><p>Use Back to return.</p><pre>.lane A 5
 PIN UO2 HIGH 1
 CAP UI3 LOW UI3 EDGE 8
@@ -45531,6 +45636,8 @@ wire rising = !r_prev_cs_q &amp;&amp; !host[2] &amp;&amp; host[0] &amp;&amp; !r_
 wire eligible = r_paused_q[TGT] &amp;&amp; r_t_drained &amp;&amp; !r_t_owned;
 wire writable = eligible &amp;&amp; !r_backup_q[TGT];
 wire reversible = eligible &amp;&amp; r_backup_q[TGT];
+wire last_mark = rising &amp;&amp; r_state_q==4 &amp;&amp; r_bit_index_q==17 &amp;&amp; {r_shift_q[16:0],host[1]}==MARK;
+(* keep *) wire skipped = last_mark &amp;&amp; writable &amp;&amp; r_state_d!=1;
 wire fresh = r_see_age &lt; 63;
 wire last_go = rising &amp;&amp; fresh &amp;&amp; r_state_q==3 &amp;&amp; r_bit_index_q==15;
 wire match_tag = {r_shift_q[14:0],host[1]} == (r_read_crc_q ^ KEY);
@@ -45542,6 +45649,7 @@ wire swap_close = close &amp;&amp; (r_state_q==6 ||
 wire transfer = r_state_q==1 || r_state_q==2 || r_state_q==3 || r_state_q==6;
 wire load = r_state_q==1 &amp;&amp; fresh &amp;&amp; rising &amp;&amp; r_bit_index_q==15;
 (* keep *) wire control_ok =
+    (!last_mark || (writable ? (r_state_d==1 &amp;&amp; r_word_index_d=={TGT,8&#x27;b0}) : r_state_d==5)) &amp;&amp;
     (!last_go || r_state_d==(match_tag ? 6 : 0)) &amp;&amp;
     (!(close &amp;&amp; r_state_q&lt;4) || (!r_dout_d &amp;&amp; r_state_d==0)) &amp;&amp;
     (!(r_state_q==0 &amp;&amp; !r_prev_cs_q) || r_state_d==0) &amp;&amp;
@@ -45568,13 +45676,16 @@ localparam [15:0] TAG = 16&#x27;hb196 ^ KEY;
     !l_see_check_due &amp;&amp; l_read_crc_q==16&#x27;hffff &amp;&amp; r_lane_q==7 &amp;&amp;
     (r_state_q!=1 || r_shift_q[17:15]==MARK[2:0]) &amp;&amp;
     idle_pre &amp;&amp; r_paused_q==ONE &amp;&amp;
-    (r_state_q==5 ? (r_image_q==ONE &amp;&amp; r_backup_q==ONE &amp;&amp; !r_see_mismatch &amp;&amp; r_see_age==0 &amp;&amp;
+    (r_state_q==4 ? (r_image_q==0 &amp;&amp; r_backup_q==0 &amp;&amp; r_word_index_q==11&#x27;h7fd &amp;&amp;
+                     r_see_age==0 &amp;&amp; !r_see_mismatch) :
+     r_state_q==5 ? (r_image_q==ONE &amp;&amp; r_backup_q==ONE &amp;&amp; !r_see_mismatch &amp;&amp; r_see_age==0 &amp;&amp;
                      r_word_index_q==11&#x27;h7fd &amp;&amp; r_bit_index_q==0) :
                    (r_image_q==0 &amp;&amp; r_backup_q==0 &amp;&amp; r_word_index_q=={TGT,8&#x27;b0} &amp;&amp;
                     (r_state_q==6 ? (r_see_age==6 &amp;&amp; r_bit_index_q==0 &amp;&amp; r_shift_q[15:0]==TAG) :
                                     (r_see_age==3 &amp;&amp; !r_see_mismatch)))) &amp;&amp;
-    (r_state_q==5 || r_state_q==1 ? r_read_crc_q==16&#x27;hffff :
+    (r_state_q==4 || r_state_q==5 || r_state_q==1 ? r_read_crc_q==16&#x27;hffff :
                                     (r_read_crc_q ^ KEY)==TAG);
+(* keep *) wire enter = last_mark &amp;&amp; writable;
 (* keep *) wire write_target = load &amp;&amp; writable &amp;&amp; r_word_index_q=={TGT,8&#x27;b0};
 (* keep *) wire tag_ok = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==TAG;
 (* keep *) wire tag_bad = last_go &amp;&amp; writable &amp;&amp; {r_shift_q[14:0],host[1]}==(TAG ^ 16&#x27;b1);
@@ -45812,15 +45923,15 @@ def run(label, files, logs, target, expanded):
                  &#x27;r_armed_a_q r_active_q r_see_mismatch r_bit_index_q r_read_crc_q&#x27;)
         show = &#x27; &#x27;.join(&#x27;-show &#x27;+n for n in names.split())
         cmds = []
-        covers = COVERS + [&#x27;retired&#x27;, &#x27;install_busy&#x27;] if expanded else COVERS
+        covers = COVERS + ([&#x27;retired&#x27;, &#x27;install_busy&#x27;] if expanded else []) + [&#x27;enter&#x27;]
         if label == &#x27;original&#x27;:
             cmds.extend([sat+&#x27;-set event_pre 1 -prove event_next 1 -verify&#x27;,
                          sat+&#x27;-set env 1 -prove ok 1 &#x27;+show+&#x27; -verify&#x27;,
                          sat+&#x27;-set env 1 -set idle_pre 1 -prove idle_ok 1 &#x27;+show+&#x27; -verify&#x27;])
             for index, goal in enumerate(covers):
                 # No map constraints in any proof. Include all eight
-                # settings in witnesses, one distinct setting per goal.
-                m = index if expanded else 0
+                # settings in witnesses, one goal per map plus marker entry on map zero.
+                m = index % 8 if expanded else 0
                 cmds.append(sat+f&#x27;-set env 1 -set pair_start 1 -set r_pinmap_q {m} -set {goal} 1 &#x27;+show)
         else:
             goal, fault = CASES[label]
@@ -45841,6 +45952,7 @@ def run(label, files, logs, target, expanded):
 
 
 CASES = {
+    &#x27;ignore_marker&#x27;: (&#x27;enter&#x27;,&#x27;skipped&#x27;),
     &#x27;install_spill&#x27;: (&#x27;install&#x27;,&#x27;bank_diff&#x27;), &#x27;rollback_alias&#x27;: (&#x27;rollback&#x27;,&#x27;bank_diff&#x27;),
     &#x27;sram_alias&#x27;: (&#x27;write_target&#x27;,&#x27;write_peer&#x27;), &#x27;oe_release&#x27;: (&#x27;write_driving&#x27;,&#x27;release_peer&#x27;),
     &#x27;global_inhibit&#x27;: (&#x27;install_launch&#x27;,&#x27;lost_start&#x27;),
@@ -45881,6 +45993,8 @@ are proposed triggers, not results. Check which property actually fails.
 &quot;&quot;&quot;
 
 MUTANTS = {
+    # No accepted live transfer can start, even for a writable target.
+    &quot;ignore_marker&quot;: (&quot;src/link.v&quot;, &quot;wire marker = &quot;, &quot;wire marker = 1&#x27;b0 &amp;&amp; &quot;),
     # Clean successful B install. B still flips, but so do C&#x27;s image and
     # (if not already set) backup. Compare next state without assuming it.
     &quot;install_spill&quot;: (
@@ -50220,14 +50334,788 @@ def review(stim, pins, spans, plan):
 </tbody></table></div>
 <p><a href="#source-examplesextensionsmixedobservepy">The observer</a> compares three bytes per tick in the order UO, UIO enable, UIO data. It masks out host DOUT throughout and excludes only the affected lane in the first two comparisons. The bad-stop and one-bit trials each compare 22,672 ticks with control. Quiet and replacement compare <strong>all</strong> lane outputs for 33,600 ticks, including the entire 8,226-bit transaction. A separate check requires the exact expected drive pattern across all 360,000 clocks and rejects six single-tick mutations. One removes F&#x27;s high clock enable when a pull-up would conceal the error.</p>
 <p>This is a digital exercise with scripted peers, ideal pull-ups and integer clocks. The SPI return is dedicated. Keep select low for the entire frame. The I²C target always acknowledges and never stretches the clock. The quadrature example measures direction once per cycle, and Manchester is a line code. Bench timing, asynchronous margins and general protocol compliance remain outside this test.</p></article>
-<article class="srcpage" id="source-testformallimitsmd"><p class="source-path"><a href="test/formal/limits.md" target="_blank" rel="noopener noreferrer">test/formal/limits.md</a> · Use Back to return.</p><h1 id="source-testformallimitsmd--what-stops-a-busy-lane">What stops a busy lane?</h1>
-<p>From the checkout root, run <code>python3 -IB test/formal/progress.py --verbose</code> with Yosys on PATH. This uses the same <a href="#source-testformalrunpy">source checks and SAT runner</a> as the unit suite. It requires seven proofs, three reset-based witnesses and three counterexamples. The original engine monitor checks watchdog priority, but still passed when an edited copy incremented age by two, skipping the odd terminal value. Equally, checking that every write was legal did not detect a loader that never wrote during cold boot.</p>
-<ul>
-<li><strong>Time bound.</strong> At launch, <a href="#source-testformallimitsvh">a separate counter</a> gets 65,536 credits with the deadline disabled, or D + 1 credits for D = 8 × (code + 1). While busy, its sum with the engine age stays constant. Each active edge consumes one credit. The last one forces watchdog fault 3 or deadline fault 5 and blocks instruction effects. An earlier terminal, fault or clear also ends the job and releases its enables. The clock must advance and the deadline code must stay fixed through that job. The check covers all five engine configurations, arbitrary instructions and pin inputs, including stalls. It bounds execution from launch, not time spent waiting in a queue. On A, a witness holds a low through tick 8, faults on tick 9 and releases. The two-step age edit now fails.</li>
-<li><strong>Stopped queue.</strong> Count one action per published result, one if any input remains, and one for recovery. With no new work, clear or engine activity, <a href="#source-testformaldrainsvh">the count</a> drops by one on each prescribed action. Pop all results, explicitly discard remaining inputs if necessary and recover. At most ten queue actions are needed. This assumes an unlinked, unowned queue and accepted requests, with no service producer or listener. It does not bound host or wire time. A witness reaches seven results plus a fault and one queued byte from clear, drains all eight, discards, recovers, pushes and launches again. Blocking discard fails. A <a href="#source-examplesextensionsrecoveryreadmemd">linked fault</a> can still require cold reload.</li>
-<li><strong>Loader.</strong> The <a href="#source-testformalloadsvh">link check</a> requires a write if and only if the eligible last bit arrives. It checks the word address and all 16 data bits, including DIN. It proves every live count is 1–8 by tracking header validation across the two count words. A serial witness writes A55A at address zero following a valid header. Suppressing cold writes now fails. This covers the link interface and does not prove SRAM retention or the rest of a complete boot.</li>
-</ul>
-<p>Each universal check is a two-sample transition query. The time and count invariants include establishment. The queue proof starts in a stopped state with legal occupancies and proves the rank step under the stated policy. Witnesses start with clear. They are distinct from the induction premises and each edited copy is temporary.</p></article>
+<article class="srcpage" id="source-testformalrunpy"><h1>test/formal/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
+&quot;&quot;&quot;Run Atlas single-clock induction, witnesses and a required negative control.&quot;&quot;&quot;
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+MANIFEST = &#x27;9faf555c4f645cfc74de72ffeb3eaf58dc43cf769765dda71fdb02451e2ee07a&#x27;
+SUCCESS = &#x27;SAT proof finished - no model found: SUCCESS!&#x27;
+WITNESS = &#x27;SAT solving finished - model found:&#x27;
+FAILURE = &#x27;SAT proof finished - model found: FAIL!&#x27;
+TOPS = {&#x27;bridge&#x27;: (&#x27;state_port&#x27;, &#x27;state_port&#x27;), &#x27;queue&#x27;: (&#x27;queue&#x27;, &#x27;proto_queue&#x27;),
+        &#x27;link&#x27;: (&#x27;link&#x27;, &#x27;proto_link&#x27;), &#x27;engine&#x27;: (&#x27;engine&#x27;, &#x27;proto_engine&#x27;)}
+
+
+def require(condition, why):
+    if not condition:
+        raise ValueError(why)
+
+
+def frozen():
+    raw = Path(&#x27;evidence/design.json&#x27;).read_bytes()
+    require(sha256(raw).hexdigest() == MANIFEST, &#x27;unexpected design manifest&#x27;)
+    files = {}
+    for name, digest in json.loads(raw)[&#x27;sources&#x27;].items():
+        if name.startswith(&#x27;src/&#x27;):
+            data = Path(name).read_bytes()
+            require(sha256(data).hexdigest() == digest, &#x27;changed &#x27; + name)
+            files[Path(name).stem] = data.decode()
+    return files
+
+
+def point(tick, **values):
+    return &#x27; &#x27;.join(f&#x27;-set-at {tick} {key} {value}&#x27; for key, value in values.items())
+
+
+def show(names):
+    return &#x27; &#x27;.join(&#x27;-show &#x27; + name for name in names.split())
+
+
+def bridge_examples():
+    seq = point(1, clear=1)
+    for t in range(2, 6):
+        seq += &#x27; &#x27; + point(t, clear=0, done_a=1, busy_b=0, fault_b=0,
+                           allow_b=int(t == 5), word_a=0xc520, x_a=17*(t-1))
+    view = show(&#x27;clear done_a allow_b x_a launch_b payload_b tail f_second rejected f_ok&#x27;)
+    yield &#x27;refill&#x27;, 6, seq + &#x27; &#x27; + point(6, f_goal=1), view
+    yield &#x27;drop&#x27;, 6, seq, view + &#x27; -show f_lost&#x27;
+
+
+def queue_examples():
+    view = show(&#x27;push data count start stage done fault tx_used rx_used staged tx_head forward_data&#x27;)
+    for fails in (True, False):
+        n = 10 if fails else 16
+        seq = [&#x27;-set f_env 1&#x27;, point(1, clear=1)]
+        for t in range(2, n + 1):
+            phase = (t - 6) % 5
+            end = t &gt;= 6 and phase == 4
+            seq.append(point(t, clear=0, count=4, paused=0, step=0, commit=0, pop=0,
+                             push=int(t &lt; 6 or (t == 9 if fails else t in (6,7,8,9,11,12,13,14))),
+                             data=0xa5 if t == 9 else t, result=t+10,
+                             stage=int(6 &lt; t &lt; n and 1 &lt;= phase &lt;= 3 and not (fails and t == 9)),
+                             done=int(end and not fails), fault=5 if fails and t == 9 else 0))
+        goal = &#x27;f_fault_goal&#x27; if fails else &#x27;f_full_goal&#x27;
+        seq.append(point(n, **{goal: 1}))
+        yield &#x27;fault&#x27; if fails else &#x27;full&#x27;, n, &#x27; &#x27;.join(seq), view
+
+
+def engine_examples():
+    seq = [point(1, clear=1), &#x27;-set deadline_code 127 -set count 1 -set entry_pc 0&#x27;]
+    for t in range(2, 7):
+        seq.append(point(t, clear=0, start=int(t == 2),
+                         instruction=0x1600 if t == 3 else 0xffff))
+    seq.extend([point(5, f_driving=1), point(6, f_goal=1)])
+    yield &#x27;release&#x27;, 6, &#x27; &#x27;.join(seq), show(&#x27;clear start busy issue_word u_data u_oe dout fault&#x27;)
+
+
+def link_examples():
+    for header,name in [(0x6ad9,&#x27;bad-profile&#x27;),(0x6ad8,&#x27;good-profile&#x27;)]:
+        seq = [point(1, clear=1)]
+        for t in range(2, 38):
+            edge = 4 &lt;= t &lt;= 34 and t % 2 == 0
+            bit = (header &gt;&gt; ((34-t)//2)) &amp; 1 if edge else 0
+            seq.append(point(t, clear=0, cs_n=int(t == 2 or t &gt;= 36), stb=int(edge), din=bit))
+        seq.extend([point(34, f_cold=1), point(35, state=int(header==0x6ad8)),
+                    point(37, f_denied_boot=1)])
+        yield name, 37, &#x27; &#x27;.join(seq), show(&#x27;clear cs_n stb din state bit_index live dout&#x27;)
+    view = show(&#x27;cs_n stb state live mismatch update_ok commit push image backup dout phase&#x27;)
+    for scenario in (&#x27;install&#x27;, &#x27;prelatched-mismatch&#x27;, &#x27;revoked&#x27;, &#x27;grant&#x27;):
+        seq = [&#x27;-set clear 0&#x27;, point(1, cs_n=0, stb=1, update_ok=1),
+               point(2, cs_n=0, stb=0), point(3, cs_n=1, stb=0, update_ok=int(scenario != &#x27;revoked&#x27;)),
+               point(4, cs_n=1, stb=0)]
+        if scenario == &#x27;grant&#x27;:
+            seq.extend([point(1, f_at_frame=1), point(3, f_grant=1), point(4, f_ok=1)])
+        else:
+            seq.append(point(1, f_at_go=1, mismatch=int(scenario == &#x27;prelatched-mismatch&#x27;)))
+            seq.append(point(4, **{&#x27;f_installed&#x27; if scenario == &#x27;install&#x27; else &#x27;f_refused&#x27;: 1}))
+        yield scenario, 4, &#x27; &#x27;.join(seq), view
+
+
+def variants(case):
+    if case == &#x27;link&#x27;:
+        yield case, &#x27;-set LANES 6&#x27;
+    elif case == &#x27;engine&#x27;:
+        for lanes, masks in [(&#x27;A&#x27;, (3, 7, 1, 1)), (&#x27;BD&#x27;, (1, 1, 1, 1)),
+                             (&#x27;C&#x27;, (1, 1, 3, 1)), (&#x27;E&#x27;, (0, 1, 1, 1)),
+                             (&#x27;F&#x27;, (0, 0, 3, 0))]:
+            yield &#x27;engine-&#x27; + lanes, &#x27; &#x27;.join(
+                f&#x27;-set {k} {v}&#x27; for k, v in zip((&#x27;IN_MASK&#x27;,&#x27;OUT_MASK&#x27;,&#x27;U_MASK&#x27;,&#x27;IDLE&#x27;), masks))
+    else:
+        yield case, &#x27;&#x27;
+
+
+def jobs(files, case):
+    src, top = TOPS[case]
+    monitor = (HERE / (case + &#x27;.svh&#x27;)).read_text(encoding=&#x27;utf-8&#x27;)
+    require(files[src].count(&#x27;endmodule&#x27;) == 1, &#x27;monitor insertion point&#x27;)
+    design = files[src].replace(&#x27;endmodule&#x27;, &#x27;\n&#x27; + monitor + &#x27;\nendmodule&#x27;)
+    if case == &#x27;engine&#x27;:
+        design = files[&#x27;word_legal&#x27;] + files[&#x27;codec&#x27;] + design
+    for label, params in variants(case):
+        cfg = f&#x27;chparam {params} {top}\n&#x27; if params else &#x27;&#x27;
+        prep = (f&#x27;read_verilog -sv dut.sv\n{cfg}hierarchy -check -top {top}\n&#x27;
+                &#x27;proc\nflatten\nopt\nmemory\nopt_clean\ncheck -assert\n&#x27;)
+        sat = prep + &#x27;sat -timeout 15 &#x27;
+        # One universal implication includes reset establishment and preservation.
+        proof = &#x27;-seq 2 -set-at 1 f_pre 1 -prove f_ok 1 -prove-skip 1 -verify&#x27;
+        yield label + &#x27;/induction&#x27;, design, sat + proof, SUCCESS
+        examples = {&#x27;bridge&#x27;: bridge_examples, &#x27;queue&#x27;: queue_examples,
+                    &#x27;link&#x27;: link_examples, &#x27;engine&#x27;: engine_examples}
+        for name, n, constraints, view in examples[case]():
+            cmd = f&#x27;{sat}-seq {n} {constraints} {view}&#x27;
+            if name == &#x27;drop&#x27;:
+                before = &#x27;if (accept) tail &lt;= x_a;&#x27;
+                require(design.count(before) == 1, &#x27;mutation site&#x27;)
+                mutant = design.replace(before, &#x27;if (accept) tail &lt;= tail;&#x27;)
+                cmd += f&#x27; -prove f_ok 1 -prove-skip {n-1} -falsify&#x27;
+                yield label + &#x27;/drop&#x27;, mutant, cmd, FAILURE
+            else:
+                yield label + &#x27;/&#x27; + name, design, cmd, WITNESS
+
+
+def check_output(output, expected):
+    results = [s.strip() for s in output.splitlines()
+               if s.strip().startswith((&#x27;SAT proof finished&#x27;, &#x27;SAT solving finished&#x27;))]
+    require(results == [expected] and &#x27;timeout&#x27; not in output.lower().replace(&#x27;-timeout&#x27;, &#x27;&#x27;),
+            &#x27;absent, ambiguous or wrong SAT result &#x27; + repr(results))
+
+
+def execute(job, verbose):
+    label, design, script, expected = job
+    print(label, end=&#x27;  &#x27;, flush=True)
+    with TemporaryDirectory(prefix=&#x27;atlas-sat-&#x27;) as temp:
+        Path(temp, &#x27;dut.sv&#x27;).write_text(design, encoding=&#x27;utf-8&#x27;)
+        Path(temp, &#x27;task.ys&#x27;).write_text(script + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)
+        proc = subprocess.run([&#x27;yosys&#x27;, &#x27;-Q&#x27;, &#x27;-T&#x27;, &#x27;-s&#x27;, &#x27;task.ys&#x27;], cwd=temp,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, timeout=40)
+        try:
+            require(proc.returncode == 0, &#x27;yosys exited &#x27; + str(proc.returncode))
+            check_output(proc.stdout, expected)
+        except ValueError:
+            print(proc.stdout[-5000:], file=sys.stderr)
+            raise
+        print({SUCCESS:&#x27;proved&#x27;, WITNESS:&#x27;witness&#x27;, FAILURE:&#x27;expected counterexample&#x27;}[expected])
+        if verbose:
+            print(proc.stdout[proc.stdout.index(expected):].rstrip())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&#x27;--only&#x27;, choices=TOPS)
+    parser.add_argument(&#x27;--verbose&#x27;, action=&#x27;store_true&#x27;, help=&#x27;print SAT model tables&#x27;)
+    parser.add_argument(&#x27;--check&#x27;, action=&#x27;store_true&#x27;, help=&#x27;prepare in memory only, no SAT&#x27;)
+    opts = parser.parse_args()
+    files = frozen()
+    tasks = [job for case in ([opts.only] if opts.only else TOPS) for job in jobs(files, case)]
+    if opts.check:
+        print(&#x27;Frozen sources match. Prepared&#x27;, len(tasks), &#x27;tasks. No solver run.&#x27;)
+        return
+    for job in tasks:
+        execute(job, opts.verbose)
+    print(&#x27;All&#x27;, len(tasks), &#x27;expected SAT outcomes confirmed.&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    try:
+        main()
+    except (OSError, ValueError, subprocess.TimeoutExpired) as err:
+        sys.exit(&#x27;ERROR &#x27; + str(err))
+</pre></article>
+<article class="srcpage" id="source-testformallimitsvh"><h1>test/formal/limit.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// Count down from an independent launch budget. Deadline configuration must
+// remain stable until completion. The watchdog does not need a responsive peer.
+reg [16:0] credit;
+reg [6:0] code;
+function [16:0] budget;
+    input [6:0] c;
+    begin budget = c == 127 ? 17&#x27;d65536 : (17&#x27;d1 + c)*8 + 1; end
+endfunction
+wire final_tick = credit == 1;
+wire relation = !busy || (credit != 0 &amp;&amp; credit &lt;= budget(code) &amp;&amp; credit + {1&#x27;b0,age} == budget(code)
+    &amp;&amp; deadline_due == (code != 127 &amp;&amp; final_tick));
+(* keep *) wire p_pre = clear || (relation &amp;&amp; (!busy || deadline_code == code));
+
+reg p_busy, p_stop, p_boundary;
+always @(posedge clk) begin
+    if (!busy) begin
+        code &lt;= deadline_code;
+        credit &lt;= budget(deadline_code);
+    end else credit &lt;= credit - 1&#x27;b1;
+    p_busy &lt;= !clear &amp;&amp; (busy ? !(done || fault != 0) : start);
+    p_stop &lt;= clear || (busy &amp;&amp; (done || fault != 0));
+    p_boundary &lt;= clear || !busy || !final_tick ||
+        (fault == (code == 127 ? 3 : 5) &amp;&amp; !done &amp;&amp; !execute &amp;&amp; !stage);
+end
+(* keep *) wire p_ok = relation &amp;&amp; p_boundary &amp;&amp; busy == p_busy &amp;&amp;
+    (!p_stop || (u_oe == 0 &amp;&amp; dout == IDLE));
+</pre></article>
+<article class="srcpage" id="source-testformaldrainsvh"><h1>test/formal/drain.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// Policy at the queue interface after a fault. One action per active edge.
+// Remaining actions = each RX pop, optional TX discard, and one recovery.
+wire [3:0] cost = rx_used + (tx_used != 0) + stopped;
+wire needs_pop = rx_used != 0;
+wire needs_drop = !needs_pop &amp;&amp; tx_used != 0;
+wire needs_recover = !needs_pop &amp;&amp; tx_used == 0;
+wire request = pop == needs_pop &amp;&amp; purge == needs_drop &amp;&amp; recover == needs_recover;
+wire quiet = !clear &amp;&amp; !busy &amp;&amp; !push &amp;&amp; !stage &amp;&amp; !done &amp;&amp; fault == 0;
+(* keep *) wire p_pre = quiet &amp;&amp; stopped &amp;&amp; tx_used &lt;= 8 &amp;&amp; rx_used &lt;= 8 &amp;&amp; request;
+reg [3:0] next_cost, want_rx, want_tx;
+reg admissible;
+always @(posedge clk) begin
+    next_cost &lt;= cost - 1&#x27;b1;
+    want_rx &lt;= needs_pop ? rx_used - 1&#x27;b1 : 0;
+    want_tx &lt;= needs_drop ? 0 : tx_used;
+    admissible &lt;= !start &amp;&amp; (!purge || purgeable) &amp;&amp; (!recover || recoverable);
+end
+(* keep *) wire p_ok = admissible &amp;&amp; cost == next_cost &amp;&amp; tx_used == want_tx &amp;&amp; rx_used == want_rx &amp;&amp;
+    (next_cost != 0 ? stopped : (!stopped &amp;&amp; tx_used == 0 &amp;&amp; rx_used == 0));
+</pre></article>
+<article class="srcpage" id="source-testformalloadsvh"><h1>test/formal/load.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
+// The count contract starts as two groups, A-D and E-F, sent in order.
+wire [5:0] good_counts;
+genvar j;
+generate for (j=0;j&lt;6;j=j+1) begin : c
+    wire [3:0] n = counts[j*4+:4];
+    assign good_counts[j] = n &gt;= 1 &amp;&amp; n &lt;= 8;
+end endgenerate
+wire p_valid = live ? &amp;good_counts :
+    state == IDLE ? 1&#x27;b1 :
+    state == LOAD &amp;&amp; (word_index == 2045 || word_index == 2046) ? 1&#x27;b1 :
+    state == LOAD &amp;&amp; word_index == 2047 ? &amp;good_counts[5:2] :
+    (state == LOAD || state == VERIFY || state == GO || state == PENDING) &amp;&amp; &amp;good_counts;
+// Check necessity as well as exclusion. This proves the link interface only.
+wire p_edge = !clear &amp;&amp; !cs_n &amp;&amp; stb &amp;&amp; !prev_stb &amp;&amp; state == LOAD &amp;&amp;
+    bit_index == 15 &amp;&amp; age &lt; 63 &amp;&amp; word_index &lt; 1536;
+reg p_write;
+always @(posedge clk) p_write &lt;= (we == p_edge)
+    &amp;&amp; (!p_edge || (addr == word_index &amp;&amp; wdata == {shift[14:0],din}));
+(* keep *) wire p_pre = clear || p_valid;
+(* keep *) wire p_ok = p_valid &amp;&amp; p_write;
+</pre></article>
+<article class="srcpage" id="source-testequivpy"><h1>test/equiv.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
+&quot;&quot;&quot;Compare the frozen RTL and flat routed logic at a rising-edge cut.&quot;&quot;&quot;
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+if not __debug__:
+    raise SystemExit(&#x27;Assertions required&#x27;)
+
+# Functional truth tables for the combinational IHP cells present in this export.
+GATES = {
+    &#x27;a21o&#x27;:&#x27;(A1&amp;A2)|B1&#x27;, &#x27;a21oi&#x27;:&#x27;~((A1&amp;A2)|B1)&#x27;, &#x27;a22oi&#x27;:&#x27;~((A1&amp;A2)|(B1&amp;B2))&#x27;,
+    &#x27;a221oi&#x27;:&#x27;~((A1&amp;A2)|(B1&amp;B2)|C1)&#x27;, &#x27;o21ai&#x27;:&#x27;~((A1|A2)&amp;B1)&#x27;,
+    &#x27;inv&#x27;:&#x27;~A&#x27;, &#x27;nand2b&#x27;:&#x27;~(~A_N&amp;B)&#x27;, &#x27;nand3b&#x27;:&#x27;~(~A_N&amp;B&amp;C)&#x27;, &#x27;nor2b&#x27;:&#x27;~(A|~B_N)&#x27;,
+    &#x27;mux2&#x27;:&#x27;S?A1:A0&#x27;, &#x27;mux4&#x27;:&#x27;S1?(S0?A3:A2):(S0?A1:A0)&#x27;,
+    &#x27;xor2&#x27;:&#x27;A^B&#x27;, &#x27;xnor2&#x27;:&#x27;~(A^B)&#x27;,
+}
+for op, symbol in [(&#x27;and&#x27;,&#x27;&amp;&#x27;), (&#x27;or&#x27;,&#x27;|&#x27;)]:
+    for n in (2,3,4):
+        GATES[op+str(n)] = symbol.join(&#x27;ABCD&#x27;[:n])
+        GATES[&#x27;n&#x27;+op+str(n)] = &#x27;~(&#x27;+GATES[op+str(n)]+&#x27;)&#x27;
+
+
+def cut_rtl(rtl):
+    names, future, ram = {}, {}, {}
+    for name, v in rtl[&#x27;netnames&#x27;].items():
+        if not name.startswith(&#x27;$&#x27;):
+            for i, bit in enumerate(v[&#x27;bits&#x27;], v.get(&#x27;offset&#x27;,0)):
+                names[name if len(v[&#x27;bits&#x27;])==1 else f&#x27;{name}[{i}]&#x27;] = bit
+    cells = rtl[&#x27;cells&#x27;]
+    for n,c in list(cells.items()):
+        typ,p = c[&#x27;type&#x27;], c[&#x27;connections&#x27;]
+        if typ.startswith(&#x27;RM_&#x27;):
+            ram[n] = cells.pop(n)
+        elif typ==&#x27;$dff&#x27;:
+            assert int(c[&#x27;parameters&#x27;][&#x27;CLK_POLARITY&#x27;],2) and p[&#x27;CLK&#x27;]==[names[&#x27;clk&#x27;]]
+            assert len(p[&#x27;D&#x27;])==len(p[&#x27;Q&#x27;]) and not future.keys() &amp; set(p[&#x27;Q&#x27;])
+            future.update(zip(p[&#x27;Q&#x27;], p[&#x27;D&#x27;]))
+            del cells[n]
+        else:
+            assert typ.startswith(&#x27;$&#x27;) and not re.search(&#x27;ff|mem|latch|any|init&#x27;,typ),typ
+    assert len(ram)==7 and len(future)==3462
+    return names,future,ram
+
+
+def parse(netlist):
+    gates, flops, ram, eco, wires = {}, {}, {}, {}, {}
+    missing = []
+    rows = re.findall(r&#x27;^ ((?:sg13|RM_)\w+) (\S+) +\(([^;]*)\);&#x27;, netlist, re.M)
+    assert len(rows)==81986
+    for master,inst,body in rows:
+        inst = inst.lstrip(&#x27;\\&#x27;)
+        p = {k:v.strip().lstrip(&#x27;\\&#x27;) for k,v in re.findall(r&#x27;\.(\w+)\(([^)]*)\)&#x27;,body)}
+        if master.startswith(&#x27;RM_&#x27;):
+            ram[inst] = master,{k:[s.strip().lstrip(&#x27;\\&#x27;) for s in v.strip(&#x27;{}&#x27;).split(&#x27;,&#x27;)][::-1]
+                                for k,v in p.items()}
+            continue
+        kind = re.sub(r&#x27;_\d+$&#x27;,&#x27;&#x27;,master.removeprefix(&#x27;sg13cmos5l_&#x27;))
+        if kind in (&#x27;fill&#x27;,&#x27;decap&#x27;,&#x27;antennanp&#x27;):
+            continue
+        if kind==&#x27;dfrbpq&#x27;:
+            assert set(p)=={&#x27;CLK&#x27;,&#x27;RESET_B&#x27;,&#x27;D&#x27;,&#x27;Q&#x27;}
+            flops[p[&#x27;Q&#x27;]] = p
+            continue
+        if set(p)=={&#x27;A&#x27;}:
+            assert kind in (&#x27;inv&#x27;,&#x27;buf&#x27;) and inst.startswith(&#x27;clkload&#x27;)
+            missing.append(p[&#x27;A&#x27;])
+            continue
+        pin, = p.keys() &amp; {&#x27;X&#x27;,&#x27;Y&#x27;,&#x27;L_HI&#x27;,&#x27;L_LO&#x27;}
+        y = p.pop(pin)
+        assert y not in gates and y not in wires
+        if kind in (&#x27;buf&#x27;,&#x27;dlygate4sd2&#x27;,&#x27;dlygate4sd3&#x27;):
+            wires[y] = p[&#x27;A&#x27;]
+            if inst.startswith(&#x27;fix_&#x27;):
+                eco[inst]=(master,p[&#x27;A&#x27;])
+        elif kind in (&#x27;tiehi&#x27;,&#x27;tielo&#x27;):
+            wires[y] = &#x27;1&#x27; if kind==&#x27;tiehi&#x27; else &#x27;0&#x27;
+        else:
+            expr = GATES[kind]
+            assert set(re.findall(r&#x27;\w+&#x27;,expr))==set(p),kind
+            gates[y] = expr,p
+    record = Path(&#x27;hardening/repair/fingerprint.json&#x27;).read_bytes()
+    assert sha256(record).hexdigest()==&#x27;3111cc303b71aa89d9ae943c0b8b0f9bbfb0093fd4bcf8275f46d8b106e5c131&#x27;
+    jobs = json.loads(record)[&#x27;jobs&#x27;]
+    assert eco=={j[&#x27;name&#x27;]:(j[&#x27;master&#x27;],j[&#x27;parent&#x27;]) for j in jobs} and len(eco)==19
+
+    def driver(n):
+        while n in wires:
+            n = wires[n]
+        return n
+    assert len(missing)==25 and all(driver(n)==&#x27;clk&#x27; for n in missing)
+    assert len(flops)==3420 and all(driver(p[&#x27;CLK&#x27;])==&#x27;clk&#x27; and driver(p[&#x27;RESET_B&#x27;])==&#x27;1&#x27;
+                                    for p in flops.values())
+    print(&#x27;3420 clocked flops, async resets tied high, 25 clock loads, 19 transparent repairs&#x27;)
+    return gates, flops, ram, driver
+
+
+def generate(work,rtl,netlist,boundary=False):
+    names, future, rams = cut_rtl(rtl)
+    gates, flops, macros, driver = parse(netlist)
+    # Associate gate outputs with RTL state or macro output port bits.
+    alias = {&#x27;diag_hi[8]&#x27;:&#x27;trace.valid&#x27;}
+    for i in range(6):
+        for j in range(6):
+            key = &#x27;engine.issue_word&#x27; if j&lt;3 else &#x27;fifo.rx_rd&#x27;
+            alias[f&#x27;_{6+6*i+j:05d}_&#x27;] = f&#x27;bank[{i}].{key}[{j%3}]&#x27;
+    matched = {q:names[alias.get(q,q)] for q in flops}
+    omitted = sorted(future.keys() - set(matched.values()))
+    assert len(omitted)==78 and set(matched.values()) &lt;= future.keys()
+    # Require the omitted masked bits and captured status LSBs to stay zero.
+    masked = {v for k,v in names.items() if re.fullmatch(
+        r&#x27;bank\[\d\]\.(?:engine\.(?:od|pp|u_oe|u_data|dout)\[[1-3]\]|captured_status\[0\])&#x27;,k)}
+    assert set(omitted) &lt;= masked
+    # The 36 extra address flops share D logic even if Q initially differs.
+    for q in (q for q in alias if q.startswith(&#x27;_&#x27;)):
+        twin, = [k for k in flops if k not in alias and matched[k]==matched[q]]
+        def source(k):
+            expr,p = gates[driver(flops[k][&#x27;D&#x27;])]
+            return expr,{pin:driver(n) for pin,n in p.items()}
+        assert source(q)==source(twin)
+    pairs = []
+    for n,v in rtl[&#x27;ports&#x27;].items():
+        for i,b in enumerate(v[&#x27;bits&#x27;]):
+            pad = n if len(v[&#x27;bits&#x27;])==1 else f&#x27;{n}[{i}]&#x27;
+            if v[&#x27;direction&#x27;]==&#x27;input&#x27;:
+                matched[pad] = b
+            else:
+                pairs.append((b,pad,pad))
+    assert set(rams)==set(macros) and len(pairs)==24
+    for name,c in rams.items():
+        master,p = macros[name]
+        assert master==c[&#x27;type&#x27;] and set(p)==set(c[&#x27;connections&#x27;])
+        for k,bits in c[&#x27;connections&#x27;].items():
+            assert len(p[k])==len(bits)
+            for j,(b,n) in enumerate(zip(bits,p[k])):
+                if k==&#x27;A_DOUT&#x27;:
+                    assert n not in matched
+                    matched[n]=b
+                elif k in (&#x27;A_ADDR&#x27;,&#x27;A_DIN&#x27;,&#x27;A_WEN&#x27;,&#x27;A_REN&#x27;,&#x27;A_MEN&#x27;):
+                    pairs.append((b,n,f&#x27;{name}.{k}[{j}]&#x27;))
+                else:
+                    assert driver(n)==(&#x27;clk&#x27; if b==names[&#x27;clk&#x27;] else b), (name,k,n)
+    assert len(pairs)==24+193
+    sample = {names[f&#x27;{x}[{j}]&#x27;] for x in
+              (&#x27;u_meta&#x27;,&#x27;u_sync&#x27;,&#x27;u_sample&#x27;,&#x27;u_prev&#x27;,&#x27;ui_meta&#x27;,&#x27;ui_sync&#x27;,&#x27;ui_prev&#x27;) for j in range(8)}
+    for q,p in flops.items():
+        if boundary and matched[q] not in sample and &#x27;.host_sample[&#x27; not in q and not q.startswith(
+                (&#x27;link.dout&#x27;,&#x27;link.bit_index[&#x27;,&#x27;link.state[&#x27;,&#x27;trace_lane[&#x27;)):
+            continue
+        pairs.append((future[matched[q]],p[&#x27;D&#x27;],q))
+    pairs.extend((future[b],&#x27;0&#x27;,f&#x27;zero[{b}]&#x27;) for b in omitted)
+    if boundary:
+        assert len(pairs)==24+193+56+96+1+5+3+3+78
+    inputs = sorted(set(matched.values()) | set(omitted))
+    assert len(inputs)==3462+112+19
+    index = {bit:i for i,bit in enumerate(inputs)}
+    outputs = [b for b,_,_ in pairs]
+    rtl[&#x27;attributes&#x27;] = {}
+    rtl[&#x27;ports&#x27;] = {}
+    for name,vec,direction in [(&#x27;a&#x27;,inputs,&#x27;input&#x27;),(&#x27;b&#x27;,outputs,&#x27;output&#x27;)]:
+        rtl[&#x27;ports&#x27;][name] = dict(direction=direction,bits=vec)
+        rtl[&#x27;netnames&#x27;][name] = dict(hide_name=0,attributes={},bits=vec)
+    (work/&#x27;cut.json&#x27;).write_text(json.dumps({&#x27;modules&#x27;:{&#x27;reference&#x27;:rtl}}))
+    (work/&#x27;labels&#x27;).write_text(&#x27;&#x27;.join(f&#x27;{s}\n&#x27; for _,_,s in pairs))
+    signals = {n:f&#x27;a[{index[b]}]&#x27; for n,b in matched.items()}
+    signals.update({&#x27;0&#x27;:&quot;1&#x27;b0&quot;,&#x27;1&#x27;:&quot;1&#x27;b1&quot;})
+    signals.update({n:f&#x27;g{i}&#x27; for i,n in enumerate(gates)})
+    def wire(n):
+        return signals[driver(n)]
+    def vector(v):
+        return &#x27;{&#x27;+&#x27;,&#x27;.join(v[::-1])+&#x27;}&#x27;
+    pos = {label:i for i,(_,_,label) in enumerate(pairs)}
+    def legal(d):
+        def bus(name,width):
+            keys = [f&#x27;{name}[{i}]&#x27; for i in range(width)]
+            return vector([f&#x27;gold[{pos[k]}]&#x27; if d else signals[k] for k in keys])
+        zeros = vector([f&#x27;gold[{pos[f&quot;zero[{b}]&quot;]}]&#x27; if d else f&#x27;a[{index[b]}]&#x27; for b in omitted])
+        return (f&#x27;({zeros} == 0) &amp;&amp; ({bus(&quot;trace_lane&quot;,3)}&lt;6) &amp;&amp; &#x27;
+                f&#x27;(({bus(&quot;link.state&quot;,3)}!=4) || ({bus(&quot;link.bit_index&quot;,5)}&lt;=17))&#x27;)
+    with (work/&#x27;compare.v&#x27;).open(&#x27;w&#x27;) as f:
+        f.write(f&#x27;module m(input [{len(inputs)-1}:0] a,output [{len(pairs)-1}:0] diff, output ok, step, clear, hot, wrong);\n&#x27;)
+        f.write(f&#x27;wire [{len(pairs)-1}:0] gold, impl; reference r(.a(a),.b(gold));\n&#x27;)
+        for n,(expr,p) in gates.items():
+            value = re.sub(r&#x27;\w+&#x27;,lambda m:wire(p[m[0]]),expr)
+            f.write(f&#x27;wire {wire(n)} = {value};\n&#x27;)
+        f.write(&#x27;assign impl = &#x27;+vector([wire(n) for _,n,_ in pairs])+&#x27;;\n&#x27;)
+        f.write(&#x27;assign diff = gold ^ impl;\n&#x27;)
+        f.write(f&#x27;assign ok = {legal(False)};\nassign step = {legal(True)};\n&#x27;)
+        f.write(f&#x27;assign clear = ~({wire(&quot;rst_n&quot;)}&amp;{wire(&quot;ena&quot;)});\n&#x27;)
+        # Counterexample on an intentionally miswired command pin, B&#x27;s WEN feeding C.
+        b,c = [pos[f&#x27;bank[{i}].program_store.A_WEN[0]&#x27;] for i in [1,2]]
+        f.write(f&#x27;assign hot = {wire(&quot;link.live&quot;)} &amp; gold[{c}] &amp; gold[{pos[&quot;uio_oe[5]&quot;]}];\n&#x27;)
+        f.write(f&#x27;assign wrong = gold[{c}] ^ impl[{b}];\nendmodule\n&#x27;)
+    print(f&#x27;{len(pairs)} comparisons: 24 pads, 193 SRAM inputs, {len(pairs)-295} D, 78 RTL zeros&#x27;,flush=True)
+
+
+def run():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;--boundary&#x27;, action=&#x27;store_true&#x27;,help=&#x27;smaller diagnostic subset only&#x27;)
+    ap.add_argument(&#x27;--logs&#x27;, type=Path,help=&#x27;retain solver files in new directory&#x27;)
+    args=ap.parse_args()
+    profile=Path(&#x27;examples/extensions/profile.json&#x27;).read_bytes()
+    assert sha256(profile).hexdigest()==&#x27;c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f&#x27;
+    sram=&#x27;test/isolation/sram.v&#x27;
+    assert sha256(Path(sram).read_bytes()).hexdigest()==&#x27;c75c690778f4289c16b9d9eca44e0dcad417761f434fe678a204b6dad7af8938&#x27;
+    for n,d in json.loads(profile)[&#x27;files&#x27;].items():
+        if n.startswith(&#x27;src/&#x27;) or n==&#x27;physical/gates.v&#x27;:
+            assert sha256(Path(n).read_bytes()).hexdigest()==d,n
+    assert set(Path(&#x27;src&#x27;).glob(&#x27;*.v&#x27;))=={Path(k) for k in json.loads(profile)[&#x27;files&#x27;] if k.startswith(&#x27;src/&#x27;)}
+    with tempfile.TemporaryDirectory() as tmp:
+        work=args.logs or Path(tmp)
+        if args.logs:
+            work.mkdir()
+        flat=work/&#x27;rtl.json&#x27;
+        subprocess.run([&#x27;yosys&#x27;,&#x27;-q&#x27;,&#x27;-p&#x27;,f&#x27;read_verilog -sv {sram} src/*.v; &#x27;
+            f&#x27;prep -top tt_um_ianchan2_proto -flatten; memory_map; opt_clean; write_json &quot;{flat}&quot;&#x27;],
+            check=True,timeout=30)
+        rtl = json.loads(flat.read_bytes())[&#x27;modules&#x27;][&#x27;tt_um_ianchan2_proto&#x27;]
+        generate(work,rtl,Path(&#x27;physical/gates.v&#x27;).read_text(),args.boundary)
+        script = &#x27;read_json cut.json; read_verilog compare.v; hierarchy -check -top m; flatten; opt_clean; check -assert; &#x27;
+        sat = &#x27;sat -enable_undef -set-def-inputs -timeout 300 &#x27;
+        script += &#x27;; &#x27;.join(sat+x for x in [
+            &#x27;-set clear 1 -prove step 1 -verify&#x27;,
+            &#x27;-set ok 1 -prove step 1 -verify&#x27;,
+            &#x27;-set ok 1 -set hot 1 -prove wrong 0 -falsify -show hot -show wrong&#x27;,
+            &#x27;-set ok 1 -prove diff 0 -show diff&#x27;,
+        ])
+        proc=subprocess.run([&#x27;yosys&#x27;,&#x27;-p&#x27;,script],cwd=work,text=True,
+            stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=520)
+        log=proc.stdout
+        (work/&#x27;solver.log&#x27;).write_text(log)
+        success = &#x27;SAT proof finished - no model found: SUCCESS!&#x27;
+        failure = &#x27;SAT proof finished - model found: FAIL!&#x27;
+        verdicts = [line.strip() for line in log.splitlines() if line.startswith(&#x27;SAT proof finished&#x27;)]
+        if proc.returncode or verdicts != [success,success,failure,success] or not all(
+                any(line.split()==[name,&#x27;1&#x27;,&#x27;1&#x27;,&#x27;1&#x27;] for line in log.splitlines())
+                for name in (r&#x27;\hot&#x27;,r&#x27;\wrong&#x27;)):
+            print(log[-5200:])
+            raise SystemExit(&#x27;Equivalence failed or incomplete&#x27;)
+        print(&#x27;PASS RTL domain clear and inductive step, B-to-C write-enable mutant rejected, &#x27;
+              +(&#x27;boundary subset only&#x27; if args.boundary else &#x27;full D/pad/SRAM cut&#x27;))
+
+
+if __name__==&#x27;__main__&#x27;:
+    run()
+</pre></article>
+<article class="srcpage" id="source-testcellspy"><h1>test/cells.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
+&quot;&quot;&quot;Read-only fixed-export structural and cell table crosscheck. Python 3.9+, no CAD.&quot;&quot;&quot;
+import json, re, runpy, sys
+from hashlib import sha256
+from itertools import product
+from pathlib import Path
+
+if not __debug__:
+    raise SystemExit(&#x27;Assertions required&#x27;)
+if len(sys.argv) != 3:
+    raise SystemExit(&#x27;Usage: python3 -IB test/cells.py LIBS_REF FULL_EQUIV_LOG_DIR&#x27;)
+repo = Path(__file__).resolve().parents[1]
+ref = Path(sys.argv[1])
+saved = Path(sys.argv[2])
+
+def pinned(path, digest):
+    data = path.read_bytes()
+    assert sha256(data).hexdigest() == digest, path
+    return data.decode()
+
+profile = json.loads(pinned(repo/&#x27;examples/extensions/profile.json&#x27;,
+    &#x27;c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f&#x27;))
+net = pinned(repo/&#x27;physical/gates.v&#x27;,profile[&#x27;files&#x27;][&#x27;physical/gates.v&#x27;])
+checker = repo/&#x27;test/equiv.py&#x27;
+pinned(checker,&#x27;d1b4260c25f2448ba892c4bbc9a5b68acf0929ccd30d79735c32da8648541309&#x27;)
+formulas = runpy.run_path(str(checker))[&#x27;GATES&#x27;]  # definitions only
+def lib(suffix):
+    key = f&#x27;sg13cmos5l_stdcell/verilog/sg13cmos5l_{suffix}.v&#x27;
+    return re.sub(r&#x27;//[^\n]*&#x27;,&#x27;&#x27;,pinned(ref/key,profile[&#x27;models&#x27;][key]))
+models = dict(re.findall(r&#x27;^module (\w+)\s*\(.*?\);(.*?)endmodule&#x27;,lib(&#x27;stdcell&#x27;),re.S|re.M))
+udp = dict(re.findall(r&#x27;^primitive (\w+)\s*\(.*?\btable\b(.*?)endtable&#x27;,lib(&#x27;udp&#x27;),re.S|re.M))
+
+def table(op, args, old):
+    hits = set()
+    for row in udp[op].split(&#x27;;&#x27;):
+        if not row.strip(): continue
+        pat, *state, out = [s.strip() for s in row.split(&#x27;:&#x27;)]
+        argspec = pat.split()
+        assert len(argspec) == len(args)
+        if state and state[0] not in (&#x27;?&#x27;,str(old)): continue
+        if all(s == &#x27;?&#x27; or s == str(a) or (s==&#x27;b&#x27; and a in [0,1])
+               for s,a in zip(argspec,args)):
+            hits.add(old if out==&#x27;-&#x27; else int(out))
+    assert len(hits)==1,(op,args,hits)
+    return hits.pop()
+
+def expression(text,p):
+    # Only the submitted unary/binary formulas and nested parenthesized muxes.
+    value = re.sub(r&#x27;\w+&#x27;,lambda m:str(p[m[0]]),text)
+    while &#x27;?&#x27; in value:
+        value,n = re.subn(r&#x27;\(?([01])\?([01]):([01])\)?&#x27;,
+                          lambda m:m[2] if m[1]==&#x27;1&#x27; else m[3],value)
+        assert n
+    assert re.fullmatch(r&#x27;[01()~&amp;|^]+&#x27;,value)
+    return eval(value,{&#x27;__builtins__&#x27;:{}}) &amp; 1
+
+def truth(master,kind):
+    body = models[master].split(&#x27;specify&#x27;)[0]
+    # USE_POWER_PINS undefined, keep its else blocks.
+    body = re.sub(r&#x27;`ifdef USE_POWER_PINS.*?(?:`else(.*?))?`endif&#x27;,r&#x27;\1&#x27;,body,flags=re.S)
+    ports = lambda t: re.findall(r&#x27;\w+&#x27;, &#x27; &#x27;.join(re.findall(r&#x27;\b&#x27;+t+r&#x27;\s+([^;]+);&#x27;,body)))
+    names,out = ports(&#x27;input&#x27;),ports(&#x27;output&#x27;)
+    if not out:
+        assert kind in (&#x27;fill&#x27;,&#x27;decap&#x27;,&#x27;antennanp&#x27;)
+        return set(names),None,0
+    pin, = out
+    seq = kind==&#x27;dfrbpq&#x27;
+    expr = formulas.get(kind,{&#x27;buf&#x27;:&#x27;A&#x27;,&#x27;dlygate4sd2&#x27;:&#x27;A&#x27;,&#x27;dlygate4sd3&#x27;:&#x27;A&#x27;}.get(kind))
+    steps = re.findall(r&#x27;\b(\w+)\s*\(([^;]+)\)\s*;&#x27;,body)
+    count = 0
+    for vec in product((0,1),repeat=(4 if seq else len(names))):
+        wires = {&#x27;0&#x27;:0,&quot;1&#x27;b1&quot;:1,&quot;1&#x27;b0&quot;:0}
+        if seq:
+            old,d,clk,notify = vec
+            wires.update(delayed_CLK=&#x27;(01)&#x27; if clk else &#x27;(10)&#x27;,delayed_D=d,
+                         delayed_RESET_B=1,power_aware_notifier=notify)
+            want = d if clk else old
+        else:
+            old = None
+            wires.update(zip(names,vec))
+            want = expression(expr,wires) if expr else {&#x27;tiehi&#x27;:1,&#x27;tielo&#x27;:0}[kind]
+        for op,args in steps:
+            dst,*inputs=[a.strip() for a in args.split(&#x27;,&#x27;)]
+            xs = [wires[a] for a in inputs]
+            if op.startswith(&#x27;ihp_&#x27;): bit=table(op,xs,old)
+            elif op == &#x27;and&#x27;: bit=all(xs)
+            elif op == &#x27;or&#x27;: bit=any(xs)
+            elif op == &#x27;xor&#x27;: bit=sum(xs)%2
+            elif op in (&#x27;not&#x27;,&#x27;buf&#x27;):
+                x, = xs
+                bit=x^(op==&#x27;not&#x27;)
+            else: raise AssertionError(op)
+            assert dst not in wires
+            wires[dst]=int(bit)
+        assert wires[pin]==want,(master,vec,wires[pin],want)
+        count+=1
+    return set(names),pin,count
+
+# Independently split all statements at semicolons, preserving macro bus order.
+ports, drivers, ff, ram, names, clocks = {}, {}, {}, {}, set(), []
+ops, passthrough, producers = {}, {}, set()
+for stmt in net.split(&#x27;;&#x27;):
+    s = stmt.split()
+    if not s or s[0] in (&#x27;module&#x27;,&#x27;endmodule&#x27;,&#x27;wire&#x27;,&#x27;input&#x27;,&#x27;output&#x27;): continue
+    master,inst,body=stmt.strip().split(None,2)
+    assert inst not in names
+    names.add(inst)
+    body = &#x27;&#x27;.join(body.split()).replace(&#x27;\\&#x27;,&#x27;&#x27;)[1:-1]
+    p = {}
+    if body:
+        for term in body.split(&#x27;,.&#x27;):
+            k,v=term.lstrip(&#x27;.&#x27;).split(&#x27;(&#x27;)
+            assert k not in p and v.endswith(&#x27;)&#x27;)
+            p[k]=v[:-1]
+    if master.startswith(&#x27;RM_&#x27;):
+        ram[inst.lstrip(&#x27;\\&#x27;)]=master,p
+        continue
+    kind=re.sub(r&#x27;_\d+$&#x27;,&#x27;&#x27;,master.removeprefix(&#x27;sg13cmos5l_&#x27;))
+    if master not in ports: ports[master]=truth(master,kind)
+    inputs,out,_=ports[master]
+    if out is None:
+        assert p.keys()==inputs
+        continue
+    if out not in p:
+        assert inst.startswith(&#x27;clkload&#x27;) and p.keys()==inputs=={&#x27;A&#x27;}
+        clocks.append(p[&#x27;A&#x27;])
+        continue
+    y=p.pop(out)
+    assert p.keys()==inputs and y not in producers
+    producers.add(y)
+    if kind==&#x27;dfrbpq&#x27;: ff[y]=p
+    elif kind in formulas: ops[y]=(kind,p)
+    elif inputs: passthrough[y]=p[&#x27;A&#x27;]
+    else: passthrough[y]={&#x27;tiehi&#x27;:&quot;1&#x27;b1&quot;,&#x27;tielo&#x27;:&quot;1&#x27;b0&quot;}[kind]
+assert len(names)==81986 and len(ops)==17146 and len(ff)==3420 and len(clocks)==25
+print(len(ports),&#x27;cell masters,&#x27;,sum(n for _,_,n in ports.values()),&#x27;table cases including 16 flop edges&#x27;)
+def root(y):
+    seen=set()
+    while y in passthrough:
+        assert y not in seen
+        seen.add(y)
+        y=passthrough[y]
+    return y
+assert all(root(y)==&#x27;clk&#x27; for y in clocks)
+assert all(root(p[&#x27;CLK&#x27;])==&#x27;clk&#x27; and root(p[&#x27;RESET_B&#x27;])==&quot;1&#x27;b1&quot; for p in ff.values())
+
+rtl_path = saved/&#x27;rtl.json&#x27;
+rtl=json.loads(rtl_path.read_bytes())[&#x27;modules&#x27;][&#x27;tt_um_ianchan2_proto&#x27;]
+cut=json.loads((saved/&#x27;cut.json&#x27;).read_bytes())[&#x27;modules&#x27;][&#x27;reference&#x27;]
+m=(saved/&#x27;compare.v&#x27;).read_text()
+labels=(saved/&#x27;labels&#x27;).read_text().splitlines()
+bits, gold = [cut[&#x27;ports&#x27;][k][&#x27;bits&#x27;] for k in &#x27;ab&#x27;]
+number={b:f&#x27;a[{i}]&#x27; for i,b in enumerate(bits)}
+assert len(number)==len(bits)==3593 and all(type(b)==int for b in bits)
+assert len(set(labels))==len(labels)==len(gold)==3715
+future, wires, targets = {}, {}, {}
+for k,c in rtl[&#x27;cells&#x27;].items():
+    p=c[&#x27;connections&#x27;]
+    if c[&#x27;type&#x27;]==&#x27;$dff&#x27;:
+        assert p[&#x27;CLK&#x27;]==rtl[&#x27;ports&#x27;][&#x27;clk&#x27;][&#x27;bits&#x27;] and int(c[&#x27;parameters&#x27;][&#x27;CLK_POLARITY&#x27;],2)==1
+        for q,d in zip(p[&#x27;Q&#x27;],p[&#x27;D&#x27;]):
+            assert q not in future
+            future[q]=d
+    elif k in ram:
+        master,pins=ram[k]
+        assert c[&#x27;type&#x27;]==master and p.keys()==pins.keys()
+        for key,nets in pins.items():
+            ys=nets.strip(&#x27;{}&#x27;).split(&#x27;,&#x27;)
+            assert len(ys)==len(p[key])
+            for j,y in enumerate(reversed(ys)):
+                b=p[key][j]
+                if key==&#x27;A_DOUT&#x27;:
+                    assert y not in wires and y not in producers
+                    wires[y]=b
+                elif key in [&#x27;A_ADDR&#x27;,&#x27;A_WEN&#x27;,&#x27;A_DIN&#x27;,&#x27;A_REN&#x27;,&#x27;A_MEN&#x27;]:
+                    targets[f&#x27;{k}.{key}[{j}]&#x27;]=(b,y)
+                elif key==&#x27;A_CLK&#x27;: assert root(y)==&#x27;clk&#x27; and [b]==rtl[&#x27;ports&#x27;][&#x27;clk&#x27;][&#x27;bits&#x27;]
+                else: assert root(y)==&quot;1&#x27;b&quot;+b
+    else: assert cut[&#x27;cells&#x27;][k]==c
+assert len(cut[&#x27;cells&#x27;])==sum(c[&#x27;type&#x27;]!=&#x27;$dff&#x27; and k not in ram for k,c in rtl[&#x27;cells&#x27;].items())
+assert len(future)==3462 and len(wires)==112 and len(targets)==193
+
+def bitnames(obj):
+    for name,v in obj.items():
+        if name.startswith(&#x27;$&#x27;): continue
+        assert not v.get(&#x27;offset&#x27;) and not v.get(&#x27;upto&#x27;)
+        for i,b in enumerate(v[&#x27;bits&#x27;]):
+            yield name if len(v[&#x27;bits&#x27;])==1 else f&#x27;{name}[{i}]&#x27;, b
+pairs=list(bitnames(rtl[&#x27;netnames&#x27;]))
+rtlbits=dict(pairs)
+assert len(rtlbits)==len(pairs)
+for y,b in bitnames(rtl[&#x27;ports&#x27;]):
+    if y.startswith((&#x27;uo_out&#x27;,&#x27;uio_out&#x27;,&#x27;uio_oe&#x27;)): targets[y]=(b,y)
+    else:
+        assert y not in producers and y not in wires
+        wires[y]=b
+assert len(wires)==131 and set(bits)==set(wires.values())|set(future)
+# Derive duplicate flop pairs by normalized D signatures, independently of names.
+def signature(q):
+    kind,p=ops[root(ff[q][&#x27;D&#x27;])]
+    return kind,tuple(sorted((pin,root(v)) for pin,v in p.items()))
+for q in ff:
+    if q in rtlbits and q!=&#x27;diag_hi[8]&#x27;:
+        assert rtlbits[q] in future
+        wires[q]=rtlbits[q]
+wires[&#x27;diag_hi[8]&#x27;]=rtlbits[&#x27;trace.valid&#x27;]
+assert len(wires)==131+3384 and len(set(wires.values()))==len(wires)
+twins=set()
+for q in ff.keys()-wires.keys():
+    sig=signature(q)
+    twin,=[t for t in ff if not t.startswith(&#x27;_&#x27;) and root(ff[t][&#x27;D&#x27;]) in ops and signature(t)==sig]
+    twins.add(wires[twin])
+    wires[q]=wires[twin]
+assert twins=={rtlbits[f&#x27;bank[{i}].{k}[{j}]&#x27;] for i in range(6)
+               for k in [&#x27;engine.issue_word&#x27;,&#x27;fifo.rx_rd&#x27;] for j in range(3)}
+for q,p in ff.items(): targets[q]=(future[wires[q]],p[&#x27;D&#x27;])
+missing=set(future)-set(wires.values())
+assert len(missing)==78
+for b in missing: targets[f&#x27;zero[{b}]&#x27;]=(future[b],&quot;1&#x27;b0&quot;)
+assert set(targets)==set(labels)
+mapped={y:number[b] for y,b in wires.items()}
+mapped.update({y:f&#x27;g{i}&#x27; for i,y in enumerate(ops)})
+def emit(y):
+    y=root(y)
+    return y if y in (&quot;1&#x27;b0&quot;,&quot;1&#x27;b1&quot;) else mapped[y]
+equations=dict(re.findall(r&#x27;^wire (g\d+) = (.+);$&#x27;,m,re.M))
+assert len(equations)==len(ops)
+for y,(kind,p) in ops.items():
+    assert equations[emit(y)]==re.sub(r&#x27;\w+&#x27;,lambda t:emit(p[t[0]]),formulas[kind]),y
+impl=re.search(r&#x27;assign impl = \{(.*?)\};&#x27;,m)[1].split(&#x27;,&#x27;)[::-1]
+assert len(impl)==len(labels)
+for i,label in enumerate(labels):
+    b,y=targets[label]
+    assert gold[i]==b and impl[i]==emit(y),label
+assert &#x27;assign diff = gold ^ impl;&#x27; in m
+print(&#x27;PASS&#x27;,len(equations),&#x27;expressions,&#x27;,len(labels),&#x27;result pairs, 36 independently matched D signatures&#x27;)
+
+# Check equivalence of renamed pin and verify the exact predicates in this export.
+hi=rtlbits[&#x27;diag_hi[8]&#x27;]
+mux,=[c[&#x27;connections&#x27;] for c in rtl[&#x27;cells&#x27;].values()
+      if c[&#x27;type&#x27;]==&#x27;$mux&#x27; and hi in c[&#x27;connections&#x27;][&#x27;Y&#x27;]]
+i=mux[&#x27;Y&#x27;].index(hi)
+assert (mux[&#x27;A&#x27;][i],mux[&#x27;B&#x27;][i],mux[&#x27;S&#x27;])==(&#x27;0&#x27;,&#x27;1&#x27;,[rtlbits[&#x27;trace.valid&#x27;]])
+assert missing &lt;= {b for n,b in pairs if re.fullmatch(
+    r&#x27;bank\[[0-5]\]\.(captured_status\[0\]|engine\.(u_oe|u_data|pp|dout|od)\[[1-3]\])&#x27;,n)}
+control=[&#x27;trace_lane&#x27;,&#x27;link.state&#x27;,&#x27;link.bit_index&#x27;]
+selectors=[list(reversed([f&#x27;{k}[{j}]&#x27; for j in range(n)])) for k,n in zip(control,[3,3,5])]
+assert len({rtlbits[x] for row in selectors for x in row}-missing)==11
+def pred(next_state):
+    def sig(key):
+        if next_state: return f&#x27;gold[{labels.index(key)}]&#x27;
+        return mapped[key]
+    def vec(items): return &#x27;{&#x27;+&#x27;,&#x27;.join(items)+&#x27;}&#x27;
+    z=vec([sig(f&#x27;zero[{b}]&#x27;) if next_state else number[b] for b in sorted(missing,reverse=True)])
+    t,s,i=(vec([sig(x) for x in row]) for row in selectors)
+    return f&#x27;({z} == 0) &amp;&amp; ({t}&lt;6) &amp;&amp; (({s}!=4) || ({i}&lt;=17))&#x27;
+assign=dict(re.findall(r&#x27;^assign (\w+) = (.+);$&#x27;,m,re.M))
+assert assign[&#x27;ok&#x27;]==pred(False) and assign[&#x27;step&#x27;]==pred(True)
+assert assign[&#x27;clear&#x27;]==f&quot;~({mapped[&#x27;rst_n&#x27;]}&amp;{mapped[&#x27;ena&#x27;]})&quot;
+assert assign[&#x27;hot&#x27;]==f&quot;{mapped[&#x27;link.live&#x27;]} &amp; gold[107] &amp; gold[21]&quot;
+assert assign[&#x27;wrong&#x27;]==&#x27;gold[107] ^ impl[79]&#x27;
+assert labels[21]==&#x27;uio_oe[5]&#x27; and [labels[i] for i in (79,107)]==[
+    f&#x27;bank[{i}].program_store.A_WEN[0]&#x27; for i in [1,2]]
+allowed=sum((t&lt;6 and (s!=4 or i&lt;=17)) for t,s,i in product(range(8),range(8),range(32)))
+print(&#x27;PASS trace alias, clear/step domain,&#x27;,allowed,&#x27;of 2048 selector combinations, B/C WEN and UIO5 labels&#x27;)
+</pre></article>
 <article class="srcpage" id="source-testmutationrunpy"><h1>test/mutation/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
 &quot;&quot;&quot;Run the focused Atlas mutation experiment with Icarus and Python 3.10+.&quot;&quot;&quot;
 import argparse
@@ -50899,6 +51787,395 @@ module coding;
     end
 endmodule
 `default_nettype wire
+</pre></article>
+<article class="srcpage" id="source-testdeltafasm"><h1>test/delta/F.asm</h1><p>Use Back to return.</p><pre>.lane F
+# Delta strobe. The two UIO3 match times differ by the pulse width.
+# Equal low bytes require exactly 256 ticks in the range 224..288.
+WAIT UIO3 LOW 8
+STAMP
+X_TLO
+RX_X
+WAIT UIO3 HIGH 6
+STAMP
+X_TLO
+X_XOR_RX
+JXZ sample
+PLOAD 0
+RX_X
+HALT                    # r+10, bad width returns the old snapshot
+
+sample:
+DELAY 54                # r+9, wait for the center of the first cell
+receive:
+TAKE UIO3 MSB 22        # r+63+24i, samples the pad at r+60+24i
+LOOP 8 receive
+PLOAD 0                 # r+254, RX now holds all eight new bits
+X_XOR_RX                # X = previous XOR new
+JXZ unchanged
+PAYLOAD                 # TX = opaque station label
+DELAY 62
+PIN UIO5 LOW 16         # r+320, sink the start bit
+station:
+SEND UIO5 MSB 14        # r+336+16i
+LOOP 8 station
+TX_X                    # r+463, fill final loop&#x27;s spare tick
+delta:
+SEND UIO5 MSB 14        # r+464+16i
+LOOP 8 delta
+X_RX                    # r+591, leave the last mask bit in place
+PSTORE 0                # r+592, release, commit and return the new byte
+unchanged:
+HALT                    # r+258, no output and no store needed
+</pre></article>
+<article class="srcpage" id="source-testdeltaextractpy"><h1>test/delta/extract.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Delta strobe peer. c0 = tick of CS rising to close first F PUSH.&quot;&quot;&quot;
+from random import Random
+
+SEED = 0xD371A592
+
+def inputs(c0, stride=1700):
+    &quot;&quot;&quot;Yield (PUSH close, falling edge, width, snapshot, station label).&quot;&quot;&quot;
+    rng = Random(SEED)
+    a,b,d,e = rng.sample(range(2, 251), 4)
+    values = [a,a,a,b,a,b,0,255,255,0,0,d,d,e,d,e,0,0,255,1]
+    widths = [255,256,256,257,256,256,224,256,256,288,256,254,256,258,256,256,255,256,256,256]
+    fixed_phase = {0:64, 1:64, 2:384, 3:384, 5:384, 6:252, 9:384, 16:253, 17:253}
+    labels = {2:255, 5:0, 8:0, 10:255}
+    for i,(w,v) in enumerate(zip(widths, values)):
+        c = c0 + stride*i
+        yield c, c+fixed_phase.get(i, rng.randint(64,384)), w, v, labels.get(i, rng.randrange(256))
+
+def peer(c0, stride=1700):
+    &quot;&quot;&quot;Set of absolute ticks for which the peer drives UIO3 low, high otherwise.&quot;&quot;&quot;
+    lows = set()
+    for c,t,w,v,_ in inputs(c0, stride):
+        lows.update(range(t,t+w))
+        for k,digit in enumerate(f&#x27;{v:08b}&#x27;):
+            s = t+w+48+24*k
+            if digit == &#x27;0&#x27;:
+                lows.update(range(s,s+24))
+    return lows
+
+def require(ok,reason):
+    if not ok:
+        raise ValueError(reason)
+
+def _host(ui, trace, c, phase, push):
+    require(ui[c-83]&amp;4 and all(not ui[x]&amp;4 for x in range(c-82,c)),f&#x27;CS start at {c}&#x27;)
+    edges = [x for x in range(c-82,c) if ui[x]&amp;1 and not ui[x-1]&amp;1]
+    require(edges == list(range(c-75,c-6,4)),f&#x27;STB at {c}&#x27;)
+    din = dout = 0
+    for x in edges:
+        din = (din&lt;&lt;1) | ((ui[x]&gt;&gt;1)&amp;1)
+        dout = (dout&lt;&lt;1) | (trace[3*(x+3)]&amp;1)
+    require(trace[3*(c+3)]&amp;1,f&#x27;ACK at {c}&#x27;)
+    require((din &gt;&gt; 10)==(5&lt;&lt;5 | (2 if push else 1)&lt;&lt;3)
+            and din&amp;1 and bin(din).count(&#x27;1&#x27;)%2==0,f&#x27;command at {c}&#x27;)
+    require(dout&gt;&gt;14 == phase and bin(dout).count(&#x27;1&#x27;)%2==0,f&#x27;reply at {c}&#x27;)
+    require(dout &amp; 0x1e01 == (0x800 if push else 0xc00), f&#x27;queue grant at {c}&#x27;)
+    require(push or din&amp;0x1fe==0,f&#x27;POP operand at {c}&#x27;)
+    return ((din if push else dout)&gt;&gt;1)&amp;255
+
+def check(ui, uio, trace, c0, stride=1700, pop=1490, phase=0):
+    &quot;&quot;&quot;One byte each input per tick. Flat trace has UO, OE, OUT in that order.&quot;&quot;&quot;
+    trials = list(inputs(c0,stride))
+    end = trials[-1][0]+pop+4
+    require(c0&gt;=83 and len(ui)==len(uio)==len(trace)//3 and len(trace)==3*len(ui)
+            and len(ui)&gt;=end, &#x27;capture length&#x27;)
+    closes = [x for x in range(c0-82,end) if ui[x]&amp;4 and not ui[x-1]&amp;4]
+    require(closes==[h for c,*_ in trials for h in (c,c+pop)],&#x27;host closes&#x27;)
+    lows = peer(c0,stride)
+    sinks = set()
+    state = 0
+    results = []
+    counts = dict(emit=0, repeat=0, reject=0)
+    for i,(_,expected_t,width,sample,tag) in enumerate(trials):
+        c,p = closes[2*i:2*i+2]
+        label = _host(ui,trace,c,phase,True)
+        received = _host(ui,trace,p,phase^1,False)
+        require(label==tag, f&#x27;label at {c}&#x27;)
+        t = next((x for x in range(c,p) if not uio[x]&amp;8),p)
+        r = next((x for x in range(t,p) if uio[x]&amp;8),p)
+        require((t,r-t)==(expected_t,width),f&#x27;strobe at {c}&#x27;)
+        value = sum(((uio[r+60+24*b]&gt;&gt;3)&amp;1)&lt;&lt;(7-b) for b in range(8))
+        require(value==sample,f&#x27;snapshot at {c}&#x27;)
+        category = &#x27;reject&#x27; if r-t!=256 else &#x27;repeat&#x27; if state==value else &#x27;emit&#x27;
+        counts[category] += 1
+        if category==&#x27;emit&#x27;:
+            # Read the reply by sampling at cell centers, then demand every edge too.
+            word = 0
+            for k in range(17):
+                edge = r+320+16*k
+                level = 0 if trace[3*(edge+8)+1]&amp;32 else 1
+                word = 2*word+level
+                if level==0:
+                    sinks.update(range(edge,edge+16))
+            require(word&gt;&gt;8==label and word&amp;255==state^value, f&#x27;reply word at {r+320}&#x27;)
+            state = value
+        require(received==state, f&#x27;host state at {p}&#x27;)
+        results.append((i,c-c0,r-c0,category,state))
+    require(counts=={&#x27;emit&#x27;:9,&#x27;repeat&#x27;:4,&#x27;reject&#x27;:7} and len(sinks)==1120,&#x27;counters&#x27;)
+    for x in range(c0-82,end):
+        oe, data = trace[3*x+1:3*x+3]
+        require((not uio[x]&amp;8)==(x in lows), f&#x27;stimulus at {x}&#x27;)
+        require(not oe&amp;8, f&#x27;input driven at {x}&#x27;)
+        require(bool(oe&amp;32)==(x in sinks), f&#x27;reply OE at {x}&#x27;)
+        require(not (oe&amp;data&amp;32), f&#x27;active high at {x}&#x27;)
+    return dict(**counts,sink_ticks=len(sinks),jobs=results)
+
+def negatives(ui, uio, trace, c0, stride=1700, pop=1490, phase=0):
+    &quot;&quot;&quot;Invoke only on a passing trace. Every control must fail for its intended reason.&quot;&quot;&quot;
+    check(ui,uio,trace,c0,stride,pop,phase)
+    failures = {}
+    t = c0+64
+    p = c0+pop
+    for name, reason in [(&#x27;hidden sink&#x27;,&#x27;input driven&#x27;),(&#x27;width&#x27;,&#x27;strobe&#x27;),
+                         (&#x27;state&#x27;,&#x27;host state&#x27;),(&#x27;false reply&#x27;,&#x27;reply OE&#x27;),
+                         (&#x27;edge&#x27;,&#x27;reply OE&#x27;),(&#x27;push-pull&#x27;,&#x27;active high&#x27;)]:
+        cap, ext = bytearray(trace), bytearray(uio)
+        if name==&#x27;hidden sink&#x27;:  # same level as peer, illicit ownership only
+            cap[3*t+1] |= 8
+            cap[3*t+2] &amp;= 247
+        elif name==&#x27;width&#x27;:
+            ext[t+255] &amp;= 247
+        elif name==&#x27;state&#x27;:  # first rejection wrongly returned 1, with repaired parity
+            for bit in [1,13]:
+                cap[3*(p-75+4*(17-bit)+3)] ^= 1
+        elif name==&#x27;false reply&#x27;:
+            cap[3*(t+255+320)+1] |= 32
+        elif name==&#x27;edge&#x27;:
+            cap[3*(c0+2340)+1] &amp;= 223
+        else:
+            cap[3*(c0+2340)+2] |= 32
+        try:
+            check(ui,ext,cap,c0,stride,pop,phase)
+        except ValueError as exc:
+            require(str(exc).startswith(reason),f&#x27;{name}: {exc}&#x27;)
+            failures[name] = str(exc)
+        else:
+            raise ValueError(f&#x27;missed mutation {name}&#x27;)
+    return failures
+</pre></article>
+<article class="srcpage" id="source-testdeltauartpy"><h1>test/delta/uart.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Independent pin-only 8N1 decoder. One UO, OE, DATA triple per 60 MHz tick.&quot;&quot;&quot;
+
+# Lane to (TX output bit, active-low driver enable on open-drain pad, bit ticks).
+PORTS = {&quot;A&quot;: (1, 0, 3125), &quot;B&quot;: (4, 4, 3000), &quot;C&quot;: (6, 6, 2500),
+         &quot;D&quot;: (7, 2, 3750), &quot;E&quot;: (5, 1, 2400)}
+
+
+def _bit(column, bit):
+    return column.translate(bytes((x &gt;&gt; bit) &amp; 1 for x in range(256)))
+
+
+def _steady(line, start, end, level, name):
+    bad = line.find(1 - level, start, end)
+    if bad &gt;= 0:
+        raise ValueError(f&quot;{name} tick {bad}: expected {level}&quot;)
+
+
+def check(trace, packets, first):
+    &quot;&quot;&quot;Check three bytes per lane, including all idle ticks and the final release.
+
+    first gives the zero-based start-bit ticks. Include at least one tick before
+    and after transmission. Gaps count ticks from stop end to the next start.
+    UO0 and UIO3/5 are outside this decoder&#x27;s scope.
+    &quot;&quot;&quot;
+    trace = bytes(trace)
+    if len(trace) % 3 or set(packets) != set(PORTS) or set(first) != set(PORTS):
+        raise ValueError(&quot;expected complete pin triples and lanes A through E&quot;)
+    uo, oe, data = (trace[i::3] for i in range(3))
+    n = len(uo)
+    for column, name, bits in [(uo, &quot;UO&quot;, (2, 3)), (oe, &quot;OE&quot;, (7,)),
+                               (data, &quot;DATA&quot;, (0, 1, 2, 4, 6, 7))]:
+        for bit in bits:
+            _steady(_bit(column, bit), 0, n, 0, f&quot;{name}{bit}&quot;)
+    result = {}
+    for lane, (out, pad, width) in PORTS.items():
+        tx, en = _bit(uo, out), _bit(oe, pad)
+        starts, gaps, decoded = [], [], bytearray()
+        end = 0
+        for _ in range(3):
+            start = tx.find(0, end)
+            if start &lt; 1 or start + 10 * width &gt;= n:
+                raise ValueError(f&quot;{lane} missing or truncated frame at {start}&quot;)
+            if not starts and start != first[lane]:
+                raise ValueError(f&quot;{lane} first start {start}, expected {first[lane]}&quot;)
+            if starts:
+                gaps.append(start - end)
+                if not 1 &lt;= gaps[-1] &lt;= 30:
+                    raise ValueError(f&quot;{lane} idle gap {gaps[-1]} at {end}&quot;)
+            starts.append(start)
+            _steady(en, end, start - 1, 0, f&quot;{lane} idle OE&quot;)
+            end = start + 10 * width
+            _steady(en, start - 1, end, 1, f&quot;{lane} active OE&quot;)
+            # Sample the data from TX, then check every tick of every cell.
+            bits = [tx[start + i * width + width // 2] for i in range(1, 9)]
+            for i, level in enumerate([0, *bits, 1]):
+                t = start + i * width
+                _steady(tx, t, t + width, level, f&quot;{lane} cell {i}&quot;)
+            decoded.append(sum(b &lt;&lt; i for i, b in enumerate(bits)))
+        _steady(tx, end, n, 1, f&quot;{lane} idle TX&quot;)
+        _steady(en, end, n, 0, f&quot;{lane} idle OE&quot;)
+        if decoded != bytes(packets[lane]):
+            raise ValueError(f&quot;{lane} payload {decoded.hex()}, expected {bytes(packets[lane]).hex()}&quot;)
+        result[lane] = dict(hex=decoded.hex(), starts=starts, gaps=gaps)
+    return result
+
+
+if __name__ == &quot;__main__&quot;:
+    # Synthetic wires only. Drive the ignored bits throughout.
+    raw = bytearray(b&quot;\xf3\x28\x28&quot; * 113000)
+    first = dict(A=20, B=22, C=30, D=38, E=40)
+    packets = {k: bytes([0x55, 0xff, i]) for i, k in enumerate(PORTS)}
+    for k, (out, pad, w) in PORTS.items():
+        t = first[k]
+        for byte, pause in zip(packets[k], (1, 30, 0)):
+            raw[3 * (t - 1) + 1] |= 1 &lt;&lt; pad
+            for j in range(10 * w):
+                if j &lt; 9 * w and not (byte &lt;&lt; 1) &amp; (1 &lt;&lt; (j // w)):
+                    raw[3 * (t + j)] &amp;= ~(1 &lt;&lt; out)
+                raw[3 * (t + j) + 1] |= 1 &lt;&lt; pad
+            t += 10 * w + pause
+    good = check(raw, packets, first)
+    if any(r[&quot;gaps&quot;] != [1, 30] for r in good.values()):
+        raise RuntimeError(&quot;gap measurement&quot;)
+    print(good)
+    for label, tick, length, column, bit, reason in [
+        (&quot;OE dropout during low TX&quot;, 21, 1, 1, 0, &quot;A active OE&quot;),
+        (&quot;valid different byte&quot;, 3022, 3000, 0, 4, &quot;B payload&quot;),
+        (&quot;one tick late edge&quot;, 2530, 1, 0, 6, &quot;C cell 1&quot;),
+    ]:
+        bad = raw.copy()
+        for t in range(tick, tick + length):
+            bad[3 * t + column] ^= 1 &lt;&lt; bit
+        try:
+            check(bad, packets, first)
+        except ValueError as exc:
+            if reason not in str(exc):
+                raise
+            print(label, &quot;rejected:&quot;, exc)
+        else:
+            raise RuntimeError(&quot;accepted &quot; + label)
+</pre></article>
+<article class="srcpage" id="source-testdeltapredictionmd"><p class="source-path"><a href="test/delta/prediction.md" target="_blank" rel="noopener noreferrer">test/delta/prediction.md</a> · Use Back to return.</p><h1 id="source-testdeltapredictionmd--delta-strobe--frozen-pre-test-prediction">Delta strobe · frozen pre-test prediction</h1>
+<p>I used the supplied spec, programmer documentation and assembler only. F is a single 29-word page-0 entry, count 1, map 0. There is no configuration, link, service, deadline or restart. Leave the cold default deadline disabled. The complete 512-byte F bank, including padding, hashes to <code>a3d1ee8b015a51cc3f0151ae9c4604abb9763f34d221682470ffa2570b5570f5</code> with SHA-256. A–E HALTs in the assembly check merely stand in for peers.</p>
+<p>Let P denote private byte 0, initially zero. L is the PUSH station label and S is the eight-bit snapshot. Times below are settled rising-edge ticks at 60 MHz. One tick is 1/60 microsecond. All additions to r use the package rising transition ending the low strobe.</p>
+<div class="table"><table class=""><thead><tr><th>Condition</th><th>UIO5</th><th>Successful terminal</th><th>New P and sole host result</th></tr></thead><tbody>
+<tr><td>w in 224–255 or 257–288</td><td>always released</td><td>HALT at r+10</td><td>old P</td></tr>
+<tr><td>w = 256 and S = P</td><td>always released</td><td>HALT at r+258</td><td>old P</td></tr>
+<tr><td>w = 256 and S differs</td><td>reply below</td><td>PSTORE at r+592</td><td>S</td></tr>
+</tbody></table></div>
+<p>UIO3 has OE=0 throughout. For the reply form a 17-bit sequence by concatenating a single zero, L[7:0], and (P XOR S)[7:0], each byte MSB first using P before commit. For cell i=0..16, over [r+320+16i, r+336+16i) UIO5 sinks low (OE=1, data=0) for zero and releases (OE=0) for one. It releases at all other times, including r+592. A released wire reads high under the specified pull-up. Adjacent equal symbols need no transition. No high drive, no extra response, no fault. Label changes alone cannot cause a reply. The last possible terminal is c+1232, before the next PUSH. A host POP must snapshot after the terminal for the new result.</p>
+<h2 id="source-testdeltapredictionmd--timing-argument">Timing argument</h2>
+<ul>
+<li>The first WAIT polls at START+2 for 512 ticks. With normal prompt launch it covers the package low arriving at t+3 for the whole 64..384 range. In fact any START between c and c+65 works. Its following STAMP records the match. The high WAIT starts at t+7, matching at r+3 after w−4 ticks, within its 384-tick budget. UIO synchronization and job origin cancel in the timestamp difference. Comparing the two low bytes via XOR admits multiples of 256, exactly one allowed width. The match after high gives STAMP at r+4, then X_TLO, X_XOR_RX and JXZ at r+7. Invalid widths go straight to PLOAD, RX_X, HALT without sampling data.</li>
+<li>The taken branch costs two ticks. DELAY 54 at r+9 puts the first TAKE at r+63. Eight issues 24 ticks apart sample package ticks r+60+24i for i=0..7, the centers of the 24-tick cells. The TAKEs overwrite all eight bits of RX. The last LOOP falls through in one tick. PLOAD at r+254 and XOR at r+255 produce the mask in X, leaving S in RX. The zero branch at r+256 bypasses drive and store.</li>
+<li>A changed snapshot gives PAYLOAD at r+257, DELAY 62 at r+258 and the start PIN at r+320. SEND issues at r+336+16i for L and r+464+16i for the mask. SEND holds 14 ticks, the taken LOOP takes two. The final fall-through of each loop saves one tick for TX_X at r+463 or X_RX at r+591. PSTORE at r+592 simultaneously publishes S, commits S and releases the pad.</li>
+</ul>
+<p>This prediction assumes the documented synchronous digital input delay, accepted PUSH, available queue capacity, continuous enable, no reset and a fault-free unpaused F. The program does not check data integrity or detect out-of-scope pulses that alias modulo 256. Missing edges can fault on poll timeout. No analog timing or metastability prediction.</p>
+<h2 id="source-testdeltapredictionmd--development-record">Development record</h2>
+<p>First assembly and first model run passed without revisions. The assembler warns of input-dependent polling and branching, so its 13..1489 generic path bounds do not establish the external schedule. <code>python3 -B assemble.py</code> reproduces the numeric listing and byte round-trip. <code>python3 -B timing.py</code> checks the decoded instructions against the formulas above with illustrative START=c+4. It covers all 20,865 gap/width pairs at one changed snapshot and all 65,536 old/new byte pairs at one valid arrival with varying labels, not their Cartesian product. This is a programmer-side arithmetic model only. No challenge vectors, RTL, gate runs or peer programs were available to me.</p></article>
+<article class="srcpage" id="source-testdeltareceiptjson"><h1>test/delta/receipt.json</h1><p>Use Back to return.</p><pre>{
+  &quot;live&quot;: {
+    &quot;inputs&quot;: {
+      &quot;stim.txt&quot;: &quot;e59c701f47cf168d44850d315fca85a2ec684ca3fe1a450b2d70958b072834a4&quot;,
+      &quot;calls.json&quot;: &quot;ba12f8eeaa83f66922a30c92ca2ea6f08a7f9c0ff761ef956ab9c4d64e76c41b&quot;
+    },
+    &quot;capture&quot;: {
+      &quot;rtl&quot;: &quot;72615385666dc1be8138238c2c7cec3eb3b8717fa7984f1ac65b27f209b5bf64&quot;,
+      &quot;gate&quot;: &quot;72615385666dc1be8138238c2c7cec3eb3b8717fa7984f1ac65b27f209b5bf64&quot;
+    }
+  },
+  &quot;old&quot;: {
+    &quot;inputs&quot;: {
+      &quot;stim.txt&quot;: &quot;efdd848d46f50b137035a7f26eb5c47bec8980768e96d673978c2b01c632e966&quot;,
+      &quot;calls.json&quot;: &quot;bdcaa9431e4a8d25695ff32258fa32339a796fb5ae8106a44d77158a7364513a&quot;
+    },
+    &quot;capture&quot;: {
+      &quot;rtl&quot;: &quot;a385422ded42ca5b282ac78a6ab2751a9b897f013eb50599825b4dedd2953c82&quot;,
+      &quot;gate&quot;: &quot;a385422ded42ca5b282ac78a6ab2751a9b897f013eb50599825b4dedd2953c82&quot;
+    }
+  },
+  &quot;firmware_bank&quot;: &quot;a3d1ee8b015a51cc3f0151ae9c4604abb9763f34d221682470ffa2570b5570f5&quot;,
+  &quot;netlist&quot;: &quot;76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085&quot;,
+  &quot;bench&quot;: &quot;16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a&quot;,
+  &quot;profile&quot;: &quot;c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f&quot;,
+  &quot;base&quot;: &quot;0d67b918651a6b3f7a7e3b6c914135c7e646eb7d&quot;,
+  &quot;trial&quot;: {
+    &quot;F.asm&quot;: &quot;0972c1218b18880be07e6aeeb02ac36d877d5f8a5d5e4571a7021beda18a5d8b&quot;,
+    &quot;spec.md&quot;: &quot;cc08d00bfa86e5e2d2638695bd5697112dc28043b8885fcf6190c1b924391492&quot;,
+    &quot;prediction.md&quot;: &quot;1ca673d46593222f8c7af81b7303a4d6d91f5d8d04ef6f9e8e23870ca3fc01bf&quot;,
+    &quot;vectors.csv&quot;: &quot;88a9f605814120f50dff7376bb27bbe4f240a11fb9a3444a3230bf738c569aab&quot;,
+    &quot;predictions.csv&quot;: &quot;3005512887646e4a62e10b77e86d585e9970dcdb11968763aefad3764e41ec74&quot;,
+    &quot;extract.py&quot;: &quot;98e17b6a29d6d82dbb4058f93f41159973199e71217222b1633d6eea90bd1604&quot;,
+    &quot;uart.py&quot;: &quot;5da8fcb2d4eefa22ad16ece7c93c68d1044ee2840002cc4d8aca6c93b7dc73d5&quot;,
+    &quot;predict.py&quot;: &quot;79d368f7e3f3c04e52689c3a9ff9be5fa2095a00f2513803438edcd785c3e283&quot;
+  },
+  &quot;probe&quot;: {
+    &quot;inputs&quot;: {
+      &quot;stim.txt&quot;: &quot;c640ddc7132eda0807e08cba6776423301cd35ad40607f5950f8317f317bafbc&quot;,
+      &quot;calls.json&quot;: &quot;142e47963f9b1801a5b859cbedcf93b04afb3f7afc7271be62ef92a4add2dfc3&quot;
+    },
+    &quot;capture&quot;: {
+      &quot;rtl&quot;: &quot;f5e8cb467584be335e6f714f5fc349cf15a2189157dfa9dafe273672dba89761&quot;,
+      &quot;gate&quot;: &quot;f5e8cb467584be335e6f714f5fc349cf15a2189157dfa9dafe273672dba89761&quot;
+    }
+  }
+}
+</pre></article>
+<article class="srcpage" id="source-testdeltavectorscsv"><h1>test/delta/vectors.csv</h1><p>Use Back to return.</p><pre>c,t,w,snapshot,label
+0,64,255,250,133
+1700,1764,256,250,151
+3400,3784,256,250,255
+5100,5484,257,77,126
+6800,7121,256,250,15
+8500,8884,256,77,0
+10200,10452,224,0,133
+11900,12050,256,255,136
+13600,13792,256,255,0
+15300,15684,288,0,52
+17000,17356,256,0,255
+18700,18962,254,169,121
+20400,20566,256,169,131
+22100,22435,258,235,148
+23800,23897,256,169,22
+25500,25656,256,235,0
+27200,27453,255,0,56
+28900,29153,256,0,217
+30600,30949,256,255,49
+32300,32483,256,1,95
+</pre></article>
+<article class="srcpage" id="source-testdeltaspecmd"><p class="source-path"><a href="test/delta/spec.md" target="_blank" rel="noopener noreferrer">test/delta/spec.md</a> · Use Back to return.</p><h1 id="source-testdeltaspecmd--delta-strobe">Delta strobe</h1>
+<p>A remote contact bank sends a snapshot. Report changed contacts only after a correctly timed strobe. This is a new digital exercise for Atlas 6AD8, not an external bus standard.</p>
+<p>Use F alone, default pin map, page 0, at most 256 words, 60 MHz. Each request is one ordinary unpaused one-byte PUSH. The byte is an opaque station label, any value. Other lanes may be busy. No routes, listener, F service, extra host hints or restart between requests. The last accepted snapshot starts at zero after cold boot and persists across jobs regardless of station label.</p>
+<p>Times are integer core ticks at the package. An interval [a,b) includes a and excludes b. Apply inputs before the rising edge. Check outputs after settlement on the same tick. UIO3 is always input only. UIO5 is an open-drain reply with ideal pull-up, one by release and zero by sinking. Both wires idle high. There is no external driver on UIO5.</p>
+<ul>
+<li>Let c be the tick when host CS rises to close the accepted PUSH. The peer starts by lowering UIO3 at t, 64 to 384 ticks after c inclusive. It raises UIO3 at r = t + w. The width w is an integer from 224 through 288. Only 256 qualifies.</li>
+<li>UIO3 stays high for 48 ticks starting at r. Then the peer sends an arbitrary snapshot byte MSB first, eight contiguous 24-tick cells starting at r + 48. It returns high at r + 240. Every request has this complete shape even if its width is wrong.</li>
+<li>On a qualifying strobe accept the snapshot. If it differs from the previous accepted snapshot, transmit exactly one reply starting at r + 320. Send one low start cell, the station label MSB first, then the eight-bit changed-contact mask MSB first (prior XOR new). All 17 cells are 16 ticks. Release from r + 592. No other drive is allowed. Repeated snapshots and mistimed strobes give no reply at all. A mistimed strobe must leave the stored snapshot unchanged.</li>
+<li>Finish normally by r + 700. The one fault-free host result must be the currently stored snapshot, including on silence. The host drains it before the next request. Consecutive c ticks are at least 1,536 ticks apart.</li>
+</ul>
+<p>Out of scope are missing edges, other pulse widths, noisy data cells and analog margins. Only strobe width qualifies the frame. There is no data checksum.</p></article>
+<article class="srcpage" id="source-testdeltapredictionscsv"><h1>test/delta/predictions.csv</h1><p>Use Back to return.</p><pre>index,c,rise,decision,pop,start,reply,sink_ticks
+0,0,319,reject,0,-,,0
+1,1700,2020,emit,250,2340,01001011111111010,96
+2,3400,4040,repeat,250,-,,0
+3,5100,5741,reject,250,-,,0
+4,6800,7377,repeat,250,-,,0
+5,8500,9140,emit,77,9460,00000000010110111,176
+6,10200,10676,reject,77,-,,0
+7,11900,12306,emit,255,12626,01000100010110010,176
+8,13600,14048,repeat,255,-,,0
+9,15300,15972,reject,255,-,,0
+10,17000,17612,emit,0,17932,01111111111111111,16
+11,18700,19216,reject,0,-,,0
+12,20400,20822,emit,169,21142,01000001110101001,160
+13,22100,22693,reject,169,-,,0
+14,23800,24153,repeat,169,-,,0
+15,25500,25912,emit,235,26232,00000000001000010,240
+16,27200,27708,reject,235,-,,0
+17,28900,29409,emit,0,29729,01101100111101011,96
+18,30600,31205,emit,255,31525,00011000111111111,96
+19,32300,32739,emit,1,33059,00101111111111110,64
 </pre></article>
 <article class="srcpage" id="source-examplesextensionseepromcasepy"><h1>examples/extensions/eeprom/case.py</h1><p>Use Back to return.</p><pre>&quot;&quot;&quot;Fixed host launches. All EEPROM commands and write data come from the bus.&quot;&quot;&quot;
 import json
@@ -59572,272 +60849,6 @@ if __name__==&#x27;__main__&#x27;:
         p.error(&#x27;use --dates only on exported stream checks&#x27;)
     try:stage_run(a.stage,a.source,a.output,a.pdk_root,a.dates)
     except (OSError,ValueError,KeyError) as exc:sys.exit(&#x27;HOLD. &#x27;+str(exc))
-</pre></article>
-<article class="srcpage" id="source-testformalrunpy"><h1>test/formal/run.py</h1><p>Use Back to return.</p><pre># SPDX-License-Identifier: Apache-2.0
-&quot;&quot;&quot;Run Atlas single-clock induction, witnesses and a required negative control.&quot;&quot;&quot;
-import argparse
-from hashlib import sha256
-import json
-from pathlib import Path
-import subprocess
-import sys
-from tempfile import TemporaryDirectory
-
-HERE = Path(__file__).resolve().parent
-MANIFEST = &#x27;9faf555c4f645cfc74de72ffeb3eaf58dc43cf769765dda71fdb02451e2ee07a&#x27;
-SUCCESS = &#x27;SAT proof finished - no model found: SUCCESS!&#x27;
-WITNESS = &#x27;SAT solving finished - model found:&#x27;
-FAILURE = &#x27;SAT proof finished - model found: FAIL!&#x27;
-TOPS = {&#x27;bridge&#x27;: (&#x27;state_port&#x27;, &#x27;state_port&#x27;), &#x27;queue&#x27;: (&#x27;queue&#x27;, &#x27;proto_queue&#x27;),
-        &#x27;link&#x27;: (&#x27;link&#x27;, &#x27;proto_link&#x27;), &#x27;engine&#x27;: (&#x27;engine&#x27;, &#x27;proto_engine&#x27;)}
-
-
-def require(condition, why):
-    if not condition:
-        raise ValueError(why)
-
-
-def frozen():
-    raw = Path(&#x27;evidence/design.json&#x27;).read_bytes()
-    require(sha256(raw).hexdigest() == MANIFEST, &#x27;unexpected design manifest&#x27;)
-    files = {}
-    for name, digest in json.loads(raw)[&#x27;sources&#x27;].items():
-        if name.startswith(&#x27;src/&#x27;):
-            data = Path(name).read_bytes()
-            require(sha256(data).hexdigest() == digest, &#x27;changed &#x27; + name)
-            files[Path(name).stem] = data.decode()
-    return files
-
-
-def point(tick, **values):
-    return &#x27; &#x27;.join(f&#x27;-set-at {tick} {key} {value}&#x27; for key, value in values.items())
-
-
-def show(names):
-    return &#x27; &#x27;.join(&#x27;-show &#x27; + name for name in names.split())
-
-
-def bridge_examples():
-    seq = point(1, clear=1)
-    for t in range(2, 6):
-        seq += &#x27; &#x27; + point(t, clear=0, done_a=1, busy_b=0, fault_b=0,
-                           allow_b=int(t == 5), word_a=0xc520, x_a=17*(t-1))
-    view = show(&#x27;clear done_a allow_b x_a launch_b payload_b tail f_second rejected f_ok&#x27;)
-    yield &#x27;refill&#x27;, 6, seq + &#x27; &#x27; + point(6, f_goal=1), view
-    yield &#x27;drop&#x27;, 6, seq, view + &#x27; -show f_lost&#x27;
-
-
-def queue_examples():
-    view = show(&#x27;push data count start stage done fault tx_used rx_used staged tx_head forward_data&#x27;)
-    for fails in (True, False):
-        n = 10 if fails else 16
-        seq = [&#x27;-set f_env 1&#x27;, point(1, clear=1)]
-        for t in range(2, n + 1):
-            phase = (t - 6) % 5
-            end = t &gt;= 6 and phase == 4
-            seq.append(point(t, clear=0, count=4, paused=0, step=0, commit=0, pop=0,
-                             push=int(t &lt; 6 or (t == 9 if fails else t in (6,7,8,9,11,12,13,14))),
-                             data=0xa5 if t == 9 else t, result=t+10,
-                             stage=int(6 &lt; t &lt; n and 1 &lt;= phase &lt;= 3 and not (fails and t == 9)),
-                             done=int(end and not fails), fault=5 if fails and t == 9 else 0))
-        goal = &#x27;f_fault_goal&#x27; if fails else &#x27;f_full_goal&#x27;
-        seq.append(point(n, **{goal: 1}))
-        yield &#x27;fault&#x27; if fails else &#x27;full&#x27;, n, &#x27; &#x27;.join(seq), view
-
-
-def engine_examples():
-    seq = [point(1, clear=1), &#x27;-set deadline_code 127 -set count 1 -set entry_pc 0&#x27;]
-    for t in range(2, 7):
-        seq.append(point(t, clear=0, start=int(t == 2),
-                         instruction=0x1600 if t == 3 else 0xffff))
-    seq.extend([point(5, f_driving=1), point(6, f_goal=1)])
-    yield &#x27;release&#x27;, 6, &#x27; &#x27;.join(seq), show(&#x27;clear start busy issue_word u_data u_oe dout fault&#x27;)
-
-
-def link_examples():
-    for header,name in [(0x6ad9,&#x27;bad-profile&#x27;),(0x6ad8,&#x27;good-profile&#x27;)]:
-        seq = [point(1, clear=1)]
-        for t in range(2, 38):
-            edge = 4 &lt;= t &lt;= 34 and t % 2 == 0
-            bit = (header &gt;&gt; ((34-t)//2)) &amp; 1 if edge else 0
-            seq.append(point(t, clear=0, cs_n=int(t == 2 or t &gt;= 36), stb=int(edge), din=bit))
-        seq.extend([point(34, f_cold=1), point(35, state=int(header==0x6ad8)),
-                    point(37, f_denied_boot=1)])
-        yield name, 37, &#x27; &#x27;.join(seq), show(&#x27;clear cs_n stb din state bit_index live dout&#x27;)
-    view = show(&#x27;cs_n stb state live mismatch update_ok commit push image backup dout phase&#x27;)
-    for scenario in (&#x27;install&#x27;, &#x27;prelatched-mismatch&#x27;, &#x27;revoked&#x27;, &#x27;grant&#x27;):
-        seq = [&#x27;-set clear 0&#x27;, point(1, cs_n=0, stb=1, update_ok=1),
-               point(2, cs_n=0, stb=0), point(3, cs_n=1, stb=0, update_ok=int(scenario != &#x27;revoked&#x27;)),
-               point(4, cs_n=1, stb=0)]
-        if scenario == &#x27;grant&#x27;:
-            seq.extend([point(1, f_at_frame=1), point(3, f_grant=1), point(4, f_ok=1)])
-        else:
-            seq.append(point(1, f_at_go=1, mismatch=int(scenario == &#x27;prelatched-mismatch&#x27;)))
-            seq.append(point(4, **{&#x27;f_installed&#x27; if scenario == &#x27;install&#x27; else &#x27;f_refused&#x27;: 1}))
-        yield scenario, 4, &#x27; &#x27;.join(seq), view
-
-
-def variants(case):
-    if case == &#x27;link&#x27;:
-        yield case, &#x27;-set LANES 6&#x27;
-    elif case == &#x27;engine&#x27;:
-        for lanes, masks in [(&#x27;A&#x27;, (3, 7, 1, 1)), (&#x27;BD&#x27;, (1, 1, 1, 1)),
-                             (&#x27;C&#x27;, (1, 1, 3, 1)), (&#x27;E&#x27;, (0, 1, 1, 1)),
-                             (&#x27;F&#x27;, (0, 0, 3, 0))]:
-            yield &#x27;engine-&#x27; + lanes, &#x27; &#x27;.join(
-                f&#x27;-set {k} {v}&#x27; for k, v in zip((&#x27;IN_MASK&#x27;,&#x27;OUT_MASK&#x27;,&#x27;U_MASK&#x27;,&#x27;IDLE&#x27;), masks))
-    else:
-        yield case, &#x27;&#x27;
-
-
-def jobs(files, case):
-    src, top = TOPS[case]
-    monitor = (HERE / (case + &#x27;.svh&#x27;)).read_text(encoding=&#x27;utf-8&#x27;)
-    require(files[src].count(&#x27;endmodule&#x27;) == 1, &#x27;monitor insertion point&#x27;)
-    design = files[src].replace(&#x27;endmodule&#x27;, &#x27;\n&#x27; + monitor + &#x27;\nendmodule&#x27;)
-    if case == &#x27;engine&#x27;:
-        design = files[&#x27;word_legal&#x27;] + files[&#x27;codec&#x27;] + design
-    for label, params in variants(case):
-        cfg = f&#x27;chparam {params} {top}\n&#x27; if params else &#x27;&#x27;
-        prep = (f&#x27;read_verilog -sv dut.sv\n{cfg}hierarchy -check -top {top}\n&#x27;
-                &#x27;proc\nflatten\nopt\nmemory\nopt_clean\ncheck -assert\n&#x27;)
-        sat = prep + &#x27;sat -timeout 15 &#x27;
-        # One universal implication includes reset establishment and preservation.
-        proof = &#x27;-seq 2 -set-at 1 f_pre 1 -prove f_ok 1 -prove-skip 1 -verify&#x27;
-        yield label + &#x27;/induction&#x27;, design, sat + proof, SUCCESS
-        examples = {&#x27;bridge&#x27;: bridge_examples, &#x27;queue&#x27;: queue_examples,
-                    &#x27;link&#x27;: link_examples, &#x27;engine&#x27;: engine_examples}
-        for name, n, constraints, view in examples[case]():
-            cmd = f&#x27;{sat}-seq {n} {constraints} {view}&#x27;
-            if name == &#x27;drop&#x27;:
-                before = &#x27;if (accept) tail &lt;= x_a;&#x27;
-                require(design.count(before) == 1, &#x27;mutation site&#x27;)
-                mutant = design.replace(before, &#x27;if (accept) tail &lt;= tail;&#x27;)
-                cmd += f&#x27; -prove f_ok 1 -prove-skip {n-1} -falsify&#x27;
-                yield label + &#x27;/drop&#x27;, mutant, cmd, FAILURE
-            else:
-                yield label + &#x27;/&#x27; + name, design, cmd, WITNESS
-
-
-def check_output(output, expected):
-    results = [s.strip() for s in output.splitlines()
-               if s.strip().startswith((&#x27;SAT proof finished&#x27;, &#x27;SAT solving finished&#x27;))]
-    require(results == [expected] and &#x27;timeout&#x27; not in output.lower().replace(&#x27;-timeout&#x27;, &#x27;&#x27;),
-            &#x27;absent, ambiguous or wrong SAT result &#x27; + repr(results))
-
-
-def execute(job, verbose):
-    label, design, script, expected = job
-    print(label, end=&#x27;  &#x27;, flush=True)
-    with TemporaryDirectory(prefix=&#x27;atlas-sat-&#x27;) as temp:
-        Path(temp, &#x27;dut.sv&#x27;).write_text(design, encoding=&#x27;utf-8&#x27;)
-        Path(temp, &#x27;task.ys&#x27;).write_text(script + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)
-        proc = subprocess.run([&#x27;yosys&#x27;, &#x27;-Q&#x27;, &#x27;-T&#x27;, &#x27;-s&#x27;, &#x27;task.ys&#x27;], cwd=temp,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, timeout=40)
-        try:
-            require(proc.returncode == 0, &#x27;yosys exited &#x27; + str(proc.returncode))
-            check_output(proc.stdout, expected)
-        except ValueError:
-            print(proc.stdout[-5000:], file=sys.stderr)
-            raise
-        print({SUCCESS:&#x27;proved&#x27;, WITNESS:&#x27;witness&#x27;, FAILURE:&#x27;expected counterexample&#x27;}[expected])
-        if verbose:
-            print(proc.stdout[proc.stdout.index(expected):].rstrip())
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(&#x27;--only&#x27;, choices=TOPS)
-    parser.add_argument(&#x27;--verbose&#x27;, action=&#x27;store_true&#x27;, help=&#x27;print SAT model tables&#x27;)
-    parser.add_argument(&#x27;--check&#x27;, action=&#x27;store_true&#x27;, help=&#x27;prepare in memory only, no SAT&#x27;)
-    opts = parser.parse_args()
-    files = frozen()
-    tasks = [job for case in ([opts.only] if opts.only else TOPS) for job in jobs(files, case)]
-    if opts.check:
-        print(&#x27;Frozen sources match. Prepared&#x27;, len(tasks), &#x27;tasks. No solver run.&#x27;)
-        return
-    for job in tasks:
-        execute(job, opts.verbose)
-    print(&#x27;All&#x27;, len(tasks), &#x27;expected SAT outcomes confirmed.&#x27;)
-
-
-if __name__ == &#x27;__main__&#x27;:
-    try:
-        main()
-    except (OSError, ValueError, subprocess.TimeoutExpired) as err:
-        sys.exit(&#x27;ERROR &#x27; + str(err))
-</pre></article>
-<article class="srcpage" id="source-testformallimitsvh"><h1>test/formal/limit.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
-// Count down from an independent launch budget. Deadline configuration must
-// remain stable until completion. The watchdog does not need a responsive peer.
-reg [16:0] credit;
-reg [6:0] code;
-function [16:0] budget;
-    input [6:0] c;
-    begin budget = c == 127 ? 17&#x27;d65536 : (17&#x27;d1 + c)*8 + 1; end
-endfunction
-wire final_tick = credit == 1;
-wire relation = !busy || (credit != 0 &amp;&amp; credit &lt;= budget(code) &amp;&amp; credit + {1&#x27;b0,age} == budget(code)
-    &amp;&amp; deadline_due == (code != 127 &amp;&amp; final_tick));
-(* keep *) wire p_pre = clear || (relation &amp;&amp; (!busy || deadline_code == code));
-
-reg p_busy, p_stop, p_boundary;
-always @(posedge clk) begin
-    if (!busy) begin
-        code &lt;= deadline_code;
-        credit &lt;= budget(deadline_code);
-    end else credit &lt;= credit - 1&#x27;b1;
-    p_busy &lt;= !clear &amp;&amp; (busy ? !(done || fault != 0) : start);
-    p_stop &lt;= clear || (busy &amp;&amp; (done || fault != 0));
-    p_boundary &lt;= clear || !busy || !final_tick ||
-        (fault == (code == 127 ? 3 : 5) &amp;&amp; !done &amp;&amp; !execute &amp;&amp; !stage);
-end
-(* keep *) wire p_ok = relation &amp;&amp; p_boundary &amp;&amp; busy == p_busy &amp;&amp;
-    (!p_stop || (u_oe == 0 &amp;&amp; dout == IDLE));
-</pre></article>
-<article class="srcpage" id="source-testformaldrainsvh"><h1>test/formal/drain.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
-// Policy at the queue interface after a fault. One action per active edge.
-// Remaining actions = each RX pop, optional TX discard, and one recovery.
-wire [3:0] cost = rx_used + (tx_used != 0) + stopped;
-wire needs_pop = rx_used != 0;
-wire needs_drop = !needs_pop &amp;&amp; tx_used != 0;
-wire needs_recover = !needs_pop &amp;&amp; tx_used == 0;
-wire request = pop == needs_pop &amp;&amp; purge == needs_drop &amp;&amp; recover == needs_recover;
-wire quiet = !clear &amp;&amp; !busy &amp;&amp; !push &amp;&amp; !stage &amp;&amp; !done &amp;&amp; fault == 0;
-(* keep *) wire p_pre = quiet &amp;&amp; stopped &amp;&amp; tx_used &lt;= 8 &amp;&amp; rx_used &lt;= 8 &amp;&amp; request;
-reg [3:0] next_cost, want_rx, want_tx;
-reg admissible;
-always @(posedge clk) begin
-    next_cost &lt;= cost - 1&#x27;b1;
-    want_rx &lt;= needs_pop ? rx_used - 1&#x27;b1 : 0;
-    want_tx &lt;= needs_drop ? 0 : tx_used;
-    admissible &lt;= !start &amp;&amp; (!purge || purgeable) &amp;&amp; (!recover || recoverable);
-end
-(* keep *) wire p_ok = admissible &amp;&amp; cost == next_cost &amp;&amp; tx_used == want_tx &amp;&amp; rx_used == want_rx &amp;&amp;
-    (next_cost != 0 ? stopped : (!stopped &amp;&amp; tx_used == 0 &amp;&amp; rx_used == 0));
-</pre></article>
-<article class="srcpage" id="source-testformalloadsvh"><h1>test/formal/load.svh</h1><p>Use Back to return.</p><pre>// SPDX-License-Identifier: Apache-2.0
-// The count contract starts as two groups, A-D and E-F, sent in order.
-wire [5:0] good_counts;
-genvar j;
-generate for (j=0;j&lt;6;j=j+1) begin : c
-    wire [3:0] n = counts[j*4+:4];
-    assign good_counts[j] = n &gt;= 1 &amp;&amp; n &lt;= 8;
-end endgenerate
-wire p_valid = live ? &amp;good_counts :
-    state == IDLE ? 1&#x27;b1 :
-    state == LOAD &amp;&amp; (word_index == 2045 || word_index == 2046) ? 1&#x27;b1 :
-    state == LOAD &amp;&amp; word_index == 2047 ? &amp;good_counts[5:2] :
-    (state == LOAD || state == VERIFY || state == GO || state == PENDING) &amp;&amp; &amp;good_counts;
-// Check necessity as well as exclusion. This proves the link interface only.
-wire p_edge = !clear &amp;&amp; !cs_n &amp;&amp; stb &amp;&amp; !prev_stb &amp;&amp; state == LOAD &amp;&amp;
-    bit_index == 15 &amp;&amp; age &lt; 63 &amp;&amp; word_index &lt; 1536;
-reg p_write;
-always @(posedge clk) p_write &lt;= (we == p_edge)
-    &amp;&amp; (!p_edge || (addr == word_index &amp;&amp; wdata == {shift[14:0],din}));
-(* keep *) wire p_pre = clear || p_valid;
-(* keep *) wire p_ok = p_valid &amp;&amp; p_write;
 </pre></article>
 <footer><a id="previous"></a><a id="next"></a></footer>
 </main></div>

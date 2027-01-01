@@ -1,0 +1,47 @@
+{
+  "live": {
+    "inputs": {
+      "stim.txt": "e59c701f47cf168d44850d315fca85a2ec684ca3fe1a450b2d70958b072834a4",
+      "calls.json": "ba12f8eeaa83f66922a30c92ca2ea6f08a7f9c0ff761ef956ab9c4d64e76c41b"
+    },
+    "capture": {
+      "rtl": "72615385666dc1be8138238c2c7cec3eb3b8717fa7984f1ac65b27f209b5bf64",
+      "gate": "72615385666dc1be8138238c2c7cec3eb3b8717fa7984f1ac65b27f209b5bf64"
+    }
+  },
+  "old": {
+    "inputs": {
+      "stim.txt": "efdd848d46f50b137035a7f26eb5c47bec8980768e96d673978c2b01c632e966",
+      "calls.json": "bdcaa9431e4a8d25695ff32258fa32339a796fb5ae8106a44d77158a7364513a"
+    },
+    "capture": {
+      "rtl": "a385422ded42ca5b282ac78a6ab2751a9b897f013eb50599825b4dedd2953c82",
+      "gate": "a385422ded42ca5b282ac78a6ab2751a9b897f013eb50599825b4dedd2953c82"
+    }
+  },
+  "firmware_bank": "a3d1ee8b015a51cc3f0151ae9c4604abb9763f34d221682470ffa2570b5570f5",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "bench": "16499024578a69b96ee5fe6f0551b1fcd1aa081e3c222a29d715a7585432e57a",
+  "profile": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+  "base": "0d67b918651a6b3f7a7e3b6c914135c7e646eb7d",
+  "trial": {
+    "F.asm": "0972c1218b18880be07e6aeeb02ac36d877d5f8a5d5e4571a7021beda18a5d8b",
+    "spec.md": "cc08d00bfa86e5e2d2638695bd5697112dc28043b8885fcf6190c1b924391492",
+    "prediction.md": "1ca673d46593222f8c7af81b7303a4d6d91f5d8d04ef6f9e8e23870ca3fc01bf",
+    "vectors.csv": "88a9f605814120f50dff7376bb27bbe4f240a11fb9a3444a3230bf738c569aab",
+    "predictions.csv": "3005512887646e4a62e10b77e86d585e9970dcdb11968763aefad3764e41ec74",
+    "extract.py": "98e17b6a29d6d82dbb4058f93f41159973199e71217222b1633d6eea90bd1604",
+    "uart.py": "5da8fcb2d4eefa22ad16ece7c93c68d1044ee2840002cc4d8aca6c93b7dc73d5",
+    "predict.py": "79d368f7e3f3c04e52689c3a9ff9be5fa2095a00f2513803438edcd785c3e283"
+  },
+  "probe": {
+    "inputs": {
+      "stim.txt": "c640ddc7132eda0807e08cba6776423301cd35ad40607f5950f8317f317bafbc",
+      "calls.json": "142e47963f9b1801a5b859cbedcf93b04afb3f7afc7271be62ef92a4add2dfc3"
+    },
+    "capture": {
+      "rtl": "f5e8cb467584be335e6f714f5fc349cf15a2189157dfa9dafe273672dba89761",
+      "gate": "f5e8cb467584be335e6f714f5fc349cf15a2189157dfa9dafe273672dba89761"
+    }
+  }
+}

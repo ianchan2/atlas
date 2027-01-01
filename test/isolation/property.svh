@@ -48,6 +48,8 @@ wire rising = !r_prev_cs_q && !host[2] && host[0] && !r_prev_stb_q;
 wire eligible = r_paused_q[TGT] && r_t_drained && !r_t_owned;
 wire writable = eligible && !r_backup_q[TGT];
 wire reversible = eligible && r_backup_q[TGT];
+wire last_mark = rising && r_state_q==4 && r_bit_index_q==17 && {r_shift_q[16:0],host[1]}==MARK;
+(* keep *) wire skipped = last_mark && writable && r_state_d!=1;
 wire fresh = r_see_age < 63;
 wire last_go = rising && fresh && r_state_q==3 && r_bit_index_q==15;
 wire match_tag = {r_shift_q[14:0],host[1]} == (r_read_crc_q ^ KEY);
@@ -59,6 +61,7 @@ wire swap_close = close && (r_state_q==6 ||
 wire transfer = r_state_q==1 || r_state_q==2 || r_state_q==3 || r_state_q==6;
 wire load = r_state_q==1 && fresh && rising && r_bit_index_q==15;
 (* keep *) wire control_ok =
+    (!last_mark || (writable ? (r_state_d==1 && r_word_index_d=={TGT,8'b0}) : r_state_d==5)) &&
     (!last_go || r_state_d==(match_tag ? 6 : 0)) &&
     (!(close && r_state_q<4) || (!r_dout_d && r_state_d==0)) &&
     (!(r_state_q==0 && !r_prev_cs_q) || r_state_d==0) &&
@@ -85,13 +88,16 @@ localparam [15:0] TAG = 16'hb196 ^ KEY;
     !l_see_check_due && l_read_crc_q==16'hffff && r_lane_q==7 &&
     (r_state_q!=1 || r_shift_q[17:15]==MARK[2:0]) &&
     idle_pre && r_paused_q==ONE &&
-    (r_state_q==5 ? (r_image_q==ONE && r_backup_q==ONE && !r_see_mismatch && r_see_age==0 &&
+    (r_state_q==4 ? (r_image_q==0 && r_backup_q==0 && r_word_index_q==11'h7fd &&
+                     r_see_age==0 && !r_see_mismatch) :
+     r_state_q==5 ? (r_image_q==ONE && r_backup_q==ONE && !r_see_mismatch && r_see_age==0 &&
                      r_word_index_q==11'h7fd && r_bit_index_q==0) :
                    (r_image_q==0 && r_backup_q==0 && r_word_index_q=={TGT,8'b0} &&
                     (r_state_q==6 ? (r_see_age==6 && r_bit_index_q==0 && r_shift_q[15:0]==TAG) :
                                     (r_see_age==3 && !r_see_mismatch)))) &&
-    (r_state_q==5 || r_state_q==1 ? r_read_crc_q==16'hffff :
+    (r_state_q==4 || r_state_q==5 || r_state_q==1 ? r_read_crc_q==16'hffff :
                                     (r_read_crc_q ^ KEY)==TAG);
+(* keep *) wire enter = last_mark && writable;
 (* keep *) wire write_target = load && writable && r_word_index_q=={TGT,8'b0};
 (* keep *) wire tag_ok = last_go && writable && {r_shift_q[14:0],host[1]}==TAG;
 (* keep *) wire tag_bad = last_go && writable && {r_shift_q[14:0],host[1]}==(TAG ^ 16'b1);

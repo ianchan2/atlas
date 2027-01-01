@@ -7,6 +7,8 @@ are proposed triggers, not results. Check which property actually fails.
 """
 
 MUTANTS = {
+    # No accepted live transfer can start, even for a writable target.
+    "ignore_marker": ("src/link.v", "wire marker = ", "wire marker = 1'b0 && "),
     # Clean successful B install. B still flips, but so do C's image and
     # (if not already set) backup. Compare next state without assuming it.
     "install_spill": (

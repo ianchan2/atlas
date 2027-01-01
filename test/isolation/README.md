@@ -32,9 +32,9 @@ Choose a fresh directory outside the checkout, or omit `--logs`. Omit `--all-lan
 
 [The driver](run.py) hashes the RTL, flattens the wrapper and exposes all 3,462 flop bits and seven memory interfaces. It ties shared current state across two copies and checks **next** state. Three proofs per target cover pending-event preservation, peer isolation and management, and the idle case. These one-edge implications repeat for any number of clocks from a related binary state. They do not establish convergence from cold boot, progress, CRC accumulation, macro internals, trace or host equality, or timing between clocks.
 
-The checks also predict tag acceptance, inactive half selection, close ACK and bank changes. Each target has eight single-edge witnesses, one per map. They exercise a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the last witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.
+The checks also predict marker entry or refusal, tag acceptance, inactive half selection, close ACK and bank changes. Each target has nine single-edge witnesses across all eight maps. They exercise marker entry, a write while a peer drives, good and bad tags, installation while a peer launches, rollback, mismatch rejection, retirement and installation with all five peers busy. For C–F the busy installation witness also requires the A/B listener armed. These are local decisions. They do not prove each history reachable from reset.
 
-Five [RTL edits](mutants.py) applied to both copies during B management must expose an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.
+Six [RTL edits](mutants.py) applied to both copies during B management must expose a disabled replacement marker, an extra C bank flip, rollback targeting A, an A memory write, lost A drive and a missed A launch. The drive fault must also be caught on A’s UIO4 during an F write on map 7.
 
 ## A reachable check
 

@@ -63,8 +63,19 @@ Run `python3 -IB ci/verify.py --replay` in a clean checkout before creating tuto
 Run `python3 -IB test/formal/run.py` with Yosys and `python3 -IB test/mutation/run.py` with Icarus Verilog. Neither uses the PDK. The [unit results](../evidence/units.txt) list the outcomes for those two suites and the values observed on each edited copy.
 
 - [Module safety](../test/formal/README.md) covers the bridge, queue, loader and execution engine. Eight induction checks passed, 14 witnesses reached their targets and a deliberately broken refill yielded a counterexample. Some short witnesses start from explicitly assumed states. The proofs cover local safety, with stated assumptions on the interfaces. Whole-chip progress remains outside their scope.
-- [Two copies of the wrapper](../test/isolation/README.md) agree on five neighbors’ outputs and enables throughout B-only management under explicit wiring, state and SRAM assumptions. Five deliberate RTL faults break this guarantee. A parity-preserving change that addresses A shows why the received command matters.
+- [Completion and recovery](../test/formal/limits.md) bound a running job with a fixed deadline setting and show how to drain an unlinked stopped queue in at most ten accepted actions. They also check for missing loader writes.
+- [Two copies of the wrapper](../test/isolation/README.md) agree on the other five lanes’ outputs and enables during management of any one unlinked lane on all eight maps, under stated wiring, state and SRAM assumptions. Six edited faults break the checks. The separate boot-to-replacement replay exercises B. A parity-preserving change that addresses A shows why the received command matters.
+- [RTL and routed gates](../test/equivalence.md) agree at 3,715 comparisons for one step with matched state and equal SRAM returns. This leaves independent power-up, memory behavior and timing outside the proof.
 - [Directed mutations](../test/mutation/README.md) change one RTL operator at a time. The four pristine benches passed 166 checks. Each of the 13 edits triggered the intended assertion. A compile error or simulator failure did not count as a detection. These targeted checks give no estimate of overall mutation coverage.
+
+To solve the four SAT suites locally, put Yosys on PATH and run these commands. The [manual workflow](../.github/workflows/formal.yml) pins a tool release and requires the full main commit ID. Offline replay uses `--check` to prepare the unit tasks only. It does not run a solver.
+
+```sh
+python3 -IB test/formal/run.py
+python3 -IB test/formal/progress.py
+python3 -IB test/isolation/run.py --all-lanes
+python3 -IB test/equiv.py
+```
 
 ## Between samples
 
@@ -92,6 +103,8 @@ Run `python3 -IB timed/turns.py` to check [bus turnaround](../timed/README.md#bu
 The response on F is already in the core tests. The table omits interpreter sweeps, deliberate corruptions of saved traces, earlier versions and repeated runs. A million clocks spent waiting for a slow input say little about the number of states covered. The fault examples show what each test can distinguish.
 
 The offline workflow checks stored observations and file digests without recompiling hardware. Of these clocks, 72,282,987 have saved pin streams. For seven of the core tests we ship inputs and digests instead. With the kit below, the [pin runner](../ci/pins.py) rebuilds the RTL and gate simulations of the first three rows and checks every trace against its original digest. Use `--list` to see the 36 cases without running them.
+
+A separate [Delta strobe trial](../test/delta/README.md) adds three 311,491-clock pairs outside this table. One replaces F, one leaves it idle during the transfer window and one probes job completion earlier. All use the same 20 requests. Run `python3 -IB test/delta/case.py` for the saved checks.
 
 ## A limit worth reproducing
 

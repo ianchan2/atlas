@@ -221,15 +221,15 @@ def run(label, files, logs, target, expanded):
                  'r_armed_a_q r_active_q r_see_mismatch r_bit_index_q r_read_crc_q')
         show = ' '.join('-show '+n for n in names.split())
         cmds = []
-        covers = COVERS + ['retired', 'install_busy'] if expanded else COVERS
+        covers = COVERS + (['retired', 'install_busy'] if expanded else []) + ['enter']
         if label == 'original':
             cmds.extend([sat+'-set event_pre 1 -prove event_next 1 -verify',
                          sat+'-set env 1 -prove ok 1 '+show+' -verify',
                          sat+'-set env 1 -set idle_pre 1 -prove idle_ok 1 '+show+' -verify'])
             for index, goal in enumerate(covers):
                 # No map constraints in any proof. Include all eight
-                # settings in witnesses, one distinct setting per goal.
-                m = index if expanded else 0
+                # settings in witnesses, one goal per map plus marker entry on map zero.
+                m = index % 8 if expanded else 0
                 cmds.append(sat+f'-set env 1 -set pair_start 1 -set r_pinmap_q {m} -set {goal} 1 '+show)
         else:
             goal, fault = CASES[label]
@@ -250,6 +250,7 @@ def run(label, files, logs, target, expanded):
 
 
 CASES = {
+    'ignore_marker': ('enter','skipped'),
     'install_spill': ('install','bank_diff'), 'rollback_alias': ('rollback','bank_diff'),
     'sram_alias': ('write_target','write_peer'), 'oe_release': ('write_driving','release_peer'),
     'global_inhibit': ('install_launch','lost_start'),
