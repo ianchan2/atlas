@@ -104,7 +104,7 @@ pre, .table, .figure {scrollbar-width:thin}
 body.in-lab #views{gap:0 13px;justify-content:space-between;margin-bottom:8px}
 body.in-lab .subtabs a{font-size:12px}
 body.in-lab main{padding:3px 3vw 20px}
-body.in-lab #views{gap:0 6px}body.in-lab #views a{font-size:clamp(10px,2.95vw,13px)}
+body.in-lab #views{gap:0 6px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center}body.in-lab #views a{font-size:clamp(10px,2.95vw,13px);padding:6px 0}
 body:not(.in-lab) main{padding-top:12px}
 }
 @media print{
@@ -123,7 +123,7 @@ body:not(.in-lab) main{padding-top:12px}
 <div class="shell">
 <nav id="toc" aria-label="Sections">NAV_HTML</nav>
 <main>
-<div class="subtabs" id="views" aria-label="Interactive views"><a href="#signals">Protocols</a><a href="#interactive">Architecture</a><a href="#placement">Layout</a><a href="#trace">Timing</a><a href="#catalogue">Examples</a></div>
+<div class="subtabs" id="views" aria-label="Interactive views"><a href="#bench">Editor</a><a href="#shadow">Sensor</a><a href="#ring">Two chips</a><a href="#signals">Protocols</a><a href="#pace">Rates</a><a href="#interactive">Architecture</a><a href="#placement">Layout</a><a href="#trace">Timing</a><a href="#catalogue">Examples</a></div>
 <header><button id="menu" aria-controls="toc" aria-expanded="false">Sections</button><span class="small">FIELD GUIDE</span><span class="small">STAGE_LABEL</span></header>
 <noscript>The local reader needs JavaScript to turn pages. The Markdown files contain the same text.</noscript>
 ARTICLE_HTML
@@ -136,7 +136,7 @@ $('menu').onclick=()=>{menu(!$('toc').classList.contains('open'));scrollTo(0,0)}
 function show(){
  const target=$(location.hash.slice(1))||$('intro'), pane=target.closest('article')||$('intro');
  document.querySelectorAll('article').forEach(e=>e.classList.toggle('current',e===pane));
- const panels=['interactive','signals','trace','placement'], lab=panels.includes(pane.id);
+ const panels=['interactive','signals','trace','placement','pace','bench','ring','shadow'], lab=panels.includes(pane.id);
  document.body.classList.toggle('in-lab',lab);
  const current=(a,yes)=>yes?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  current($('doc-link'),!lab);current($('lab-link'),lab);

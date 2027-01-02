@@ -25,9 +25,32 @@ assert reference == fresh, 'stimulus, program or model mismatch'
 print('Matched both captures and stimulus', fresh['test'], fresh['capture'])
 PY
     ;;
+  programming)
+    mkdir "$dest"
+    for name in pace draw spill recordings interop round shadow; do
+      python3 -IB "test/$name/case.py" --kit "$kit" --out "$dest/$name"
+    done
+    ;;
+  links)
+    mkdir "$dest"
+    for name in field learn ring adc; do
+      python3 -IB "test/$name/case.py" --kit "$kit" --out "$dest/$name"
+    done
+    ;;
+  devices)
+    mkdir "$dest"
+    python3 -IB test/bridge/case.py --kit "$kit" --out "$dest/bridge" --jobs 2
+    python3 -IB test/continuity/case.py "${args[@]}" --out "$dest/continuity"
+    ;;
   trials)
     mkdir "$dest"
     python3 -IB test/lockstep/run.py --control
+    python3 -IB guide/workbench/compare.py
+    mkdir "$dest/editor"
+    node guide/workbench/examples.js "$dest/editor"
+    for file in "$dest"/editor/*.asm; do
+      python3 -IB guide/workbench/load.py "$file" --out "${file%.asm}"
+    done
     python3 -IB test/mutation/run.py
     python3 -IB test/test_first_program.py --rtl
     python3 -IB test/max31855/read.py --kit "$kit" --out "$dest/sensor"

@@ -2,7 +2,7 @@
 
 A pull-up can make a released pin and a pin driven high look identical. To check when another device could take over the bus, I inspected the output enables alongside the decoded bytes.
 
-Each wrapper pin test supplies a reset, a serial program load, host commands and external inputs. At every falling clock edge the test bench saves three bytes in order. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data.
+Each wrapper pin test supplies a reset, a serial program load, host commands and external inputs. The standard bench saves three bytes in order on every falling clock edge. They record the dedicated outputs, the bidirectional output enables and the bidirectional output data.
 
 ## Choose a check
 
@@ -125,6 +125,36 @@ A separate [Delta strobe trial](../test/delta/README.md) adds three 311,491-cloc
 The [MAX31855 trial](../test/max31855/README.md) adds another 304,896 pairs outside the table. It also checks the returned bytes with a separately maintained device driver. Seven inconsistent test words distinguish the chip’s D16 alert from the driver’s detail-bit checks.
 
 The [fresh simulation workflow](../.github/workflows/simulate.yml) splits the table into five groups. Its sixth job covers Delta, MAX31855, the tutorial regression, directed RTL faults and the cycle comparison. The [script](../ci/hosted/regression.sh) treats trace differences as failures, including cases where the final decoded byte still matches.
+
+## Further matched simulations
+
+The [four-wire register test](../test/adc/README.md) uses an outside SPI driver and a UART consumer. After truncated or corrupted writes, the test reads the value again before assigning credit for a successful call. An [address corruption](../test/adc/README.md#a-write-that-fooled-the-crc) exposed a limitation of using the CRC by itself to detect a truncated frame.
+
+Start with the [eight-program trial](../test/round/README.md). Its [first set](../test/round/peer.py) and [second set](../test/round/rematch.py) were written separately. Only the specifications went to the programmers. An RTL probe records the clock of every successful terminal instruction. The gate comparison covers the wrapper outputs. Three [upstream decoders](../test/round/decoder.md) also read the first set of SPI, UART and I²C neighbors.
+
+The [sensor experiment](../test/shadow/README.md) holds the program fixed, changes one real instrument recording and checks which output bits can tell the difference.
+
+Each row counts a matching RTL and functional gate observation once. The three preceding groups total 78,352,341 clocks, including Delta and MAX31855. These thirteen experiments add 13,271,872, bringing the combined count to **91,624,213**. The two-board test sums the clocks observed on each wrapper. Equal sample counts say nothing about protocol coverage.
+
+| Fresh job | Experiment | Clocks per model |
+|---|---|---:|
+| programming | [Hidden wire tests, two sets and idle control](../test/round/README.md) | 2,143,200 |
+| programming | [Learning a sensor reply, two recordings](../test/shadow/README.md) | 613,152 |
+| programming | [Six changing rates](../test/pace/README.md) | 372,984 |
+| programming | [Draw group zero](../test/draw/README.md) | 245,344 |
+| programming | [Buffering through another lane](../test/spill/README.md) | 933,404 |
+| programming | [Recorded instruments](../test/recordings/README.md) | 402,440 |
+| programming | [TMC2209 transactions](../test/interop/README.md) | 562,976 |
+| devices | [I²C and HDQ, five runs](../test/continuity/README.md) | 2,343,150 |
+| devices | [Driver across rollback, three runs](../test/bridge/README.md) | 915,492 |
+| links | [AD7124 register client, two runs](../test/adc/README.md) | 927,776 |
+| links | [Six range receivers](../test/field/README.md) | 769,592 |
+| links | [Compiled I²C target](../test/learn/README.md) | 1,062,360 |
+| links | [Two boards, two runs](../test/ring/README.md) | 1,980,002 |
+
+The [simulation workflow](../.github/workflows/simulate.yml) adds these three jobs to the original six. Its trials job also compares the [browser netlist](../guide/workbench/README.md) against Icarus and loads all five editor examples plus one edit through the RTL wrapper. Hosted client tests use Python. For the live C checks use the pinned upstream sources for [AD7124](../test/adc/driver.md) and [TMC2209](../test/interop/README.md). The instrument tests use archived excerpts. They can be regenerated from the cited original recordings.
+
+The 192-group Draw sweep and the all-byte rate sweep use Verilator with a two-state lab memory. Only the smaller IHP runs count here. The [two-example learner](../test/infer/README.md) reuses Draw images and checks an independent prediction against existing digests. It adds no new hardware samples. The [alternative link](../experiments/loader/README.md) is a separate RTL experiment. Its observations are excluded.
 
 ## A limit worth reproducing
 

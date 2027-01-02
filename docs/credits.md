@@ -63,6 +63,10 @@ The distributed Python files include notices describing the changes for Atlas. T
 
 The [catalogue](catalogue.md) links to specifications, format descriptions and reference implementations. The examples use the published device codes, symbol mappings and checksums to generate test traffic locally.
 
+The [device driver test](../test/interop/README.md) uses an optional, separately obtained copy of the MIT-licensed Analog Devices TMC-API. The [instrument tests](../test/recordings/README.md) include timing data from public-domain sigrok-dumps recordings. The external sigrok decoders and the Analog Devices driver remain upstream. The linked test instructions identify the exact revisions.
+
+The [SPI register client](../test/adc/driver.md) uses the separately obtained BSD-3-Clause Analog Devices no-OS software. The [neighbor checks](../test/round/decoder.md) run upstream libsigrokdecode modules outside the project. No copies of those third-party programs are included.
+
 ## Guide
 
 For more on the approach used in the opening experiment, see Jane Street’s [Hardcaml starter project](https://github.com/janestreet/hardcaml_template_project) and [The Joy of Expect Tests](https://blog.janestreet.com/the-joy-of-expect-tests/).

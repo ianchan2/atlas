@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img">
+<title>After recovery each transmitter adds 37. Six hops from FD to DB before the next addition reaches zero.</title>
+<rect width="900" height="410" rx="16" fill="#102c40"/>
+<g font-family="system-ui,sans-serif" fill="#f1f7f5">
+<text x="28" y="36" font-size="21" font-weight="600">One byte through two chips</text>
+<text x="872" y="36" text-anchor="end" font-size="16" fill="#bfdbdf">Last injection · FD hex</text>
+<text x="28" y="82" font-size="17" fill="#81e6ce">Left · A → B</text>
+<text x="175" y="82" font-size="16">UART</text>
+<text x="321" y="82" fill="#81e6ce" font-weight="600" font-family="monospace" font-size="20">22</text>
+<path d="M378 67H418.0v19H458.0v-19H478.0v19H538.0v-19H558.0v19H598.0v-19H618.0v19H638.0v-19H658.0v19H678.0v-19H738.0v19H758.0v-19H858" fill="none" stroke="#81e6ce" stroke-width="2.3"/>
+<path d="M28 100H872" stroke="#254859"/>
+<text x="28" y="132" font-size="17" fill="#ffbf7d">Right · C → D</text>
+<text x="175" y="132" font-size="16">Pulse width</text>
+<text x="321" y="132" fill="#ffbf7d" font-weight="600" font-family="monospace" font-size="20">47</text>
+<path d="M378 117H418.0v19H433.0v-19H438.0v19H443.0v-19H458.0v19H473.0v-19H478.0v19H493.0v-19H498.0v19H513.0v-19H518.0v19H523.0v-19H538.0v19H543.0v-19H558.0v19H563.0v-19H578.0v19H583.0v-19H598.0v19H613.0v-19H618.0v19H623.0v-19H638.0v19H643.0v-19H658.0v19H663.0v-19H678.0v19H693.0v-19H698.0v19H713.0v-19H718.0v19H733.0v-19H858" fill="none" stroke="#ffbf7d" stroke-width="2.3"/>
+<path d="M28 150H872" stroke="#254859"/>
+<text x="28" y="182" font-size="17" fill="#81e6ce">Left · F → E</text>
+<text x="175" y="182" font-size="16">Manchester</text>
+<text x="321" y="182" fill="#81e6ce" font-weight="600" font-family="monospace" font-size="20">6C</text>
+<path d="M378 167H418.0v19H428.0v-19H448.0v19H458.0v-19H468.0v19H488.0v-19H508.0v19H518.0v-19H528.0v19H548.0v-19H558.0v19H568.0v-19H588.0v19H608.0v-19H618.0v19H628.0v-19H648.0v19H668.0v-19H678.0v19H688.0v-19H708.0v19H718.0v-19H728.0v19H738.0v-19H858" fill="none" stroke="#81e6ce" stroke-width="2.3"/>
+<path d="M28 200H872" stroke="#254859"/>
+<text x="28" y="232" font-size="17" fill="#ffbf7d">Right · A → B</text>
+<text x="175" y="232" font-size="16">UART</text>
+<text x="321" y="232" fill="#ffbf7d" font-weight="600" font-family="monospace" font-size="20">91</text>
+<path d="M378 217H418.0v19H438.0v-19H458.0v19H518.0v-19H538.0v19H578.0v-19H618.0v19H658.0v-19H718.0v19H738.0v-19H778.0v19H798.0v-19H858" fill="none" stroke="#ffbf7d" stroke-width="2.3"/>
+<path d="M28 250H872" stroke="#254859"/>
+<text x="28" y="282" font-size="17" fill="#81e6ce">Left · C → D</text>
+<text x="175" y="282" font-size="16">Pulse width</text>
+<text x="321" y="282" fill="#81e6ce" font-weight="600" font-family="monospace" font-size="20">B6</text>
+<path d="M378 267H418.0v19H423.0v-19H438.0v19H453.0v-19H458.0v19H463.0v-19H478.0v19H483.0v-19H498.0v19H513.0v-19H518.0v19H523.0v-19H538.0v19H543.0v-19H558.0v19H573.0v-19H578.0v19H593.0v-19H598.0v19H603.0v-19H618.0v19H633.0v-19H638.0v19H653.0v-19H658.0v19H663.0v-19H678.0v19H693.0v-19H698.0v19H713.0v-19H718.0v19H723.0v-19H858" fill="none" stroke="#81e6ce" stroke-width="2.3"/>
+<path d="M28 300H872" stroke="#254859"/>
+<text x="28" y="332" font-size="17" fill="#ffbf7d">Right · F → E</text>
+<text x="175" y="332" font-size="16">Manchester</text>
+<text x="321" y="332" fill="#ffbf7d" font-weight="600" font-family="monospace" font-size="20">DB</text>
+<path d="M378 317H428.0v19H438.0v-19H448.0v19H468.0v-19H488.0v19H498.0v-19H508.0v19H528.0v-19H548.0v19H558.0v-19H568.0v19H588.0v-19H598.0v19H608.0v-19H628.0v19H648.0v-19H658.0v19H668.0v-19H688.0v19H708.0v-19H718.0v19H728.0v-19H858" fill="none" stroke="#ffbf7d" stroke-width="2.3"/>
+<path d="M28 350H872" stroke="#254859"/>
+<text x="28" y="386" font-size="16" fill="#bdd9e0">Rows start at each strobe. The data wire carries the byte and its complement.</text></g></svg>

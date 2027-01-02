@@ -1,0 +1,51 @@
+{
+  "clock_hz": 8000000,
+  "profile": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+  "i2c": "61a448645fc5819c9db7e9028f6bcc822f9c9c5e7a72e8a57e1e3bf9e8c88a5b",
+  "hdq": "a81095a069c62d669e902446fc89cd90f9f039c8dc629837fc22f6dd47ab56b0",
+  "bench": "4184ef94d24ace055d0bd61c53a26296d29315e6f7802ef712f76787b0b21cad",
+  "netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "serial_inputs": "9a7ad0e7141f923a24361ba2a4ac9e5c4fff69cf240f58f276514e6e5f0c4bb4",
+  "runs": {
+    "control": {
+      "clocks": 468630,
+      "stimulus": "fd0b8911ddea67cc4b4a3ae84ee7cda322c3373361b928a36b6dd2b9f860237b",
+      "capture": {
+        "rtl": "9ffd1a54729b85137a37b908f17202f942a536e8289a505286f2c854e65c3233",
+        "gate": "9ffd1a54729b85137a37b908f17202f942a536e8289a505286f2c854e65c3233"
+      }
+    },
+    "35-c1": {
+      "clocks": 468630,
+      "stimulus": "6a405df03624696c5f892355ffc6bec9436bbb34a91d9149db0fa943acc7ebdf",
+      "capture": {
+        "rtl": "85c10300581a04492beaa4b04357c32a69a21d2d797ee21fcfa4e8581a8f21e8",
+        "gate": "85c10300581a04492beaa4b04357c32a69a21d2d797ee21fcfa4e8581a8f21e8"
+      }
+    },
+    "35-ff": {
+      "clocks": 468630,
+      "stimulus": "8818cd8086ef91ab38044b8e797a52954106728b02dbfdee33df5fb3cfab95a9",
+      "capture": {
+        "rtl": "194a8004390949edd7da0a8da814df3cc17eb5b9ec7a4710993cda197c314845",
+        "gate": "194a8004390949edd7da0a8da814df3cc17eb5b9ec7a4710993cda197c314845"
+      }
+    },
+    "ca-a5": {
+      "clocks": 468630,
+      "stimulus": "a9957fc5afe8115c0e9a19d6ac60d84678b0f9d5edab8af85e3f65ebf8491abc",
+      "capture": {
+        "rtl": "a2f5fac397d8ae04411787e0e4537a3398fe27f1f313d81d733891f52a2c2270",
+        "gate": "a2f5fac397d8ae04411787e0e4537a3398fe27f1f313d81d733891f52a2c2270"
+      }
+    },
+    "00-ff": {
+      "clocks": 468630,
+      "stimulus": "59e69f6b10157bb7cea380c50b41ea5addf3eb19a65b3a8b162bc845dba1f8f6",
+      "capture": {
+        "rtl": "d2ee1b35db923c6644fbec999ac473e874ef0a99ab7397024cacec8351b255fa",
+        "gate": "d2ee1b35db923c6644fbec999ac473e874ef0a99ab7397024cacec8351b255fa"
+      }
+    }
+  }
+}

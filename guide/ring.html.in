@@ -1,0 +1,79 @@
+<style>
+#ring .route-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+#ring select{max-width:100%;padding:8px;background:white;border:1px solid #739294;border-radius:5px;font:500 15px system-ui;color:var(--ink)}
+#ring .route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#ring .route-grid button{padding:13px 8px;text-align:left;color:#28475a;border-radius:6px;line-height:1.6}
+#ring .route-grid button[aria-pressed=true]{background:#006458;color:white;border-color:#006458}
+#ring .route-grid button:disabled{opacity:.5;cursor:default}
+#ring .scope{margin-top:10px;border-radius:8px;padding:15px;background:#102d40;color:#d9f6fa}
+#ring canvas{width:100%;height:127px;display:block}
+#ring output{display:block;font:14px/1.55 var(--mono)}
+#ring input{margin:15px 0 6px;width:100%;accent-color:#006458}
+#ring #r-hop{background:#e3efed;color:#104c48;padding:12px}
+@media(max-width:610px){#ring .route-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<h1>Two chips, no host traffic</h1>
+<p>Follow a byte through two Atlas wrappers on separate clocks. At each stop a receiver checks the byte against its complement. A second lane adds 37 and changes the wire format. Zero ends the trip.</p>
+<div class="route-controls">
+<label for="r-run">Injection</label>
+<select id="r-run">
+<option value="3">After the error · 6 hops</option><option value="2">A damaged bit · 1 hop</option>
+<option value="4">Same byte, clean · 6 hops</option><option value="0">Left first · 254 hops</option><option value="1">Right first · 170 hops</option>
+</select>
+<button id="r-back">−1 hop</button><button id="r-next">+1 hop</button>
+</div>
+<div class="route-grid" id="r-path"></div>
+<input type="range" min="0" id="r-slider" aria-label="Transmission in this trip">
+<output id="r-hop"></output>
+<div class="scope">
+<canvas id="r-trace" aria-label="Recorded strobe and resolved data levels over 24 bit times"></canvas>
+<output id="r-tick"></output>
+</div>
+<p id="r-why"></p>
+<p>Both chips complete setup before the first injection. Each connection uses two wires and ideal pull-ups. The trace shows the sending chip’s outputs. The error is injected at the receiving chip. These are digital simulations. <a href="#two-chips">Wiring, timing and controls</a></p>
+<script>
+(()=>{
+ const rows=RELAY_ROWS;
+ const el=n=>document.getElementById('r-'+n);
+ const labels={uart:'UART',pwm:'Pulse width',manchester:'Manchester'};
+ const lanes={uart:'A → B',pwm:'C → D',manchester:'F → E'};
+ const board=['Left','Right'],hex=v=>'0x'+v.toString(16).toUpperCase().padStart(2,'0');
+ const slider=el('slider'),run=el('run'),canvas=el('trace');
+ function paint(){
+  const which=+run.value,route=rows[which],i=+slider.value;
+  const [tick,ps,side,kind,bit,byte,changes]=route[i];
+  el('back').disabled=i===0;el('next').disabled=i+1===route.length;
+  const base=i-i%6;
+  for(const [j,button] of [...el('path').children].entries()){
+    const n=base+j,entry=route[n];
+    button.disabled=!entry;button.setAttribute('aria-pressed',String(i===n));
+    button.textContent=entry?(n+1)+' · '+board[entry[2]]+' '+lanes[entry[3]]+' · '+hex(entry[5]):'No transmission';
+    button.onclick=()=>{slider.value=n;paint()};
+  }
+  el('hop').textContent='Hop '+(i+1)+' of '+route.length+' · '+board[side]+' to '+board[1-side]+' · '+labels[kind]+' · '+hex((byte+219)%256)+' + 0x25 → '+hex(byte);
+  el('tick').textContent='Tick '+tick+' · '+(ps/1e9).toFixed(6)+' ms · '+bit+' ticks per bit · '+hex(byte)+' then '+hex(byte^255);
+  el('why').textContent=which===2?'The left chip sends 22 and DD in hex. The right chip sees 23 and DD. The two bytes no longer complement each other, so the next strobe never comes. Compare the clean run.':i===route.length-1?'The next addition wraps to zero. Both chips stay armed. A new input can start another trip.':'The receiving chip sees a valid pair. Follow the next hop to see the same information in a different line code.';
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+  if(w<80)return;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  const c=canvas.getContext('2d');c.scale(dpr,dpr);
+  const x=t=>58+t*(w-62)/24;
+  c.font='12px ui-monospace,monospace';
+  for(let j=0;j<=24;j++){
+   c.beginPath();c.strokeStyle=j%4?'#1f4156':'#396075';c.moveTo(x(j),7);c.lineTo(x(j),99);c.stroke();
+   if(j%4===0){c.fillStyle='#bed8de';c.fillText(j,x(j)-(j===24?13:2),117)}
+  }
+  for(const [j,edges] of [[0,[0,bit]],[1,changes]]){
+   let y=15+46*j;
+   c.strokeStyle=c.fillStyle=j?'#ffbf7d':'#84e8d3';c.lineWidth=2;
+   c.fillText(j?'Data':'Strobe',0,y+16);c.beginPath();c.moveTo(x(0),y);
+   edges.forEach((t,k)=>{c.lineTo(x(t/bit),y);y+=k%2?-24:24;c.lineTo(x(t/bit),y)});
+   c.lineTo(x(24),y);c.stroke();
+  }
+ }
+ function reset(){slider.max=rows[+run.value].length-1;slider.value=0;slider.disabled=+slider.max===0;paint()}
+ for(let i=0;i<6;i++)el('path').append(document.createElement('button'));
+ el('back').onclick=()=>{slider.stepDown();paint()};el('next').onclick=()=>{slider.stepUp();paint()};
+ run.onchange=reset;slider.oninput=paint;new ResizeObserver(paint).observe(canvas);reset();
+})();
+</script>

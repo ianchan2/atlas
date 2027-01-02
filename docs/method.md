@@ -24,6 +24,10 @@ When comparing designs, I first worked out how to tell them apart at the pins. I
 
 I kept implementation and verification separate wherever possible. The checkers needed tests of their own. For example, [flipping a leading zero](verification.md#after-the-hardware-freeze) in a saved host reply exposed three bits the USB checker had been ignoring.
 
+For the last round I asked Codex to reopen the design, try alternatives and independently carry the chosen changes through simulation and documentation. It implemented and compared the [two loaders](../experiments/loader/README.md), wrote firmware and checkers, built the [browser circuit](../guide/workbench/README.md) and drafted these explanations. It also coordinated separate programming and review sessions. The layout uses the earlier link.
+
+A reviewer caught a gap in the [changing-format trial](../test/draw/README.md). A program could finish a clock late and still return the right byte when the host finally asked for it. The revised two-state test samples completion inside the engine on every clock. It also moves a recorded finish one clock early and one clock late to make sure that difference is detectable. The gate run checks only externally visible behavior.
+
 ## Protocol trials
 
 For the [programming trials](protocols.md#programming-trial-records), one AI session chose the task and another wrote the firmware and predicted its timing. The second session had the specification, programming guide and tools. It had no access to the RTL, checker or simulation results. The program and predictions were fixed before the first simulation.
@@ -33,6 +37,8 @@ For the [MAX31855 trial](../test/max31855/README.md), the programmer received th
 A separate Codex session wrote a [cycle model](../test/lockstep/README.md) for a queued lane. It uses instruction tuples and the documented timing rules. It also checks examples with known results. These sessions can share the same mistaken interpretation, so the checks include changed inputs, deliberately broken logic and observable failures. All of these tests use digital models.
 
 The [iBus polls](challenge.md) and [Curtain Call cues](../examples/extensions/curtain/README.md) were withheld during programming. For the [FSI relay](../examples/extensions/fsi/README.md) and the [retry ledger](../examples/extensions/ledger/README.md), the programmer saw the original requests in advance. Changing the FSI tag had to change the reply without moving its first clock edge. In a later test, the ledger had to return the same receipt for a retry with a different payload and the same sequence bit. See the [trial records](protocols.md#programming-trial-records) for the inputs and session times.
+
+For the [eight wire tasks](../test/round/README.md), I separated specification writing, programming and retesting. A fresh AI context wrote the specification and one generator. Two other contexts wrote the programs from the same specification and ISA. Another generated new traffic from the specification alone. All used the same model. A shared misunderstanding can survive that split. The [outside decoders](../test/round/decoder.md) apply to three neighbors. They cannot establish that an invented protocol is correct.
 
 ## Reproduction
 

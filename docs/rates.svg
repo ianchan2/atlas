@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 442" role="img">
+<title>Six transponders begin replying at clock 310290</title>
+<rect width="1000" height="442" fill="#112e41" rx="12"/>
+<g fill="#effaf4" font-family="system-ui,sans-serif" font-size="18">
+<text x="22" y="36" font-size="21" font-weight="600">Six independent bit rates</text>
+<text x="409" y="36" fill="#69dac5">Input</text>
+<text x="619" y="36" fill="#ffbc70">Reply at tick 310290</text>
+<path d="M607 51V417" stroke="#ffbc70" stroke-dasharray="4 4"/>
+<text x="22" y="89" font-weight="600">A</text>
+<text x="57" y="89" font-size="16" fill="#c4dce4">32 clk/bit</text>
+<path d="M151 108H965" stroke="#284757"/>
+<path d="M159.0 76H484.12v20H494.36v-20H525.72v20H555.8v-20H566.04v20H586.52v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 76H607.0v20H617.24v-20H627.48v20H658.2v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+<text x="22" y="149" font-weight="600">B</text>
+<text x="57" y="149" font-size="16" fill="#c4dce4">40 clk/bit</text>
+<path d="M151 168H965" stroke="#284757"/>
+<path d="M159.0 136H453.4v20H466.84v-20H492.44v20H516.44v-20H529.88v20H542.04v-20H555.48v20H580.44v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 136H607.0v20H632.6v-20H683.8v20H696.6v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+<text x="22" y="209" font-weight="600">C</text>
+<text x="57" y="209" font-size="16" fill="#c4dce4">72 clk/bit</text>
+<path d="M151 228H965" stroke="#284757"/>
+<path d="M159.0 196H330.52v20H352.6v-20H376.28v20H398.68v-20H422.68v20H444.76v-20H469.72v20H491.16v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 196H607.0v20H699.16v-20H768.28v20H814.36v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+<text x="22" y="269" font-weight="600">D</text>
+<text x="57" y="269" font-size="16" fill="#c4dce4">80 clk/bit</text>
+<path d="M151 288H965" stroke="#284757"/>
+<path d="M159.0 256H299.8v20H325.72v-20H402.52v20H427.8v-20H454.36v20H504.6v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 256H607.0v20H658.2v-20H683.8v20H760.6v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+<text x="22" y="329" font-weight="600">E</text>
+<text x="57" y="329" font-size="16" fill="#c4dce4">88 clk/bit</text>
+<path d="M151 348H965" stroke="#284757"/>
+<path d="M159.0 316H269.08v20H297.56v-20H326.36v20H382.68v-20H410.84v20H465.56v-20H493.4v20H551.64v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 316H607.0v20H635.16v-20H663.32v20H691.48v-20H747.8v20H832.28v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+<text x="22" y="389" font-weight="600">F</text>
+<text x="57" y="389" font-size="16" fill="#c4dce4">112 clk/bit</text>
+<path d="M151 408H965" stroke="#284757"/>
+<path d="M159.0 376H176.92v20H212.12v-20H247.96v20H357.08v-20H392.6v20H534.68v-20H607.0" fill="none" stroke="#69dac5" stroke-width="2.4"/>
+<path d="M607.0 376H607.0v20H642.84v-20H714.52v20H786.2v-20H893.72v20H929.56v-20H952.6" fill="none" stroke="#ffbc70" stroke-width="2.4"/>
+</g></svg>

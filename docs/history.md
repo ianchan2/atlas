@@ -70,3 +70,9 @@ These comparisons retain their own tags. The product does not inherit their conf
 | [de1120a](https://github.com/ianchan2/atlas/commit/de1120abcb20d19340752717156bb38f17d903c8) | R5 study · Allow three independent cold pin swaps. |
 | [8a56a4e](https://github.com/ianchan2/atlas/commit/8a56a4ef24eb19eef134dafb126ac015c6be72e8) | R5 study · Check the complete readback before acceptance. |
 | [5976349](https://github.com/ianchan2/atlas/commit/59763494a31088ae4c1fa41a61601f2ff46f18d0) | R5 study · Allow a programmable CRC polynomial. |
+
+## Can the host answer halfway through a load?
+
+The program stores are independent, but the host shifts one bit stream. There is a difference between a lane carrying on and the host getting its answer in time. On [the five-lane load test](../experiments/loader/README.md) the host received 900 of 975 results. A second RTL implementation split the image into 64 parts. With five reads after every part all 975 arrived, but changing the program took 77,920 clocks instead of 32,928. Even then, increasing the arrival rate produced losses.
+
+The shipped link keeps the short transfer. If one source needs more buffering during the load, [route its results through a free lane](../test/spill/README.md). If every source is busy, budget the maximum number of arrivals and drain the queues before loading. The chip cannot guarantee uninterrupted host service.

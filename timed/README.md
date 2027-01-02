@@ -10,6 +10,9 @@ A falling-edge sample can miss a short pulse. Here we record each change visible
 | [Live read](capture/live_memory.json) | 60 | 293,882 | 16,550 ps | 2,056 | 3,172 ps | 5,161 ps |
 | [UART to Joybus](capture/switch.json) | 90 | 568,544 | 11,000 ps | 5,576 | 3,172 ps | 2,383 ps |
 | [Recovery](capture/recovery.json) | 90 | 438,868 | 11,000 ps | 1,150 | 2,836 ps | 2,719 ps |
+| [Six changing rates](../test/pace/timing.json) | 60 | 372,984 | 16,550 ps | 13,132 | 3,039 ps | 5,294 ps |
+
+Across 36 [aligned starts](../test/pace/README.md#after-routing) the first and last signals were 1,293 ps apart.
 
 ## Did the edges move?
 

@@ -1,0 +1,48 @@
+<style>
+#bench{margin:auto;max-width:1100px}
+#bench h1{font-size:clamp(2rem,3vw,2.8rem);margin:.32em 0}
+#bench .bar{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:18px 0 12px}
+#bench label{display:grid;gap:5px;font:600 13px system-ui;color:var(--dim)}
+#bench select,#bench input:not([type=range]){border:1px solid #a7b7b9;padding:8px 10px;border-radius:5px;color:var(--ink);font:500 15px system-ui;background:#fff;box-sizing:border-box;max-width:100%}
+#bench .pair{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.1fr);gap:15px;margin-top:12px}
+#bench textarea{resize:vertical;border-radius:8px;border:1px solid #b9cece;background:#f0f6f3;font:14px/1.47 var(--mono);color:#0c3339;padding:14px;box-sizing:border-box;min-height:306px;width:100%;white-space:pre}
+#bench .b-trace{background:#102d40;border-radius:8px;color:#fff;padding:14px 16px;min-width:0}
+#bench canvas{width:100%;height:205px;display:block;cursor:crosshair}
+#bench input[type=range]{width:100%;margin:6px 0;accent-color:#8ce5cd}
+#bench .b-head{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+#bench button{padding:.6em .92em;border-radius:5px;font-weight:600}
+#bench button#b-run{background:#006955;color:white;border-color:#006955}
+#bench #b-status{font-size:16px;font-weight:600;color:#94f1d2}
+#bench #b-status.bad{color:#ffba95}
+#bench #b-step{font:14px/1.55 var(--mono);display:block;color:#d4e6ef}
+#bench .b-helper{font-size:15px;color:#374e5a}
+#bench .b-hint{padding:10px 14px;color:#154644;background:#e0efeb;border-radius:5px;font-weight:500;font-size:15px}
+@media(max-width:760px){#bench .pair{display:flex;flex-direction:column}#bench textarea{min-height:180px;height:210px}#bench .bar{gap:9px}#bench .b-trace{padding:11px}}
+</style>
+<h1>Program a lane</h1>
+<p>Edit the assembly, press <b>Run</b> and drag across the pins. The circuit runs locally. Its engine and queue come from the Verilog in this release.</p>
+<div class="bar">
+<label>Example<select id="b-lesson"></select></label>
+<label>Queued bytes<input id="b-data" size="12" maxlength="48" spellcheck="false"></label>
+<label>UI3 rises at tick<input id="b-at" type="number" min="1" max="2048"></label>
+<label>UI4<select id="b-high"><option value="0">Low</option><option value="1">High</option></select></label>
+<button id="b-run">Run ▶</button><button id="b-save">Save .asm</button><button id="b-restore">Reset example</button>
+</div>
+<div id="b-tip" class="b-hint"></div>
+<div class="pair">
+<textarea spellcheck="false" id="b-code" aria-label="Assembly for lane A" maxlength="24000" autocorrect="off" autocapitalize="off"></textarea>
+<div class="b-trace">
+<div class="b-head"><output id="b-status" aria-live="polite"></output><span><button id="b-back" aria-label="Previous clock">−1</button> <button id="b-next" aria-label="Next clock">+1</button></span></div>
+<canvas id="b-canvas" aria-label="Inputs, outputs and bidirectional enable over time"></canvas>
+<input type="range" min="0" id="b-time" aria-label="Selected clock">
+<output id="b-step"></output>
+</div>
+</div>
+<p class="b-helper">Tick 0 is the start decision. Digital inputs are already synchronized. UIO0 reads high. Its data and drive enable are shown separately. The cursor shows the instruction attempted at the edge, then the resulting registers and queue counts.</p>
+<p class="b-helper">This two-state model runs one job on lane A for up to 4,096 clocks. It omits the host, neighbors, routing delays and shared state port. The editor accepts one instruction or label per line, decimal or 0x numbers and # comments. Use the full assembler for safety and timing checks.</p>
+<p><a href="#isa">Instructions</a> · <a href="#workbench">How it was checked</a> · <a href="#workbench--load-your-edit">Load your edit in the full wrapper</a></p>
+<script>
+(()=>{
+LANE_SCRIPT
+})();
+</script>

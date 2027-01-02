@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "boot.asm": "2bf0b385de197314b7f56f07108c993ab508efab706916afd8802dcc1f745575",
+      "wired.sv": "2fcf57ca871f976593ffdc53187af076c6f0ccf723dc235a85cdad3c851735ed",
+      "calls.json": "541eba77aec9bc4f135de17014687542fb47c3d62a67f2edcfecc1c754f788fb",
+      "stim.txt": "f424529df83cc04c60ba8cb27944f4ec176790ec2ef2d1c2268f55f98a9ccbe7",
+      "clocks": 306576,
+      "trace": "67d6636846ded4b1c818a6fe4e4e0dc7a70b8ab0d7d72e6571fb9c9ec95000c3",
+      "address": 64,
+      "data": 58
+    },
+    {
+      "boot.asm": "2bf0b385de197314b7f56f07108c993ab508efab706916afd8802dcc1f745575",
+      "wired.sv": "2fcf57ca871f976593ffdc53187af076c6f0ccf723dc235a85cdad3c851735ed",
+      "calls.json": "541eba77aec9bc4f135de17014687542fb47c3d62a67f2edcfecc1c754f788fb",
+      "stim.txt": "926b8656351a92a6731c5af8959a435154c711bd94b1b4eac63e570f88732e20",
+      "clocks": 306576,
+      "trace": "3c6177a0d122732e6454fcf9e20e28e59e29b61c438936deaa61205ed5f20179",
+      "address": 64,
+      "data": 84
+    }
+  ],
+  "same_input_from": 227624,
+  "first_change": 229416,
+  "changes": 5600
+}

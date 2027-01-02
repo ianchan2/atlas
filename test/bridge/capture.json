@@ -1,0 +1,41 @@
+{
+  "live": {
+    "clocks": 305164,
+    "install": 212124,
+    "draw": 256037,
+    "field_read": 265701,
+    "driver_write": "0501800000004c3b",
+    "readback": 76,
+    "hashes": {
+      "stim.txt": "222e7cce010dfcfa1ca7b60af23b05bf85a4ea83a65eaeaeabc06172cfe17842",
+      "calls.json": "8e98e37972313fb9425db3de7c5074be5172de5e77fe9d392396d4df906e0b22",
+      "out.hex": "238d635d8dbfd6f74876b4c2fde348ede95062f43b93a5bba310ae95cb0214bf"
+    }
+  },
+  "quiet": {
+    "clocks": 305164,
+    "install": 212124,
+    "draw": 256037,
+    "field_read": 265701,
+    "driver_write": "05018000000008d5",
+    "readback": 8,
+    "hashes": {
+      "stim.txt": "5467a3382341e00e3f5bb754bedace0b479bc5d284b8c241d9761ed05bd4f55d",
+      "calls.json": "036fedca6ec3781037040a867febd3e7bf6e201ed07af8ea118c7c09a4dc9de2",
+      "out.hex": "35f5186093ca803d30a0fa8b41981f54b13d82a163747c26e669dd22e2ca3a9b"
+    }
+  },
+  "stale": {
+    "clocks": 305164,
+    "install": 212124,
+    "draw": 256037,
+    "field_read": 265701,
+    "driver_write": "0501800000004952",
+    "readback": 73,
+    "hashes": {
+      "stim.txt": "42da4099ac4b97ad1a17b0e30c4b706ab7d702930c3966932aca50620eba0279",
+      "calls.json": "bc8717b7b7ced69a30f75ddd2e95ce8368ea7a0acd4929c46d44d9ac886198fc",
+      "out.hex": "e3ee4758aa160bef83ce20e0dec858fa5dc3045c19f3864f841acecac2791f2d"
+    }
+  }
+}

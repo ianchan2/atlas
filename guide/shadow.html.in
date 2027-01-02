@@ -1,0 +1,207 @@
+<style>
+#shadow{max-width:1020px;margin:auto}
+#shadow h1{font-size:clamp(2rem,4vw,3.2rem);margin:.42em 0 .22em}
+#shadow h1+p{margin-top:0;max-width:83ch}
+#shadow .choices{display:grid;grid-template-columns:1fr 1.14fr;gap:20px}
+#shadow .small{display:block;margin-bottom:6px}
+#shadow .pair,#shadow .jumps,#shadow .step{display:flex;gap:6px}
+#shadow button,#shadow select{border-radius:6px;color:var(--navy);font:600 14px/1.35 system-ui;letter-spacing:0;text-transform:none;background:white;border:1px solid #99b0b8;min-height:42px;padding:6px 8px}
+#shadow button:hover{border-color:var(--sea)}
+#shadow button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+#shadow .pair button,#shadow .jumps button{flex:1;min-width:0}
+#shadow .pair button{font:600 1.1rem var(--mono);padding:9px 13px}
+#shadow .pair svg{width:100%;height:24px;display:block;margin-top:6px}
+#shadow .pair small{display:block;font:500 12px system-ui;margin-top:5px}
+#shadow .step{margin-top:8px}
+#shadow select{min-width:0;flex:1;font-size:16px;font-weight:500}
+#shadow .step button{width:42px;font-size:20px;padding:0}
+#shadow button:disabled{opacity:.48;cursor:default}
+#shadow .scope{background:#102d40;color:#effafa;border-radius:10px;padding:16px 20px;margin-top:17px}
+#shadow .result{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 12px}
+#shadow #sh-reply{font:600 clamp(1rem,2vw,1.25rem) system-ui}
+#shadow #sh-rate,#shadow .legend{color:#c3dee7;font-size:14px}
+#shadow .legend{margin:6px 0 12px}
+#shadow .traces{display:grid;--labels:4.9rem;grid-template-columns:var(--labels) minmax(0,1fr);gap:5px 0;position:relative;font:13px/1.4 var(--mono)}
+#shadow .traces>span{align-self:center}
+#shadow .traces .picked{font-weight:bold}
+#shadow .traces .picked:before{content:'▸ ';color:white}
+#shadow .signal{z-index:1;pointer-events:none;display:block;width:100%;height:34px}
+#shadow .cells{display:grid;grid-template-columns:repeat(var(--cells),1fr);text-align:center;color:#c3dee7}
+#shadow .bits{color:inherit;line-height:1.2}
+#shadow .underlay{position:absolute;inset:0 0 0 var(--labels);background:linear-gradient(to right,#365566 1px,transparent 1px) 0 0 / calc(100% / var(--cells)) 100%;cursor:crosshair}
+#shadow .underlay i{position:absolute;top:0;bottom:0;background:#ffffff16}
+#shadow #sh-cursor{position:absolute;top:0;bottom:0;width:1px;background:#fff;z-index:2}
+#shadow .traces>div:not(.underlay){pointer-events:none}
+#shadow .signal,#shadow .cells{position:relative;pointer-events:none}
+#shadow .a{color:#7aead3}
+#shadow .b{color:#ffc37b}
+#shadow #sh-time{width:100%;height:28px;accent-color:#79e9ce;margin:5px 0;display:block}
+#shadow .readout{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between}
+#shadow #sh-tick{font:14px/1.6 var(--mono)}
+#shadow .readout button{color:#effafa;border:1px solid #88a9b8;background:transparent;min-height:38px}
+#shadow .readout button:hover{background:#22465c}
+#shadow .note{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#e2f1ed;color:#164946;padding:12px 15px;margin:9px 0 0;border-radius:6px}
+#shadow .note button{flex:none;color:var(--sea);border-color:#769d99}
+#shadow .proof{font-size:14px;color:var(--dim);max-width:98ch}
+@media(max-width:760px){
+ #shadow .choices{grid-template-columns:minmax(0,1fr);gap:12px}
+ #shadow .scope{padding:12px}
+ #shadow .pair button{padding:7px 10px}
+ #shadow .pair svg{height:19px}
+ #shadow .jumps button{font-size:13px;padding:5px 2px}
+ #shadow .traces{--labels:3.5rem;font-size:12px}
+ #shadow .step{gap:4px}
+ #shadow select{padding:4px}
+ #shadow .legend,#shadow #sh-rate{font-size:13px}
+ #shadow .readout button{width:100%}
+ #shadow .note{display:grid}
+}
+</style>
+<h1>When the sensor is gone</h1>
+<p>The same firmware hears two different recordings of a real SHT21 sensor, one per simulation. After a single I²C read the sensor is gone. Which byte does Atlas return when the controller asks again?</p>
+<div class="choices">
+ <div>
+  <span class="small" id="sh-learn">1 · Choose a recording at 0x40</span>
+  <div class="pair" role="group" aria-labelledby="sh-learn">
+   <button type="button" id="sh-a"></button>
+   <button type="button" id="sh-b"></button>
+  </div>
+ </div>
+ <div>
+  <span class="small" id="sh-again">2 · Choose a speed or a later request</span>
+  <div class="jumps" id="sh-speeds" role="group" aria-labelledby="sh-again"></div>
+  <div class="step">
+   <button type="button" id="sh-back" aria-label="Previous request">←</button>
+   <select id="sh-event" aria-label="All later requests in time order"></select>
+   <button type="button" id="sh-next" aria-label="Next request">→</button>
+  </div>
+ </div>
+</div>
+<div class="scope">
+ <div class="result">
+  <output id="sh-reply" aria-live="polite"></output>
+  <span id="sh-rate"></span>
+ </div>
+ <p class="legend">Each colored trace shows Atlas’s SDA output enable. High pulls SDA low for ACK or 0. Low releases it. Shading marks differences. Tap the plot to inspect a tick.</p>
+ <div class="traces" id="sh-chart">
+  <div class="underlay" id="sh-bands" aria-hidden="true"></div>
+  <span>Slot</span><div class="cells" id="sh-slots"></div>
+  <span>SCL</span><div id="sh-clock"></div>
+  <span class="a" id="sh-name0"></span><div class="a" id="sh-line0"></div>
+  <span class="b" id="sh-name1"></span><div class="b" id="sh-line1"></div>
+ </div>
+ <input id="sh-time" type="range" min="0" aria-label="Clock tick from the start of the address ACK slot">
+ <div class="readout">
+  <output id="sh-tick" for="sh-time"></output>
+  <button type="button" id="sh-jump"></button>
+ </div>
+</div>
+<div class="note"><span id="sh-why"></span><button type="button" id="sh-try"></button></div>
+<p class="proof" id="sh-check"></p>
+<p class="proof">The buttons show two sigrok SDA recordings, each scaled to fit. The guide checks both saved 60 MHz simulations against the test receipt at build time. Lane C remembers up to eight addresses and lane F stores one byte per address. A separate input flags each transaction. This experiment covers direct reads with ideal pull-ups. It does not model sensor physics or infer new commands. <a href="#shadow-notes">Inspect the test</a> · <a href="#round">Explore the protocol challenge</a></p>
+<script>
+(()=>{
+ const {lessons,events,replay,changes,first}=SHADOW_ROWS;
+ const el=id=>document.getElementById('sh-'+id), menu=el('event'), time=el('time');
+ const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+ const rate=e=>+(60000/e.period).toFixed(1)+' kHz';
+ const names=lessons.map(l=>hex(l.data)), choices=[el('a'),el('b')];
+ const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on));
+ const active=(edges,t)=>edges.filter(k=>k<=t).length%2===1;
+ let selected=0;
+ function wave(length,edges,high){
+  const y=()=>high?4:30;
+  let path='M0 '+y();
+  for(const t of edges){high=!high;path+='H'+t+'V'+y()}
+  return '<svg class="signal" viewBox="0 0 '+length+' 34" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'H'+length+'" vector-effect="non-scaling-stroke" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+ }
+ lessons.forEach((l,i)=>{
+  choices[i].innerHTML=names[i]+wave(l.samples,l.edges,true)+'<small>SDA · '+(l.samples*1e6/l.hz).toFixed(1)+' µs</small>';
+  choices[i].onclick=()=>{selected=i;describe()};
+  el('name'+i).textContent=names[i];
+ });
+ const speeds=new Map();
+ events.forEach((e,i)=>{
+  const label=(e.write?'Write ':e.external!==null?'Observe ':'Read ')+hex(e.address);
+  menu.add(new Option((i+1)+' · '+label,i));
+  if(e.address===lessons[0].address&&!e.write&&!speeds.has(e.period)){
+   const b=document.createElement('button');
+   b.type='button';b.textContent=rate(e);b.onclick=()=>show(i);
+   speeds.set(e.period,b);el('speeds').append(b);
+  }
+ });
+ const current=()=>events[menu.selectedIndex];
+ function describe(){
+  const e=current(), answer=e.drivers[selected].answer;
+  choices.forEach((b,i)=>{pressed(b,i===selected);el('name'+i).classList.toggle('picked',i===selected)});
+  el('reply').textContent=hex(e.address)+' → '+(answer===null?'Atlas stays silent':'Atlas ACKs and returns '+hex(answer));
+  let why;
+  if(e.write)why='The controller asks to write. Atlas only answers reads, even at an address it knows.';
+  else if(e.external!==null)why='An external target supplies the ACK and '+hex(e.external)+'. '+(e.address===0x52?'All eight slots are full. Step forward to see the next request.':'Atlas listens. Read '+hex(e.address)+' again to see it answer alone.');
+  else if(answer===null)why=e.address===0x52?'The ninth address found no free slot. Atlas leaves the ACK slot empty.':'Atlas has yet to hear from '+hex(e.address)+'. Follow the same address through its first reply and a later read.';
+  else if(e.changes)why='After hearing '+names[selected]+', Atlas returns '+hex(answer)+' with the sensor absent. The two outputs differ for '+e.changes+' ticks in this read. Switch lessons or compare the same address at another speed.';
+  else why='Both runs heard the same byte from this target, so they now give the same answer. '+(answer===255?'The ACK is the only pulse. All eight 1 bits leave SDA released.':'The controller leaves SDA free for the ACK and all eight data bits.');
+  el('why').textContent=why;
+  let next=events.findIndex(x=>x.address===0x41), hint='Try unknown 0x41';
+  if(e.address===0x41&&e.external===null&&answer===null){
+   next=events.findIndex(x=>x.address===e.address&&x.external!==null);hint='Hear the new target';
+  }else if(e.external!==null){
+   next=events.findIndex(x=>x.at>e.at&&x.address===e.address);
+   hint='Read '+hex(e.address)+' again';
+  }else if(e.address===0x52){
+   next=0;hint='Back to the sensor';
+  }else if(answer!==null&&!e.changes){
+   next=events.findIndex(x=>x.address===0x52);hint='Try a ninth address';
+  }
+  el('try').textContent=hint+' →';el('try').onclick=()=>show(next);
+ }
+ function inspect(){
+  const e=current(), t=+time.value;
+  el('cursor').style.left=(100*t/(e.cells*e.period))+'%';
+  el('tick').textContent='Tick '+(e.at+t)+' · '+e.drivers.map((d,i)=>names[i]+(active(d.edges,t)?' pulls low':' releases')).join(' · ');
+ }
+ function cells(items){return items.map(s=>'<span>'+s+'</span>').join('')}
+ function show(i){
+  menu.selectedIndex=i;
+  const e=current(), span=e.cells*e.period;
+  el('back').disabled=i===0;el('next').disabled=i===events.length-1;
+  speeds.forEach((b,p)=>pressed(b,e.period===p&&!e.write&&e.address===lessons[0].address));
+  el('rate').textContent=rate(e)+' · '+e.period+' ticks per bit';
+  el('chart').style.setProperty('--cells',e.cells);
+  el('slots').innerHTML=cells(e.cells===1?['ACK']:['A',7,6,5,4,3,2,1,0,'N']);
+  el('clock').innerHTML=wave(span,e.clock,true);
+  const [a,b]=e.drivers;
+  e.drivers.forEach((d,j)=>{
+   const label=d.answer===null?'No drive':'ACK '+d.answer.toString(2).padStart(8,'0')+' then release';
+   const line=el('line'+j);
+   line.setAttribute('role','img');line.setAttribute('aria-label',names[j]+' lesson · '+label);
+   line.innerHTML=wave(span,d.edges,false);
+   if(d.answer!==null)line.innerHTML+='<div class="cells bits" aria-hidden="true">'+cells(['A',...d.answer.toString(2).padStart(8,'0'),'·'])+'</div>';
+  });
+  const edges=[...new Set([...a.edges,...b.edges,span])].sort((x,y)=>x-y);
+  const bands=el('bands');
+  bands.innerHTML='<span id="sh-cursor"></span>';
+  edges.forEach((t,k)=>{
+   if(t<span&&active(a.edges,t)!==active(b.edges,t)){
+    const band=document.createElement('i');
+    band.style.left=100*t/span+'%';band.style.width=100*(edges[k+1]-t)/span+'%';
+    bands.append(band);
+   }
+  });
+  bands.onpointerdown=ev=>{
+   const box=bands.getBoundingClientRect();
+   time.value=Math.floor((ev.clientX-box.left)*span/box.width);inspect();
+  };
+  time.max=span-1;
+  el('jump').textContent=e.first===null?'Inspect ACK slot':'First difference';
+  function jump(){time.value=e.first===null?e.clock[1]:e.first;inspect()}
+  el('jump').onclick=jump;
+  describe();jump();
+ }
+ el('back').onclick=()=>show(menu.selectedIndex-1);
+ el('next').onclick=()=>show(menu.selectedIndex+1);
+ menu.onchange=()=>show(menu.selectedIndex);time.oninput=inspect;
+ el('check').textContent='SCL is the clock. A marks the address ACK slot. On a successful read, bits 7 through 0 follow. The controller ends the read with a NACK (N). Use the arrows to step through all '+events.length+' requests. Both runs receive identical inputs from tick '+replay+'. The outputs first differ at tick '+first+'. Only the SDA enable differs, for '+changes+' ticks in total.';
+ show(0);
+})();
+</script>

@@ -13,7 +13,7 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,6 +26,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$REVIEWED"
           test -z "$(git status --porcelain --untracked-files=all)"
           python3 -IB ci/verify.py --replay
+          node ci/viewer.js
+          node guide/workbench/examples.js
       - name: Confirm the checkout stayed clean
         if: always()
         run: |

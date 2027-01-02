@@ -1,0 +1,82 @@
+{
+  "capture_sha256": {
+    "out.hex": "558503b79d7236365ceae52a3758e9c7705d533059f86ef6c212ca28250c3dbf",
+    "stim.txt": "d6c84f1d2748bed0d971fa636c864c8924c33edfdc40512a6147467d69b4377d"
+  },
+  "hz": 60000000,
+  "i2c": {
+    "clock_edges": 4864,
+    "events": {
+      "ACK": 128,
+      "ADDRESS READ": 128,
+      "DATA READ": 128,
+      "NACK": 128,
+      "START": 128,
+      "STOP": 128
+    },
+    "events_sha256": "e9f6ef5353c8722a011166aae6f8068b8cf1145db5db39fd4819ce505bba4dba",
+    "exchanges": 128,
+    "rejected": {
+      "missing_ack": [
+        199460,
+        "NACK",
+        null
+      ],
+      "sda": [
+        199610,
+        "DATA READ",
+        216
+      ]
+    }
+  },
+  "libsigrokdecode": "71f451443029322d57376214c330b518efd84f88",
+  "samples": 714400,
+  "spi": {
+    "clock_edges": 4096,
+    "events": {
+      "CS-CHANGE": 257,
+      "DATA": 256,
+      "TRANSFER": 128
+    },
+    "events_sha256": "2c673fc57deb84627e92c9de9928080a12319c3f5768429143363580bd661334",
+    "exchanges": 128,
+    "rejected": {
+      "miso": [
+        198363,
+        "DATA",
+        255,
+        118
+      ],
+      "missing_clock": [
+        198616,
+        "CS-CHANGE",
+        0,
+        1
+      ]
+    }
+  },
+  "uart": {
+    "events": {
+      "DATA": 256,
+      "FRAME": 256,
+      "STARTBIT": 256,
+      "STOPBIT": 256
+    },
+    "events_sha256": "3d36dc0732389f25f48cc5428b3f0318d3e869d35470ab37af8d979e62ba4a5f",
+    "exchanges": 128,
+    "rejected": {
+      "stop": [
+        199326,
+        "INVALID STOPBIT",
+        1,
+        0
+      ],
+      "tx": [
+        198846,
+        "DATA",
+        1,
+        1
+      ]
+    }
+  }
+}

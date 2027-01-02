@@ -1,0 +1,44 @@
+{
+  "clocks": 1062360,
+  "windows": "c0fab5afc6f0071eef5ccef85e0c2e745de931682054d41d51c519099f03c9ba",
+  "transactions": "79a5915be0545e498c2d3efa2bccf2812b25484dc78783391ce2654b71997154",
+  "inputs": {
+    "learned.asm": "0ffe091c8eb286e7166e7572ab2e3d99db4f5c7ddecf5ce66f82bd3ae0bb9373",
+    "image.bin": "6b41f0d9520f9cebac9a01c1eeaa4e32d4237fcc45e2783bb514f6572655f126",
+    "stim.txt": "e8a186f31e17e9ee5f23e67dd4088de24020f683331e02b515bbfca65c162138",
+    "calls.json": "c67a6c51f27f6f982d1ad63af4ee49587859bfbbb0e76872786a4844a4de5b27"
+  },
+  "gate_netlist": "76e33927fc918f0bc71001d9921bbdc0b2162c6f258505d467584d1a04da6085",
+  "traces": {
+    "rtl": "de677089216661674dbb0ac0d9c8e89308b4e5cf3f12b989ca67992958641874",
+    "gate": "de677089216661674dbb0ac0d9c8e89308b4e5cf3f12b989ca67992958641874"
+  },
+  "results": {
+    "actions": {
+      "capture": 14,
+      "address": 11,
+      "command": 8,
+      "restart": 8,
+      "retimed": 11,
+      "patched": 11,
+      "overrun": 1,
+      "recovered": 1
+    },
+    "pin_mutations": 103,
+    "after_fall": [
+      4,
+      25
+    ],
+    "min_setup": 66,
+    "period_ticks": {
+      "100": [
+        600,
+        600
+      ],
+      "400": [
+        150,
+        160
+      ]
+    }
+  }
+}

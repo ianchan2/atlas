@@ -1,0 +1,570 @@
+{
+  "hashes": {
+    "rtl": "ca427b1d3dd11d67c2f644d16636f34a7d6bcc728a66fb7ba0d96b86c9019395",
+    "gate": "ca427b1d3dd11d67c2f644d16636f34a7d6bcc728a66fb7ba0d96b86c9019395"
+  },
+  "result": {
+    "seed": null,
+    "clocks": 769592,
+    "words": {
+      "A": 206,
+      "B": 176,
+      "C": 76,
+      "D": 105,
+      "E": 165,
+      "F": 145
+    },
+    "draw": "47b418297eb8e4b04e06264c2c436d556a9726db5d0b99ff5e5b10e85818ffdc",
+    "profile": "c1347fef2b2a35d79dfddc55289ac7d518a4f667750df79ca8cff4afdc9f5f7f",
+    "program": "d5bec52049cd3feb7d54975d63070b5404806fe378a12528c6c5f9e2344dc27d",
+    "bench": "b47b0bdf51ef766a4081d5e54f5b6cc4f7c6f1717cacb1ac1afcedca01acdbf8",
+    "stimulus": "4d7c452972b9947f6ac8d56494c00e9db9a1562e028838dfec3dc06a7e56b57e",
+    "host": "8c20179448ca580b8e10c7bf704002edc808899d29636b64efc276f0539e3c57",
+    "mutations": 17,
+    "accepted": 39,
+    "rejected": 15,
+    "capture": "ca427b1d3dd11d67c2f644d16636f34a7d6bcc728a66fb7ba0d96b86c9019395",
+    "samples": [
+      {
+        "round": 1,
+        "lane": "A",
+        "start": 202724,
+        "input": "3c20312e3233340a",
+        "fault": null,
+        "record": "3132333401",
+        "display_tick": 207805,
+        "display": 123
+      },
+      {
+        "round": 1,
+        "lane": "B",
+        "start": 202741,
+        "input": "523034320d",
+        "fault": null,
+        "record": "30343201",
+        "display_tick": 240574,
+        "display": 42
+      },
+      {
+        "round": 1,
+        "lane": "C",
+        "start": 202758,
+        "input": "807f",
+        "fault": null,
+        "record": "807f01",
+        "display_tick": 204025,
+        "display": 127
+      },
+      {
+        "round": 1,
+        "lane": "D",
+        "start": 202775,
+        "input": "5241012500c6000000000c5000009d59",
+        "fault": null,
+        "record": "00c601",
+        "display_tick": 205338,
+        "display": 198
+      },
+      {
+        "round": 1,
+        "lane": "E",
+        "start": 202792,
+        "input": "5a5a450200635e",
+        "fault": null,
+        "record": "006301",
+        "display_tick": 256180,
+        "display": 99
+      },
+      {
+        "round": 1,
+        "lane": "F",
+        "start": 202809,
+        "input": "fe019a0025c0",
+        "fault": null,
+        "record": "9a0001",
+        "display_tick": 206629,
+        "display": 154
+      },
+      {
+        "round": 2,
+        "lane": "A",
+        "start": 266332,
+        "input": "3c20322e3035310a",
+        "fault": null,
+        "record": "3230353101",
+        "display_tick": 271413,
+        "display": 205
+      },
+      {
+        "round": 2,
+        "lane": "B",
+        "start": 266349,
+        "input": "523132330d",
+        "fault": null,
+        "record": "31323301",
+        "display_tick": 304182,
+        "display": 123
+      },
+      {
+        "round": 2,
+        "lane": "C",
+        "start": 266366,
+        "input": "8101",
+        "fault": null,
+        "record": "810101",
+        "display_tick": 267635,
+        "display": 129
+      },
+      {
+        "round": 2,
+        "lane": "D",
+        "start": 266383,
+        "input": "524101250063000000000c5000006b18",
+        "fault": null,
+        "record": "006301",
+        "display_tick": 268946,
+        "display": 99
+      },
+      {
+        "round": 2,
+        "lane": "E",
+        "start": 266400,
+        "input": "5a5a450200f7f2",
+        "fault": null,
+        "record": "00f701",
+        "display_tick": 319788,
+        "display": 247
+      },
+      {
+        "round": 2,
+        "lane": "F",
+        "start": 266417,
+        "input": "fe01de002504",
+        "fault": null,
+        "record": "de0001",
+        "display_tick": 270237,
+        "display": 222
+      },
+      {
+        "round": 3,
+        "lane": "A",
+        "start": 329940,
+        "input": "3c20322e3035310b",
+        "fault": "end",
+        "record": "3230353100",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 3,
+        "lane": "B",
+        "start": 329957,
+        "input": "523132330c",
+        "fault": "end",
+        "record": "31323300",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 3,
+        "lane": "C",
+        "start": 329974,
+        "input": "8181",
+        "fault": "tag",
+        "record": "810000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 3,
+        "lane": "D",
+        "start": 329991,
+        "input": "524101250063000000000c5000006b19",
+        "fault": "crc",
+        "record": "006300",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 3,
+        "lane": "E",
+        "start": 330008,
+        "input": "5a5a450200f7f3",
+        "fault": "sum",
+        "record": "00f700",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 3,
+        "lane": "F",
+        "start": 330025,
+        "input": "fe01de002505",
+        "fault": "sum",
+        "record": "de0000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 4,
+        "lane": "A",
+        "start": 393627,
+        "input": "3c20322e3535390a",
+        "fault": null,
+        "record": "3235353901",
+        "display_tick": 398708,
+        "display": 255
+      },
+      {
+        "round": 4,
+        "lane": "B",
+        "start": 393644,
+        "input": "523235350d",
+        "fault": null,
+        "record": "32353501",
+        "display_tick": 431477,
+        "display": 255
+      },
+      {
+        "round": 4,
+        "lane": "C",
+        "start": 393661,
+        "input": "817f",
+        "fault": null,
+        "record": "817f01",
+        "display_tick": 394930,
+        "display": 255
+      },
+      {
+        "round": 4,
+        "lane": "D",
+        "start": 393678,
+        "input": "5241012600ff000000000c500000b49d",
+        "fault": null,
+        "record": "00ff01",
+        "display_tick": 396241,
+        "display": 255
+      },
+      {
+        "round": 4,
+        "lane": "E",
+        "start": 393695,
+        "input": "5a5a450200fffa",
+        "fault": null,
+        "record": "00ff01",
+        "display_tick": 447083,
+        "display": 255
+      },
+      {
+        "round": 4,
+        "lane": "F",
+        "start": 393712,
+        "input": "fe01ff002626",
+        "fault": null,
+        "record": "ff0001",
+        "display_tick": 397532,
+        "display": 255
+      },
+      {
+        "round": 5,
+        "lane": "A",
+        "start": 457314,
+        "input": "3c20322e3536300a",
+        "fault": null,
+        "record": "3235363001",
+        "display_tick": 462395,
+        "display": 255
+      },
+      {
+        "round": 5,
+        "lane": "B",
+        "start": 457331,
+        "input": "523230300d",
+        "fault": null,
+        "record": "32303001",
+        "display_tick": 495164,
+        "display": 200
+      },
+      {
+        "round": 5,
+        "lane": "C",
+        "start": 457348,
+        "input": "8200",
+        "fault": null,
+        "record": "820001",
+        "display_tick": 458616,
+        "display": 255
+      },
+      {
+        "round": 5,
+        "lane": "D",
+        "start": 457365,
+        "input": "524101270100000000000c5000003358",
+        "fault": null,
+        "record": "010001",
+        "display_tick": 459928,
+        "display": 255
+      },
+      {
+        "round": 5,
+        "lane": "E",
+        "start": 457382,
+        "input": "5a5a45020100fc",
+        "fault": null,
+        "record": "010001",
+        "display_tick": 510770,
+        "display": 255
+      },
+      {
+        "round": 5,
+        "lane": "F",
+        "start": 457160,
+        "input": "fe0100012729",
+        "fault": null,
+        "record": "000101",
+        "display_tick": 460980,
+        "display": 255
+      },
+      {
+        "round": 6,
+        "lane": "A",
+        "start": 521001,
+        "input": "3c20322e3558300a",
+        "fault": "digit",
+        "record": "3235000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 6,
+        "lane": "B",
+        "start": 520779,
+        "input": "5232303a0d",
+        "fault": "digit",
+        "record": "32300000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 6,
+        "lane": "C",
+        "start": 520796,
+        "input": "e548",
+        "fault": "lost",
+        "record": "000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 6,
+        "lane": "D",
+        "start": 520813,
+        "input": "524101280100000000000c5000026d67",
+        "fault": "tracking",
+        "record": "010000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 6,
+        "lane": "E",
+        "start": 520830,
+        "input": "5a5a44020100fb",
+        "fault": "type",
+        "record": "000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 6,
+        "lane": "F",
+        "start": 520847,
+        "input": "fe020001282b",
+        "fault": "version",
+        "record": "000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 7,
+        "lane": "A",
+        "start": 584449,
+        "input": "3c20352e3837360a",
+        "fault": null,
+        "record": "3538373601",
+        "display_tick": 589530,
+        "display": 255
+      },
+      {
+        "round": 7,
+        "lane": "B",
+        "start": 584466,
+        "input": "523130390d",
+        "fault": null,
+        "record": "31303901",
+        "display_tick": 622299,
+        "display": 109
+      },
+      {
+        "round": 7,
+        "lane": "C",
+        "start": 584483,
+        "input": "cf79",
+        "fault": null,
+        "record": "cf7901",
+        "display_tick": 585751,
+        "display": 255
+      },
+      {
+        "round": 7,
+        "lane": "D",
+        "start": 584500,
+        "input": "524101291275000000000c500000032b",
+        "fault": null,
+        "record": "127501",
+        "display_tick": 587063,
+        "display": 255
+      },
+      {
+        "round": 7,
+        "lane": "E",
+        "start": 584517,
+        "input": "5a5a450201908c",
+        "fault": null,
+        "record": "019001",
+        "display_tick": 637905,
+        "display": 255
+      },
+      {
+        "round": 7,
+        "lane": "F",
+        "start": 584534,
+        "input": "fe016d1129a8",
+        "fault": null,
+        "record": "6d1101",
+        "display_tick": 588354,
+        "display": 255
+      },
+      {
+        "round": 8,
+        "lane": "A",
+        "start": 648136,
+        "input": "3c20302e3938390a",
+        "fault": null,
+        "record": "3039383901",
+        "display_tick": 653217,
+        "display": 98
+      },
+      {
+        "round": 8,
+        "lane": "B",
+        "start": 648153,
+        "input": "533030370d",
+        "fault": "prefix",
+        "record": "00000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 8,
+        "lane": "C",
+        "start": 648170,
+        "input": "8043",
+        "fault": null,
+        "record": "804301",
+        "display_tick": 649437,
+        "display": 67
+      },
+      {
+        "round": 8,
+        "lane": "D",
+        "start": 648187,
+        "input": "5258012a0035000000000c500000dacb",
+        "fault": "header",
+        "record": "000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 8,
+        "lane": "E",
+        "start": 648204,
+        "input": "5a5a4502003732",
+        "fault": null,
+        "record": "003701",
+        "display_tick": 701592,
+        "display": 55
+      },
+      {
+        "round": 8,
+        "lane": "F",
+        "start": 647982,
+        "input": "ff0141002a6c",
+        "fault": "prefix",
+        "record": "000000",
+        "display_tick": null,
+        "display": null
+      },
+      {
+        "round": 9,
+        "lane": "A",
+        "start": 711823,
+        "input": "3c20322e3033370a",
+        "fault": null,
+        "record": "3230333701",
+        "display_tick": 716904,
+        "display": 203
+      },
+      {
+        "round": 9,
+        "lane": "B",
+        "start": 711601,
+        "input": "523139390d",
+        "fault": null,
+        "record": "31393901",
+        "display_tick": 749434,
+        "display": 199
+      },
+      {
+        "round": 9,
+        "lane": "C",
+        "start": 711618,
+        "input": "8148",
+        "fault": null,
+        "record": "814801",
+        "display_tick": 712887,
+        "display": 200
+      },
+      {
+        "round": 9,
+        "lane": "D",
+        "start": 711635,
+        "input": "5241012b00c9000000000c5000006886",
+        "fault": null,
+        "record": "00c901",
+        "display_tick": 714198,
+        "display": 201
+      },
+      {
+        "round": 9,
+        "lane": "E",
+        "start": 711652,
+        "input": "5a5a450200cac5",
+        "fault": null,
+        "record": "00ca01",
+        "display_tick": 765040,
+        "display": 202
+      },
+      {
+        "round": 9,
+        "lane": "F",
+        "start": 711669,
+        "input": "fe01cb002bf7",
+        "fault": null,
+        "record": "cb0001",
+        "display_tick": 715489,
+        "display": 203
+      }
+    ]
+  }
+}

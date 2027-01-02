@@ -1,0 +1,75 @@
+{
+  "clean": {
+    "frames": 436,
+    "distinct_payloads": 254,
+    "by_board": [
+      {
+        "uart": 73,
+        "pwm": 73,
+        "manchester": 72
+      },
+      {
+        "uart": 73,
+        "pwm": 73,
+        "manchester": 72
+      }
+    ],
+    "hops": [
+      254,
+      170,
+      6,
+      6
+    ],
+    "left": {
+      "clocks": 539956,
+      "trace": "64eba2809296f47494b76385cc5f692905cf8bd799eec51b6d5744d153865c51",
+      "boot.asm": "2145a08bbdf5e45e2f120f5c6e98718cb8c6c42845eaf04c93ba48bc24934db9",
+      "stim.txt": "cb39647b50ce3a7986305930a17c416ce98a3210341eadfce2585d73365bdf33",
+      "calls.json": "21f34288d204240b989b9d8621127032ebfd772a2aa6802b945f97f030f7a008"
+    },
+    "right": {
+      "clocks": 450045,
+      "trace": "4b3aea7616d93992e0b97b1a505e44912a3a67a62602b6a354368ccf6b3340de",
+      "boot.asm": "85a814cd0b5e85630ae5fcd30184f947b55f0abcf745bb114bcc538548c5ca13",
+      "stim.txt": "db4e0cf8406960c7919cd6ed83785c47efd15d0dd08587432dafa2fb40ea41ac",
+      "calls.json": "a7bcd6398e9158ae323445b30589061678766d79635e5de00181d727d03e9488"
+    }
+  },
+  "flip": {
+    "frames": 431,
+    "distinct_payloads": 254,
+    "by_board": [
+      {
+        "uart": 73,
+        "pwm": 72,
+        "manchester": 71
+      },
+      {
+        "uart": 72,
+        "pwm": 72,
+        "manchester": 71
+      }
+    ],
+    "hops": [
+      254,
+      170,
+      1,
+      6
+    ],
+    "altered_traces_rejected": 10,
+    "left": {
+      "clocks": 539956,
+      "trace": "efb8f5dad609c66f29a072457b1866e7c141f07c175d70b1eef7c4032194ac06",
+      "boot.asm": "2145a08bbdf5e45e2f120f5c6e98718cb8c6c42845eaf04c93ba48bc24934db9",
+      "stim.txt": "cb39647b50ce3a7986305930a17c416ce98a3210341eadfce2585d73365bdf33",
+      "calls.json": "21f34288d204240b989b9d8621127032ebfd772a2aa6802b945f97f030f7a008"
+    },
+    "right": {
+      "clocks": 450045,
+      "trace": "1673cabdd0aba164aa72f2dc9bff425d5892189d898f72db68549e6998875061",
+      "boot.asm": "85a814cd0b5e85630ae5fcd30184f947b55f0abcf745bb114bcc538548c5ca13",
+      "stim.txt": "c1f92cc899312d5bf668e2340e0246e0908251c4fc2d971b3753fd9bf251997c",
+      "calls.json": "a7bcd6398e9158ae323445b30589061678766d79635e5de00181d727d03e9488"
+    }
+  }
+}

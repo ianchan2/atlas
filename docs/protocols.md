@@ -1,5 +1,17 @@
 # Protocol experiments
 
+## Try a new device
+
+[Watch two lanes learn an I²C reply](../test/shadow/README.md) from the bus itself. The program has room for eight addresses. [Change a sixth service](../test/round/README.md) eight times while five others answer without host intervention. Compare those tests with the [330 firmware examples](catalogue.md) for wire formats, transaction roles and limits.
+
+## Change one program while the system is running
+
+In [the stepper register experiment](../test/bridge/README.md), a driver writes a byte, a different wire format changes it, and the same driver reads and modifies the result after rollback. The controller runs a fixed sequence of host commands. A–E choose their bit periods from the wire. Try [the UART register subset](../test/interop/README.md) alone, or [an I²C to HDQ swap](../test/continuity/README.md) with a client that derives its next request from the previous reply.
+
+To edit an example, start with [a lane in the browser](../Atlas.html#bench). For six lanes, use [the timing compiler](../test/pace/README.md). The [changing-format challenge](../test/draw/README.md) adds memory, a check byte, different line codes and a specified turnaround. The [logic-analyzer examples](../test/recordings/README.md) use measured input intervals.
+
+## Explore the earlier experiments
+
 Start with [the protocol switch](../examples/extensions/switch/README.md). The same pad carries UART, then Joybus ID, then UART again during a single boot. In the [pin viewer](../Atlas.html#signals), compare **After a bad tag**, **One wire, two owners** and **Back to UART**. Watch when B drives the pad and when it releases it.
 
 Run `python3 -IB examples/extensions/run.py --help` for the complete list. For example, `python3 -IB examples/extensions/run.py live_memory` checks the repeated START read from the repository root. The root inventory `SHA256SUMS` covers all the programs. The historical extension inventories cover the first eight and the next two separately.

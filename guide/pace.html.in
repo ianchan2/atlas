@@ -1,0 +1,83 @@
+<h1>Six bit rates from six pulses</h1>
+<p>Each device sends a short low pulse that tells its lane how long a bit will last. The slower peers start earlier. All six replies fall together on the orange line.</p>
+<style>
+#pace .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:22px 0 12px}
+#pace label{font:600 14px system-ui;display:flex;align-items:center;gap:8px}
+#pace select{font:inherit;border:1px solid #9dafb4;border-radius:6px;padding:8px;background:#fff;color:#15364c}
+#pace .plot{border-radius:10px;background:#112e41;color:#e7f9fb;padding:18px;overflow:hidden}
+#pace .legend{display:flex;gap:16px;flex-wrap:wrap;font:600 14px system-ui;align-items:center}
+#pace canvas{width:100%;display:block;height:340px;cursor:crosshair;touch-action:pan-y}
+#pace input{width:100%;accent-color:#ffbc70}
+#pace output{display:block;font:14px/1.6 var(--mono);color:#def7f7}
+#pace .focus{font:500 15px/1.6 var(--mono);color:#113d43;background:#e3f1ed;padding:14px}
+#pace .detail{font-size:14px}
+</style>
+<div class="controls">
+<label>Message <select id="p-round"></select></label>
+<label>Inspect lane <select id="p-lane"></select></label>
+<label>Scale <select id="p-scale"><option value="1">Full exchange</option><option value="2">Reply start</option></select></label>
+<button type="button" id="p-home">Align to reply</button>
+</div>
+<div class="plot">
+<div class="legend"><span style="color:#69dac5">Request</span><span style="color:#ffbc70">Reply</span><span id="p-common"></span></div>
+<canvas id="p-traces" aria-label="Recorded request and reply levels for lanes A through F"></canvas>
+<input type="range" id="p-pos" min="-1400" max="1079" value="0" aria-label="Tick relative to reply">
+<output id="p-values" for="p-pos"></output>
+</div>
+<p class="focus" id="p-focus"></p>
+<p class="detail">Pick another message to change the incoming rates. Drag the time cursor or use the arrow keys to inspect a single clock. The top line of each pair is the input. The bottom line is the reply. F’s level assumes an ideal pull-up when the driver is off.</p>
+<p class="detail">These are recorded digital signals at a nominal 60 MHz. The input schedule and the gate-matched capture are checked when the guide is built. <a href="#rates">How the programs work</a></p>
+<script>
+(()=>{
+ const traces=PACE_RECORDS, get=id=>document.getElementById('p-'+id);
+ const round=get('round'), lane=get('lane'), scale=get('scale'), pos=get('pos'), canvas=get('traces');
+ traces.forEach((r,i)=>round.add(new Option((i+1)+' / '+traces.length+' · '+['00','FF','mixed'][Math.floor(i/12)],i)));
+ for(const l of 'ABCDEF')lane.add(new Option(l,lane.length));
+ round.value='24';
+ const state=(edges,t)=>edges.filter(x=>x<=t).length%2?'low':'high';
+ const fmt=x=>x>0?'+'+x:String(x);
+ function paint(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1;
+  if(w<100)return;
+  const [at,rows]=traces[+round.value],zoom=scale.value==='2';
+  const left=zoom?-90:-1400,right=zoom?160:1079;
+  pos.min=left;pos.max=right;
+  const cursor=+pos.value, origin=w<500?54:92;
+  const x=t=>origin+(w-origin-6)*(t-left)/(right-left);
+  canvas.width=w*ratio;canvas.height=h*ratio;
+  const c=canvas.getContext('2d');c.scale(ratio,ratio);
+  c.font='13px ui-monospace,monospace';c.textBaseline='middle';
+  rows.forEach(([rate,a,b,rx,tx],i)=>{
+    const y=16+i*52;
+    if(i===+lane.value){c.fillStyle='#214458';c.fillRect(0,y-11,w,49)}
+    c.fillStyle='#effbf9';c.fillText('ABCDEF'[i],5,y+3);
+    c.fillStyle='#acd4da';c.fillText(rate+(w<500?'':' clk'),5,y+21);
+    [rx,tx].forEach((edges,j)=>{
+      let low=state(edges,left)==='low',level=()=>y+21*j+(low?12:0);
+      c.beginPath();c.moveTo(origin,level());
+      for(const t of edges)if(t>left&&t<=right){c.lineTo(x(t),level());low=!low;c.lineTo(x(t),level())}
+      c.lineTo(x(right),level());c.lineWidth=1.7;c.strokeStyle=j?'#ffbc70':'#69dac5';c.stroke();
+    });
+  });
+  for(const t of [left,0,right]){
+    c.textAlign=t===left?'left':t===right?'right':'center';c.fillStyle='#d6eef0';c.fillText(fmt(t),x(t),328)
+  }
+  for(const t of [0,cursor]){
+    c.lineWidth=t===0?2:1;c.strokeStyle=t===0?'#ffbc70':'#fff';c.beginPath();c.moveTo(x(t),4);c.lineTo(x(t),316);c.stroke()
+  }
+  const [rate,a,b,rx,tx]=rows[+lane.value];
+  get('common').textContent='All replies at '+at;
+  get('values').textContent='Tick '+(at+cursor)+' ('+fmt(cursor)+') · In '+state(rx,cursor)+' · Out '+state(tx,cursor);
+  get('focus').textContent='Lane '+'ABCDEF'[+lane.value]+' · '+rate+' clocks per bit · '+(60/rate).toFixed(3)+' Mbit/s · Received 0x'+a+' · Sent 0x'+b;
+ }
+ for(const elem of [round,lane,scale,pos])elem.addEventListener('input',paint);
+ get('home').onclick=()=>{pos.value=0;paint()};
+ function point(e){
+   const w=canvas.clientWidth,start=w<500?54:92;
+   pos.value=Math.round(+pos.min+(e.offsetX-start)/(w-start-6)*(pos.max-pos.min));
+   lane.value=Math.max(0,Math.min(5,Math.floor((e.offsetY-4)/52)));paint()
+ }
+ canvas.onpointerdown=point;canvas.onpointermove=e=>{if(e.buttons)point(e)};
+ new ResizeObserver(paint).observe(canvas);paint();
+})();
+</script>

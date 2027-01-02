@@ -163,8 +163,12 @@ def main():
             run('test/switch_raw.py')
             run('test/delta/case.py')
             run('test/max31855/read.py')
+            for name in ('pace', 'draw', 'spill', 'recordings', 'interop', 'continuity', 'bridge',
+                         'field', 'learn', 'infer', 'ring', 'round', 'shadow', 'adc'):
+                run(f'test/{name}/case.py')
             for test in ('sensitivity','word_model','test_decode_b'):
                 run('examples/extensions/switch/'+test+'.py')
+            run('experiments/loader/replay.py', '.', '--read', 'experiments/loader/records')
             run('test/phase.py')
             run('test/checksum.py')
             run('examples/extensions/fsk_rx/review.py')
@@ -172,6 +176,7 @@ def main():
             run('collection.py', '--set', '4', 'verify')
             run('test/set4/check.py')
             run('guide/live_figure.py', '--check')
+            run('test/pace/propagation.py')
             run('timed/check.py')
             run('timed/test_edges.py')
             run('timed/pairs.py')

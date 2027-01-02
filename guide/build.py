@@ -1,16 +1,17 @@
 """Build Atlas.html offline from the Markdown, diagrams and saved pin data."""
 from collections import deque
 from pathlib import Path
-import html,sys,re,json,base64
+import subprocess,html,sys,re,json,base64
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'guide'))
 from data import architecture
+from workbench.emit import body as circuit
 from record import capture
 from figure import render as timing_figure
 here=Path(__file__).resolve().parent
 tree=[
     ('Overview', [('intro','Atlas')]),
-    ('Capabilities', [('experiment','Six at once'),('challenge','A new protocol')]),
+    ('Capabilities', [('bench','Program a lane'),('shadow','Sensor replay'),('shadow-notes','Learning on chip'),('round','Eight programs'),('ring','Two chips'),('two-chips','How they connect'),('workbench','Browser circuit'),('pace','Rate viewer'),('rates','Measuring bit time'),('experiment','Six at once'),('challenge','A new protocol')]),
     ('Architecture', [('guide','How a lane works')]),
     ('Design process', [('history','Design history'),('method','Design decisions'),('physical','Physical design')]),
     ('Verification', [('verification','Checking the pins'),('inspection','View the traces')]),
@@ -20,6 +21,15 @@ tree=[
                    ('hardening','Layout inputs'),('credits','Credits')]),
 ]
 def file(i):
+    if i=='shadow':return root/'guide/shadow.html.in'
+    if i=='shadow-notes':return root/'test/shadow/README.md'
+    if i=='round':return root/'test/round/README.md'
+    if i=='ring':return root/'guide/ring.html.in'
+    if i=='two-chips':return root/'test/ring/README.md'
+    if i=='bench':return root/'guide/workbench/panel.html.in'
+    if i=='workbench':return root/'guide/workbench/README.md'
+    if i == 'pace':return root/'guide/pace.html.in'
+    if i == 'rates':return root/'test/pace/README.md'
     if i == 'first-program': return root/'docs/pulse.md'
     return root/('README.md' if i=='intro' else 'docs/inspect.html' if i=='trace' else 'docs/'+i+'.md')
 ids={file(i):i for _,rows in tree for i,n in rows}
@@ -60,7 +70,7 @@ def link(t):
         figure_class='figure widths' if p.name in ('live.svg','die.svg') else 'figure'
         return '<span class="'+figure_class+'"><img alt="'+esc(label)+'" src="data:image/svg+xml;base64,'+base64.b64encode(p.read_bytes()).decode()+'"></span>'
     if p in ids:key=ids[p]
-    elif p.stat().st_size>=550000:
+    elif p.suffix in ('.gz', '.png', '.gds', '.bin') or p.stat().st_size>=550000:
         # Leave large artifacts such as the gate netlist in the extracted tree.
         path=p.relative_to(root).as_posix()
         return f'<a href="{esc(path)}" target="_blank" rel="noopener noreferrer">{inline(label)}</a>'
@@ -131,6 +141,17 @@ arts=[]
 for page,i in ids.items():
     if i in ('signals','interactive'):
         body=page.read_text()
+    elif i=='shadow':
+        table=subprocess.check_output([sys.executable,'-IB',here/'shadow.py'],text=True)
+        body=page.read_text().replace('SHADOW_ROWS',table)
+    elif i=='ring':
+        table=subprocess.check_output([sys.executable,'-IB',here/'relay.py'],text=True)
+        body=page.read_text().replace('RELAY_ROWS',table)
+    elif i=='bench':
+        body=circuit()
+    elif i=='pace':
+        table=subprocess.check_output([sys.executable,'-IB',here/'pace.py'],text=True)
+        body=page.read_text().replace('PACE_RECORDS',table)
     elif i=='placement':
         body='<iframe id="placed" title="Placed cells and routed nets" srcdoc="'+esc(page.read_text().replace('./gds_render.png','./guide/gds_render.png'))+'"></iframe>'
     elif i=='trace':
